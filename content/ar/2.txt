@@ -1,0 +1,395 @@
+=== classes | الكلاس والكائن | 9 | 2
+goal: تصمم نوعًا جديدًا يجمع البيانات مع الأفعال.
+--- idea
+لو أردنا تمثيل حسابات بنكية بمتغيرات منفصلة لضعنا بينها. **الكلاس** (class) مخطط يقول: كل حساب له صاحب ورصيد، ويمكن الإيداع فيه.
+**الكائن** (object) نسخة حقيقية من المخطط. من مخطط بيت واحد تبني بيوتًا كثيرة، ولكل بيت سكانه.
+- `__init__` تعمل تلقائيًا عند إنشاء الكائن، وتجهّز بياناته.
+- `self` تعني: هذا الكائن نفسه. و`self.balance` هو رصيد هذا الحساب بالذات.
+- **الصفات** (attributes) هي البيانات، و**الدوال الداخلية** (methods) هي الأفعال.
+--- code
+class Account:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def deposit(self, amount):
+        self.balance += amount
+
+a = Account("Sara")
+b = Account("Omar")
+a.deposit(50)
+a.deposit(20)
+print(a.balance, b.balance)
+--- tip
+نسيان `self` في أول المعاملات يعطي `TypeError` عن عدد القيم، لأن Python يمرر الكائن تلقائيًا.
+--- task
+اكتب كلاس `Counter` يبدأ من صفر، وفيه `add()` تزيد العدد واحدًا، و`value()` ترجعه. الدالة `solve` جاهزة للفحص.
+--- starter
+class Counter:
+    ...
+
+def solve(times):
+    c = Counter()
+    for _ in range(times):
+        c.add()
+    return c.value()
+--- tests
+solve(3) => 3
+solve(0) => 0
+[Counter().value(), solve(5)] => [0, 5]
+--- hint
+في `__init__` اكتب `self.count = 0`، وفي `add` زد `self.count`.
+--- solution
+class Counter:
+    def __init__(self):
+        self.count = 0
+    def add(self):
+        self.count += 1
+    def value(self):
+        return self.count
+
+def solve(times):
+    c = Counter()
+    for _ in range(times):
+        c.add()
+    return c.value()
+--- quiz
+? ما العلاقة بين الكلاس والكائن؟
++ الكلاس مخطط، والكائن نسخة منه
+- هما نفس الشيء
+- الكائن يحتوي عدة كلاسات
+! ننشئ من الكلاس الواحد أي عدد من الكائنات.
+? أودعنا في a. لماذا لم يتغير رصيد b؟
++ لأن لكل كائن بياناته الخاصة
+- لأن b لم يُطبع
+- لأن deposit لا تعمل على b
+! self.balance تخص الكائن الذي استدعى الدالة.
+
+=== encapsulation | التغليف | 7 | 2
+goal: تحمي بيانات الكائن من القيم الخاطئة.
+--- idea
+في آلة القهوة تضغط زرًا ولا تلمس الأسلاك. **التغليف** (encapsulation) نفس الفكرة: نخفي التفاصيل، ونسمح بالتعديل عبر دوال تفحص أولًا.
+لو كان الرصيد مكشوفًا لكتب أي شخص `acc.balance = -999`. لكن عبر `withdraw` نرفض السحب الزائد.
+- الاسم الذي يبدأ بـ `_` يعني باتفاق المبرمجين: داخلي، لا تلمسه من الخارج.
+- `@property` تجعل القراءة تبدو كصفة عادية، دون السماح بالكتابة.
+في Java وC++ يوجد `private` والمترجم نفسه يمنعك.
+--- code
+class Account:
+    def __init__(self):
+        self._balance = 100
+
+    @property
+    def balance(self):
+        return self._balance
+
+    def withdraw(self, amount):
+        if amount > self._balance:
+            return False
+        self._balance -= amount
+        return True
+
+acc = Account()
+ok = acc.withdraw(30)
+bad = acc.withdraw(500)
+print(ok, bad, acc.balance)
+--- tip
+الهدف ليس الإخفاء بحد ذاته، بل ضمان أن الكائن لا يصل إلى حالة خاطئة.
+--- task
+أكمل كلاس `Thermostat`: الدالة `set(t)` تقبل الحرارة من 10 إلى 30 فقط وترجع `True`، وإلا ترجع `False` ولا تغيّر شيئًا. البداية 20.
+--- starter
+class Thermostat:
+    def __init__(self):
+        self._temp = 20
+
+    @property
+    def temp(self):
+        return self._temp
+
+    def set(self, t):
+        ...
+
+def solve(values):
+    th = Thermostat()
+    results = [th.set(v) for v in values]
+    return [results, th.temp]
+--- tests
+solve([25]) => [[True], 25]
+solve([50]) => [[False], 20]
+solve([10, 30, 31]) => [[True, True, False], 30]
+--- hint
+`if 10 <= t <= 30:` خزّن ثم أرجع `True`.
+--- solution
+class Thermostat:
+    def __init__(self):
+        self._temp = 20
+
+    @property
+    def temp(self):
+        return self._temp
+
+    def set(self, t):
+        if 10 <= t <= 30:
+            self._temp = t
+            return True
+        return False
+
+def solve(values):
+    th = Thermostat()
+    results = [th.set(v) for v in values]
+    return [results, th.temp]
+--- quiz
+? ما فائدة التغليف الأساسية؟
++ منع الوصول إلى حالة خاطئة
+- تسريع البرنامج
+- تقليل الذاكرة
+! كل تعديل يمر عبر دالة تفحصه.
+? ماذا تعني الشرطة في _balance داخل Python؟
++ اتفاق على أنها داخلية
+- Python يمنع الوصول إليها نهائيًا
+- أنها ثابتة لا تتغير
+! هي اتفاق بين المبرمجين وليست منعًا حقيقيًا.
+
+=== inheritance | الوراثة | 8 | 2
+goal: تبني نوعًا جديدًا فوق نوع موجود دون تكرار الكود.
+viz: inheritance
+--- idea
+الطالب شخص، والمعلم شخص. بدل كتابة الاسم والتعريف مرتين نضع المشترك في كلاس **أب** اسمه `Person`، ويرث منه الأبناء. هذه هي **الوراثة** (inheritance).
+`class Student(Person)` تعني: الطالب عنده كل ما عند الشخص، ونزيد عليه.
+- `super()` تنادي نسخة الأب، وغالبًا نستخدمها في `__init__`.
+- إذا كتب الابن دالة بنفس اسم دالة الأب، تُستخدم نسخة الابن. هذا اسمه **override**.
+عند استدعاء دالة يبحث Python في الكائن نفسه، ثم في كلاسه، ثم في الأب.
+السؤال الذي يحسم: هل نستطيع أن نقول «الابن **هو** أب»؟ الطالب هو شخص: نعم. السيارة هي محرك: لا، بل **فيها** محرك.
+--- code
+class Person:
+    def __init__(self, name):
+        self.name = name
+
+    def hello(self):
+        return "I am " + self.name
+
+class Student(Person):
+    def __init__(self, name, year):
+        super().__init__(name)
+        self.year = year
+
+    def study(self):
+        return self.name + " studies"
+
+s = Student("Sara", 1)
+print(s.study())
+print(s.hello())
+--- tip
+إذا كتبت `__init__` للابن ونسيت `super().__init__(...)` فلن تُجهَّز صفات الأب، وسيظهر `AttributeError`.
+--- task
+اكتب كلاس `Dog` يرث من `Animal`. له نفس الاسم، لكن `sound()` ترجع `"Woof"`.
+--- starter
+class Animal:
+    def __init__(self, name):
+        self.name = name
+    def sound(self):
+        return "..."
+    def intro(self):
+        return self.name + ": " + self.sound()
+
+# اكتب Dog هنا
+--- tests
+Dog("Rex").intro() => "Rex: Woof"
+Animal("X").intro() => "X: ..."
+isinstance(Dog("Rex"), Animal) => True
+--- hint
+يكفي `class Dog(Animal):` وداخلها `sound` فقط. الباقي موروث.
+--- solution
+class Animal:
+    def __init__(self, name):
+        self.name = name
+    def sound(self):
+        return "..."
+    def intro(self):
+        return self.name + ": " + self.sound()
+
+class Dog(Animal):
+    def sound(self):
+        return "Woof"
+--- quiz
+? أي علاقة تناسب الوراثة؟
++ المربع هو شكل
+- البيت فيه باب
+- الطالب عنده كتاب
+! الوراثة لعلاقة «هو»، أما «فيه» فنضعه كصفة داخل الكائن.
+? استدعينا دالة موجودة في الأب والابن على كائن من الابن. أيهما تعمل؟
++ نسخة الابن
+- نسخة الأب
+- الاثنتان
+! البحث يبدأ من كلاس الكائن نفسه.
+
+=== polymorphism | تعدد الأشكال | 7 | 2
+goal: تكتب كودًا واحدًا يعمل مع أنواع مختلفة.
+--- idea
+زر «تشغيل» موجود على التلفاز والغسالة والحاسوب، وكل جهاز ينفذه بطريقته. **تعدد الأشكال** (polymorphism) يعني: نفس الاسم، وتنفيذ مختلف حسب نوع الكائن.
+الفائدة: الحلقة التي تجمع المساحات لا تسأل «هل أنت دائرة أم مربع؟». تقول فقط `shape.area()`، وكل شكل يعرف كيف يحسب.
+وإذا أضفنا غدًا شكلًا جديدًا فلن نغيّر الحلقة أبدًا. هذا ما يجعل البرامج الكبيرة قابلة للتوسع.
+--- code
+class Square:
+    def __init__(self, side):
+        self.side = side
+    def area(self):
+        return self.side ** 2
+
+class Rect:
+    def __init__(self, w, h):
+        self.w = w
+        self.h = h
+    def area(self):
+        return self.w * self.h
+
+total = 0
+for shape in [Square(3), Rect(2, 5)]:
+    total += shape.area()
+print(total)
+--- tip
+إذا وجدت سلسلة طويلة من `if type == ...` فغالبًا الحل الأنظف هو تعدد الأشكال.
+--- task
+اكتب `Car` و`Bike`، وفي كل منهما `wheels()` ترجع 4 و2. ثم `solve(items)` ترجع مجموع العجلات دون أي `if`.
+--- starter
+class Car:
+    ...
+class Bike:
+    ...
+def solve(items):
+    ...
+--- tests
+solve([Car(), Bike()]) => 6
+solve([]) => 0
+solve([Bike(), Bike(), Car()]) => 8
+--- hint
+`total += item.wheels()` داخل حلقة.
+--- solution
+class Car:
+    def wheels(self):
+        return 4
+class Bike:
+    def wheels(self):
+        return 2
+def solve(items):
+    total = 0
+    for item in items:
+        total += item.wheels()
+    return total
+--- quiz
+? ما الذي يقرر أي نسخة من area تعمل؟
++ نوع الكائن وقت التشغيل
+- ترتيب تعريف الكلاسات
+- اسم المتغير
+! كل كائن يحمل نوعه معه.
+? ماذا نعدّل في الحلقة عند إضافة كلاس Triangle فيه area؟
++ لا شيء
+- نضيف if جديدة
+- نعيد كتابة الحلقة
+! يكفي أن يملك الكائن الدالة نفسها.
+
+=== java-start | Java لمن يعرف Python | 10 | 2
+goal: تقرأ برنامج Java وتكتبه، وتفهم لماذا يحتاج خطوة ترجمة.
+viz: compile
+kind: order
+lang: java
+--- idea
+الأفكار التي تعلمتها نفسها، والتغيير في الشكل وفي قاعدة مهمة: في Java **لكل متغير نوع ثابت** تكتبه عادة بنفسك.
+- `int age = 18;` النوع أولًا، والسطر ينتهي بفاصلة منقوطة.
+- الأقسام بين `{ }` بدل الإزاحة، والشرط دائمًا بين قوسين.
+- كل كود داخل كلاس، والبداية من `main`.
+- الطباعة: `System.out.println(...)`.
+Python ينفذ مباشرة، أما Java فيمر كودك أولًا على **المترجم** `javac`، فيفحص الأنواع قبل التشغيل، ثم ينفذه الـ **JVM** على أي نظام.
+النتيجة: أخطاء كثيرة تكتشفها قبل أن يعمل البرنامج.
+--- code
+public class Main {
+    static int sum(int[] nums) {
+        int total = 0;
+        for (int x : nums) {
+            total += x;
+        }
+        return total;
+    }
+
+    public static void main(String[] args) {
+        int[] nums = {4, 9, 2};
+        System.out.println(sum(nums));
+    }
+}
+--- tip
+قارن النصوص في Java بـ `a.equals(b)` وليس `==`، لأن `==` تفحص هل هما نفس الكائن في الذاكرة.
+--- task
+رتّب الأسطر لتكوين كلاس Java فيه رصيد خاص (`private`) ودالة إيداع ترفض القيم السالبة.
+--- order
+public class Account {
+    private int balance = 0;
+    public void deposit(int amount) {
+        if (amount < 0) return;
+        balance += amount;
+    }
+    public int getBalance() { return balance; }
+}
+--- quiz
+? ماذا يحدث عند كتابة int x = "hi"; في Java؟
++ خطأ قبل التشغيل
+- يعمل ويصبح x نصًا
+- يصبح x صفرًا
+! المترجم يفحص الأنواع ويرفض السطر.
+? ما دور الـ JVM؟
++ ينفذ الملف المترجَم على أي نظام
+- يكتب الكود بدلًا منك
+- يصحح الأخطاء الإملائية
+! لهذا يعمل نفس ملف class على Windows وLinux.
+? كيف تقارن محتوى نصين في Java؟
+- a == b
++ a.equals(b)
+- a = b
+! == تقارن المراجع لا المحتوى.
+
+=== cpp-start | C++ والمؤشرات | 11 | 3
+goal: تفهم الذاكرة والمؤشر، وتقرأ برنامج C++.
+viz: pointers
+kind: order
+lang: cpp
+--- idea
+C++ تعطيك تحكمًا مباشرًا بالذاكرة، ولهذا تُستخدم في الألعاب وأنظمة التشغيل. شكلها قريب من Java: أنواع، و`{ }`، وفاصلة منقوطة.
+الذاكرة شارع طويل من البيوت، ولكل بيت **عنوان**. المتغير بيت فيه قيمة.
+**المؤشر** (pointer) متغير قيمته **عنوان** متغير آخر.
+- `&x` عنوان x.
+- `int* p = &x;` المؤشر p يشير إلى x.
+- `*p` اذهب إلى العنوان واقرأ ما فيه. و`*p = 9` تغيّر x نفسه.
+القائمة الجاهزة اسمها `vector`، وهي تدير ذاكرتها وحدها. استخدمها بدل `new` و`delete` كلما أمكن.
+--- code
+#include <iostream>
+int main() {
+    int x = 5;
+    int* p = &x;
+    *p = 9;
+    int y = *p;
+    std::cout << x << " " << y;
+}
+--- tip
+مؤشر لم يُعطَ عنوانًا صالحًا خطر: قراءته قد توقف البرنامج أو تعطي قيمة عشوائية. ابدأه بـ `nullptr` وافحصه.
+--- task
+رتّب الأسطر لتكوين دالة C++ تبدّل قيمتي متغيرين باستخدام المؤشرات.
+--- order
+void swap(int* a, int* b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+--- quiz
+? ما قيمة x بعد: int x = 5; int* p = &x; *p = 9;؟
+- 5
++ 9
+- عنوان في الذاكرة
+! *p هو x نفسه، فتغييره يغيّر x.
+? ماذا يخزن المؤشر؟
+- نسخة من القيمة
++ عنوانًا في الذاكرة
+- اسم المتغير
+! لهذا نستخدم * للوصول إلى القيمة.
+? ما البديل الآمن للمصفوفة اليدوية في C++؟
++ std::vector
+- void
+- goto
+! vector يكبر ويحرر ذاكرته تلقائيًا.

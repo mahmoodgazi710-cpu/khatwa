@@ -1,0 +1,411 @@
+=== sql-select | SQL: اختيار البيانات | 8 | 1
+goal: تسأل قاعدة البيانات عن الصفوف التي تريدها.
+kind: sql
+lang: sql
+viz: sql-where
+--- idea
+**قاعدة البيانات** تحفظ المعلومات في **جداول**: كل صف شخص أو طلب، وكل عمود معلومة عنه. ونسألها بلغة **SQL**.
+في SQL تقول **ماذا** تريد، وليس كيف تبحث:
+- `SELECT name, grade` الأعمدة المطلوبة، و`*` تعني كلها.
+- `FROM students` من أي جدول.
+- `WHERE grade >= 80` شرط على الصفوف.
+- `ORDER BY grade DESC` الترتيب، من الأكبر إلى الأصغر.
+- `LIMIT 3` أول ثلاثة فقط.
+النصوص بين علامتي اقتباس مفردتين: `'Nablus'`. والمساواة بعلامة `=` واحدة.
+عندنا جدولان للتجربة: `students(id, name, city, grade)` و`orders(id, student_id, item, price)`.
+--- code
+SELECT name, grade
+FROM students
+WHERE grade >= 80
+ORDER BY grade DESC;
+--- tip
+لفحص القيمة الفارغة اكتب `IS NULL`. أما `= NULL` فلا تكون صحيحة أبدًا.
+--- task
+اعرض **اسم** و**علامة** الطلاب من مدينة `Nablus`، من الأعلى علامة إلى الأقل.
+--- starter
+SELECT name, grade
+FROM students
+--- hint
+أضف `WHERE city = 'Nablus'` ثم `ORDER BY`.
+--- solution
+SELECT name, grade
+FROM students
+WHERE city = 'Nablus'
+ORDER BY grade DESC;
+--- quiz
+? أي جزء يحدد الصفوف التي تظهر؟
+- SELECT
++ WHERE
+- FROM
+! SELECT تختار الأعمدة، وWHERE تختار الصفوف.
+? ماذا تفعل LIMIT 5؟
++ تعرض 5 صفوف على الأكثر
+- تعرض الصف الخامس
+- تعرض 5 أعمدة
+! تأتي في آخر الاستعلام.
+
+=== sql-group | SQL: التجميع | 8 | 2
+goal: تحسب عددًا أو معدلًا لكل مجموعة.
+kind: sql
+lang: sql
+viz: sql-group
+--- idea
+كم طالبًا في كل مدينة؟ وما معدلهم؟ نستخدم **دوال التجميع**:
+- `COUNT(*)` عدد الصفوف.
+- `SUM(price)` المجموع.
+- `AVG(grade)` المعدل.
+- `MIN` و`MAX`.
+`GROUP BY city` تضع الصفوف ذات المدينة نفسها في مجموعة، وتحسب الدالة لكل مجموعة، فيخرج **صف واحد لكل مدينة**.
+للشرط على المجموعات نستخدم `HAVING` وليس `WHERE`:
+- `WHERE` تفحص الصفوف **قبل** التجميع.
+- `HAVING` تفحص المجموعات **بعد** التجميع.
+و`AS` تعطي العمود اسمًا أوضح.
+--- code
+SELECT city, COUNT(*) AS total, AVG(grade) AS average
+FROM students
+GROUP BY city
+ORDER BY total DESC;
+--- tip
+كل عمود في SELECT يجب أن يكون داخل دالة تجميع أو مذكورًا في GROUP BY.
+--- task
+من جدول `orders` اعرض `student_id` ومجموع ما دفعه كل طالب باسم `total`، لمن دفعوا **أكثر من 20** فقط، مرتبين حسب `student_id`.
+--- starter
+SELECT student_id
+FROM orders
+--- hint
+`SUM(price) AS total` ثم `GROUP BY student_id` ثم `HAVING SUM(price) > 20`.
+--- solution
+SELECT student_id, SUM(price) AS total
+FROM orders
+GROUP BY student_id
+HAVING SUM(price) > 20
+ORDER BY student_id;
+--- quiz
+? تريد المدن التي فيها أكثر من طالبين. أين تضع الشرط؟
+- WHERE
++ HAVING
+- ORDER BY
+! العدد لا يُعرف إلا بعد التجميع.
+? 6 طلاب من 3 مدن. كم صفًا يرجع مع GROUP BY city؟
++ 3
+- 6
+- 1
+! صف لكل مدينة.
+
+=== sql-join | SQL: ربط الجداول | 9 | 2
+goal: تجمع معلومات من جدولين.
+kind: sql
+lang: sql
+viz: sql-join
+--- idea
+لماذا لا نكتب اسم الطالب في كل طلب؟ لأنه إذا تغيّر الاسم سنعدّل عشرات الصفوف. لذلك نحفظ في الطلب **رقم الطالب** فقط.
+- **المفتاح الأساسي** (primary key): رقم فريد لكل صف، `students.id`.
+- **المفتاح الأجنبي** (foreign key): يشير إلى صف في جدول آخر، `orders.student_id`.
+لإظهار الاسم مع الطلب نربط الجدولين: `JOIN orders ON orders.student_id = students.id`.
+- `JOIN`: يظهر فقط من له مطابق.
+- `LEFT JOIN`: يظهر كل صفوف الجدول الأول، ومن ليس له مطابق تكون قيمه `NULL`.
+الأسماء المختصرة تسهّل القراءة: `students s`.
+--- code
+SELECT s.name, o.item, o.price
+FROM students s
+JOIN orders o ON o.student_id = s.id
+ORDER BY o.price DESC;
+--- tip
+إذا نسيت شرط `ON` فبعض القواعد ترفض الأمر، وفي غيرها يُربط كل صف بكل صف، وتحصل على آلاف الصفوف الخاطئة.
+--- task
+اعرض أسماء الطلاب الذين **لم يطلبوا شيئًا**، في عمود `name`، مرتبة أبجديًا.
+--- starter
+SELECT s.name
+FROM students s
+LEFT JOIN orders o ON o.student_id = s.id
+--- hint
+من لا طلب له يكون `o.id` عنده `NULL`.
+--- solution
+SELECT s.name
+FROM students s
+LEFT JOIN orders o ON o.student_id = s.id
+WHERE o.id IS NULL
+ORDER BY s.name;
+--- quiz
+? ما الفرق بين JOIN وLEFT JOIN؟
++ LEFT JOIN يبقي صفوف الجدول الأول حتى بلا مطابق
+- LEFT JOIN أسرع
+- لا فرق
+! القيم الناقصة تصبح NULL.
+? أين المفتاح الأجنبي في مثالنا؟
++ orders.student_id
+- students.id
+- students.name
+! يشير إلى صف في جدول آخر.
+
+=== git-basics | Git: حفظ النسخ | 8 | 1
+goal: تحفظ مراحل مشروعك وترجع إليها.
+kind: git
+lang: git
+check: basics
+viz: git-areas
+--- idea
+هل عندك ملفات باسم `final` و`final2` و`final_really`؟ **Git** يحل هذا: يحفظ لقطات من مشروعك، ولكل لقطة رسالة ووقت.
+لكل تعديل ثلاث محطات:
+- **مجلد العمل**: حيث تكتب.
+- **منطقة التجهيز** (staging): ما سيدخل في اللقطة القادمة، `git add`.
+- **المستودع** (repository): اللقطات المحفوظة، `git commit`.
+الأوامر الأساسية:
+- `git init` ابدأ مستودعًا.
+- `git status` ما الذي تغيّر؟
+- `git add file.py` جهّز ملفًا.
+- `git commit -m "message"` احفظ لقطة.
+- `git log` اعرض اللقطات.
+**GitHub** موقع لرفع المستودع ومشاركته، بينما Git يعمل على جهازك حتى بلا إنترنت.
+--- code
+git init
+git add app.py
+git commit -m "First version"
+git log
+--- tip
+اكتب رسالة تصف **ماذا** تغيّر: `Fix login error` أفضل بكثير من `update`.
+--- task
+في المحاكي مجلد فيه `app.py` و`notes.txt`. ابدأ مستودعًا، ثم اعمل **لقطتين**: الأولى فيها `app.py`، والثانية فيها `notes.txt`.
+--- hint
+`git init` ثم `git add app.py` ثم `git commit -m "..."`، وكرر للملف الثاني.
+--- solution
+git init
+git add app.py
+git commit -m "Add app"
+git add notes.txt
+git commit -m "Add notes"
+--- quiz
+? ماذا يفعل git add؟
++ يجهّز التعديل للقطة القادمة
+- يحفظ لقطة نهائية
+- يرفع الملف إلى GitHub
+! الحفظ يتم مع commit.
+? ما الفرق بين Git وGitHub؟
++ Git أداة على جهازك، وGitHub موقع لاستضافة المستودعات
+- هما نفس الشيء
+- Git نسخة قديمة من GitHub
+! تستطيع استخدام Git بدون GitHub.
+
+=== git-branches | Git: الفروع والدمج | 9 | 2
+goal: تجرّب فكرة دون أن تفسد النسخة العاملة.
+kind: git
+lang: git
+check: branches
+viz: git-merge
+--- idea
+**الفرع** (branch) خط عمل موازٍ. النسخة العاملة على `main`، وتجربتك على فرع آخر. إذا نجحت تدمجها، وإذا فشلت تحذف الفرع وكأن شيئًا لم يكن.
+الفرع مجرد **اسم يشير إلى لقطة**، لذلك إنشاؤه فوري. و`HEAD` يشير إلى الفرع الذي تعمل عليه الآن.
+- `git switch -c feature` أنشئ فرعًا وانتقل إليه.
+- `git switch main` ارجع إلى الأساسي.
+- `git merge feature` ادمج الفرع في الفرع الحالي.
+إذا تقدم الفرعان معًا تُنشأ لقطة دمج لها أبوان. وإذا عدّل الاثنان نفس السطر يحدث **تعارض** (conflict): يعرض Git النسختين، وأنت تختار ثم تعمل commit.
+مع الفريق: `git pull` يجلب عمل زملائك، و`git push` يرفع عملك.
+--- code
+git switch -c feature
+git commit -m "Try new idea"
+git switch main
+git merge feature
+--- tip
+تأكد من الفرع الحالي قبل الدمج: `merge` يغيّر الفرع الذي تقف **عليه**.
+--- task
+المستودع فيه لقطة على `main`. أنشئ الفرع `feature` واعمل عليه لقطة، ثم ارجع إلى `main` وادمجه. في هذا المحاكي تستطيع عمل `commit` مباشرة دون `add`.
+--- hint
+الأوامر الأربعة في المثال بنفس الترتيب.
+--- solution
+git switch -c feature
+git commit -m "Add feature"
+git switch main
+git merge feature
+--- quiz
+? أنت على main وكتبت git merge feature. أي فرع يتغير؟
++ main
+- feature
+- الاثنان
+! الدمج يُدخل التغييرات في الفرع الحالي.
+? متى يحدث التعارض؟
++ إذا عدّل الفرعان نفس السطر
+- عند كل دمج
+- عند إنشاء فرع
+! Git لا يستطيع أن يقرر بدلًا منك.
+
+=== web-page | أول صفحة ويب | 10 | 1
+goal: تبني صفحة فيها محتوى وشكل وتفاعل.
+kind: web
+lang: web
+viz: web-layers
+--- idea
+كل صفحة ويب ثلاث طبقات:
+- **HTML**: المحتوى. عناوين وفقرات وأزرار.
+- **CSS**: الشكل. ألوان ومسافات وترتيب.
+- **JavaScript**: السلوك. ماذا يحدث عند الضغط؟
+العنصر في HTML له وسم فتح ووسم إغلاق: `<h1>Hello</h1>`. ونعطيه `id` حتى نصل إليه من JavaScript.
+في CSS: من نريد، ثم ماذا نغيّر: `h1 { color: teal; }`.
+وفي JavaScript: نمسك العنصر، وننتظر حدثًا، ثم نغيّر شيئًا. الأفكار نفسها التي تعلمتها في Python: متغيرات وشروط ودوال، بكتابة مختلفة قليلًا.
+--- code
+<h1>Counter</h1>
+<p id="count">0</p>
+<button id="add">Add</button>
+
+<style>
+  h1 { color: teal; }
+  button { padding: 12px 20px; }
+</style>
+
+<script>
+  let n = 0;
+  const count = document.querySelector("#count");
+  document.querySelector("#add").onclick = () => {
+    n = n + 1;
+    count.textContent = n;
+  };
+</script>
+--- tip
+ضع `<script>` في آخر الصفحة، وإلا بحث عن عناصر لم تُنشأ بعد وأعطى `null`.
+--- task
+أضف زرًا بـ `id="reset"` يرجع العدد إلى **0** عند الضغط عليه.
+--- starter
+<h1>Counter</h1>
+<p id="count">0</p>
+<button id="add">Add</button>
+
+<style>
+  body { font-family: sans-serif; padding: 20px; }
+  button { padding: 12px 20px; }
+</style>
+
+<script>
+  let n = 0;
+  const count = document.querySelector("#count");
+  document.querySelector("#add").onclick = () => {
+    n = n + 1;
+    count.textContent = n;
+  };
+</script>
+--- checks
+زر الإضافة يزيد العدد :: (document.querySelector("#add").click(), document.querySelector("#add").click(), document.querySelector("#count").textContent.trim() === "2")
+يوجد زر id="reset" :: document.querySelector("button#reset") !== null
+زر reset يرجع العدد إلى 0 :: (document.querySelector("#reset").click(), document.querySelector("#count").textContent.trim() === "0")
+العد يبدأ من جديد بعد reset :: (document.querySelector("#add").click(), document.querySelector("#count").textContent.trim() === "1")
+--- hint
+يجب تصفير المتغير `n` والنص المعروض معًا.
+--- solution
+<h1>Counter</h1>
+<p id="count">0</p>
+<button id="add">Add</button>
+<button id="reset">Reset</button>
+
+<style>
+  body { font-family: sans-serif; padding: 20px; }
+  button { padding: 12px 20px; }
+</style>
+
+<script>
+  let n = 0;
+  const count = document.querySelector("#count");
+  document.querySelector("#add").onclick = () => {
+    n = n + 1;
+    count.textContent = n;
+  };
+  document.querySelector("#reset").onclick = () => {
+    n = 0;
+    count.textContent = n;
+  };
+</script>
+--- quiz
+? أي لغة مسؤولة عن الألوان والمسافات؟
+- HTML
++ CSS
+- SQL
+! HTML للمحتوى، وJavaScript للسلوك.
+? لماذا نعطي العنصر id؟
++ لنصل إليه من CSS أو JavaScript
+- ليظهر على الشاشة
+- لتسريع الصفحة
+! هو اسم فريد للعنصر.
+
+=== project | المشروع الختامي | 20 | 3
+goal: تجمع ما تعلمته في برنامج واحد مرتب ومفحوص.
+--- idea
+سنبني **دفتر علامات**: يضيف علامات الطلاب، ويحسب المعدل، ويرتب الأوائل. ستستخدم كلاسًا، وقاموسًا، وحلقات، وترتيبًا، وفحصًا للأخطاء.
+طريقة العمل على أي مشروع:
+- اكتب المطلوب بجمل قصيرة قبل الكود.
+- ابنِ أصغر جزء يعمل، وافحصه، ثم أضف التالي.
+- فكّر في الحالات الغريبة: لا يوجد طلاب، علامة 150، اسم مكرر.
+**المطلوب** في الكلاس `GradeBook`:
+- `add(name, score)`: تقبل من 0 إلى 100 وترجع `True`، وإلا ترجع `False` ولا تحفظ.
+- `average(name)`: معدل الطالب، أو `None` إذا لم يوجد.
+- `top(k)`: أسماء أفضل k طلاب حسب المعدل، وعند التعادل حسب الاسم.
+بعد النجاح انقله إلى جهازك، واحفظ البيانات في ملف، وضعه على Git.
+--- code
+grades = {"Ali": [80, 90], "Mona": [95]}
+report = []
+for name, scores in grades.items():
+    average = sum(scores) / len(scores)
+    report.append((-average, name))
+report.sort()
+for value, name in report:
+    print(name, -value)
+--- tip
+للترتيب تنازليًا بالمعدل وتصاعديًا بالاسم معًا: رتّب بالمفتاح `(-average, name)`.
+--- task
+اكتب الكلاس `GradeBook` حسب المواصفات في خطوة «افهم».
+--- starter
+class GradeBook:
+    def __init__(self):
+        self.scores = {}
+
+    def add(self, name, score):
+        ...
+
+    def average(self, name):
+        ...
+
+    def top(self, k):
+        ...
+
+def solve(entries, k):
+    book = GradeBook()
+    ok = [book.add(n, s) for n, s in entries]
+    return [ok, book.top(k)]
+--- tests
+solve([("Ali", 80), ("Mona", 95)], 1) => [[True, True], ["Mona"]]
+solve([("Ali", 150)], 3) => [[False], []]
+solve([("B", 90), ("A", 90), ("C", 10)], 2) => [[True, True, True], ["A", "B"]]
+GradeBook().average("X") => None
+--- hint
+`self.scores.setdefault(name, []).append(score)` في add. وفي top: `sorted(self.scores, key=lambda n: (-self.average(n), n))[:k]`.
+--- solution
+class GradeBook:
+    def __init__(self):
+        self.scores = {}
+
+    def add(self, name, score):
+        if not 0 <= score <= 100:
+            return False
+        self.scores.setdefault(name, []).append(score)
+        return True
+
+    def average(self, name):
+        if name not in self.scores:
+            return None
+        return sum(self.scores[name]) / len(self.scores[name])
+
+    def top(self, k):
+        names = sorted(self.scores, key=lambda n: (-self.average(n), n))
+        return names[:k]
+
+def solve(entries, k):
+    book = GradeBook()
+    ok = [book.add(n, s) for n, s in entries]
+    return [ok, book.top(k)]
+--- quiz
+? ما أفضل بداية لمشروع جديد؟
++ أصغر جزء يعمل ثم التوسع
+- كتابة كل شيء ثم التشغيل
+- اختيار الألوان
+! الخطأ في جزء صغير أسهل اكتشافًا.
+? لماذا يرجع average القيمة None لطالب غير موجود؟
++ حتى نميّز «غير موجود» عن معدل صفر
+- لأن None أسرع
+- لأن Python يمنع الصفر
+! الصفر معدل حقيقي وله معنى مختلف.

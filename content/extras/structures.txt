@@ -1,0 +1,259 @@
+=== big-o
+use: قواعد البيانات تبني الفهارس لهذا السبب: إيجاد صف بين مليون صف يحتاج بضع قراءات بدل المرور على المليون ¦ This is why databases build indexes: finding one row among a million takes a few reads instead of going through all of them
+* اسأل كيف يزداد عدد الخطوات عندما تتضاعف البيانات، لا كم ثانية ¦ Ask how the number of steps grows when the data doubles, not how many seconds it takes
+* نهمل الثوابت ونبقي الحد الأسرع نموًا فقط ¦ Drop the constants and keep only the fastest-growing term
+* انتبه للعمل المخفي: `x in list` هي حلقة كاملة ¦ Watch for hidden work: `x in list` is a whole loop
+? ما تعقيد الحلقة `while n > 1: n = n // 2`؟ ¦ What is the complexity of the loop `while n > 1: n = n // 2`?
+- O(n)
+- O(n²)
++ O(log n)
+! نقسم على 2 كل مرة، وعدد مرات التنصيف حتى نصل إلى 1 هو log n. ¦ We halve every time, and the number of halvings until we reach 1 is log n.
+? حلقة خارجية تتكرر n مرة، وداخلها حلقة `for j in range(10)`. ما التعقيد؟ ¦ An outer loop runs n times, and inside it is the loop `for j in range(10)`. What is the complexity?
++ O(n)
+- O(n²)
+- O(1)
+! الحلقة الداخلية 10 دورات دائمًا، فالمجموع 10n، والعدد 10 ثابت نهمله. ¦ The inner loop always runs 10 times, so the total is 10n, and we drop the constant 10.
+? خوارزمية O(n²) احتاجت ثانيتين مع 10,000 عنصر. كم تحتاج تقريبًا مع 30,000 عنصر؟ ¦ An O(n²) algorithm took 2 seconds for 10,000 items. Roughly how long will it take for 30,000?
+- 6 ثوانٍ ¦ 6 seconds
++ 18 ثانية ¦ 18 seconds
+- 8 ثوانٍ ¦ 8 seconds
+! البيانات زادت 3 أضعاف، فزاد العمل 3² = 9 أضعاف. ¦ The data grew 3 times, so the work grew 3² = 9 times.
+? `a` و`b` قائمتان (list) في كل منهما n عنصر. ما تعقيد `for x in a: if x in b: count += 1` في أسوأ حالة؟ ¦ `a` and `b` are lists with n items each. What is the worst-case complexity of `for x in a: if x in b: count += 1`?
+- O(n)
+- O(log n)
++ O(n²)
+! `x in b` تمر على القائمة عنصرًا عنصرًا. لو كانت `b` من نوع `set` لأصبح المتوسط O(n). ¦ `x in b` walks through the list item by item. If `b` were a `set`, the average would be O(n).
+
+=== array
+use: الصورة على الشاشة مصفوفة بكسلات متلاصقة، ومكان البكسل يُحسب مباشرة: الصف × العرض + العمود ¦ An image on screen is an array of pixels side by side, and a pixel's place is worked out directly: row × width + column
+* القراءة بالمكان O(1) لأن العنوان يُحسب بعملية واحدة ¦ Reading by position is O(1) because the address takes one calculation
+* الإضافة أو الحذف في المنتصف أو البداية تحرّك كل ما بعدها ¦ Inserting or deleting in the middle or at the start moves everything after it
+* عند الإزاحة لليمين ابدأ من آخر عنصر ¦ When shifting right, start from the last item
+? تبدأ مصفوفة في العنوان 1000، وكل خانة تأخذ 4 بايت. ما عنوان `a[6]`؟ ¦ An array starts at address 1000, and each cell takes 4 bytes. What is the address of `a[6]`?
+- 1006
++ 1024
+- 1020
+! 1000 + 6 × 4 = 1024، لأن `a[0]` تبدأ عند 1000 نفسها. ¦ 1000 + 6 × 4 = 1024, because `a[0]` starts at 1000 itself.
+? مصفوفة فيها 10 عناصر. أضفنا قيمة في المكان 2. كم عنصرًا تحرّك؟ ¦ An array holds 10 items. We insert a value at position 2. How many items move?
++ 8
+- 2
+- 10
+! العناصر من المكان 2 إلى 9 تتحرك، وعددها 8. ¦ The items at positions 2 to 9 move, and there are 8 of them.
+? أراد طالب إزاحة العناصر لليمين فبدأ من اليسار: `a = [1, 2, 3, 4]` ثم `for i in range(1, 4): a[i] = a[i - 1]`. ما النتيجة؟ ¦ A student wanted to shift items right but started from the left: `a = [1, 2, 3, 4]`, then `for i in range(1, 4): a[i] = a[i - 1]`. What is the result?
+- `[1, 1, 2, 3]`
+- `[2, 3, 4, 4]`
++ `[1, 1, 1, 1]`
+! كل خطوة تنسخ قيمة كُتبت للتو، فتنتشر 1. البدء من الآخر يعطي الجواب الأول. ¦ Each step copies a value that was just written, so 1 spreads everywhere. Starting from the end gives the first option.
+? نبدأ بقائمة فارغة، ونضيف 1000 عنصر، كل واحد بـ `insert(0, x)`. كم إزاحة تحدث تقريبًا في المجموع؟ ¦ We start with an empty list and add 1000 items, each with `insert(0, x)`. Roughly how many shifts happen in total?
+- ألف ¦ One thousand
++ نصف مليون ¦ Half a million
+- عشرة آلاف ¦ Ten thousand
+! 0 + 1 + 2 + ... + 999 = 499,500، وهذا هو نمو O(n²). ¦ 0 + 1 + 2 + ... + 999 = 499,500, which is O(n²) growth.
+
+=== linked-list
+use: نواة Linux تربط كل العمليات العاملة على الجهاز في قائمة مترابطة، فتضيف عملية أو تزيلها دون إزاحة غيرها ¦ The Linux kernel links all running processes in a linked list, so it can add or remove one without shifting the others
+* الإضافة بجانب عقدة معروفة تغيّر سهمين فقط ¦ Inserting next to a known node changes only two arrows
+* لا وصول مباشر بالمكان: يجب السير من الرأس، O(n) ¦ There is no direct access by position: you walk from the head, O(n)
+* اربط العقدة الجديدة بما بعدها قبل أن تغيّر السهم القديم ¦ Connect the new node to what follows before you change the old arrow
+? القائمة `5 → 8 → 3` والرأس `head` عند 5. نفّذنا `head.next = head.next.next`. ما القائمة الآن؟ ¦ The list is `5 → 8 → 3` and `head` is at 5. We run `head.next = head.next.next`. What is the list now?
+- `8 → 3`
+- `5 → 8`
++ `5 → 3`
+! سهم 5 تجاوز 8 إلى ما بعدها، وهذه هي طريقة الحذف. ¦ The arrow of 5 now skips 8 and goes to what follows it, which is how deletion works.
+? لإضافة `new` بعد `node` كتب طالب: `node.next = new` ثم `new.next = node.next`. ماذا يحدث؟ ¦ To add `new` after `node`, a student wrote `node.next = new`, then `new.next = node.next`. What happens?
++ `new` تشير إلى نفسها وتضيع بقية القائمة ¦ `new` points to itself and the rest of the list is lost
+- تُضاف العقدة بشكل صحيح ¦ The node is added correctly
+- يظهر `AttributeError` ¦ An `AttributeError` appears
+! بعد السطر الأول أصبحت `node.next` هي `new` نفسها، فالمرور عليها لا ينتهي. ¦ After the first line `node.next` is `new` itself, so walking the list never ends.
+? قائمة فيها 4 عقد، و`node` عند الرأس و`n = 0`. الحلقة `while node.next is not None` تزيد `n` واحدًا ثم تنتقل إلى التالية. ما قيمة `n` بعدها؟ ¦ A list has 4 nodes, `node` is at the head and `n = 0`. The loop `while node.next is not None` adds one to `n` and moves to the next node. What is `n` afterwards?
+- 4
++ 3
+- 5
+! الحلقة تعدّ الأسهم بين العقد وتتوقف عند الأخيرة. لعدّ العقد نكتب `while node is not None`. ¦ The loop counts the arrows between nodes and stops at the last one. To count nodes, write `while node is not None`.
+? نعرف رأس القائمة فقط. ما كلفة إضافة عقدة في البداية، وكلفة قراءة آخر عقدة؟ ¦ We only know the head of the list. What does it cost to add a node at the start, and to read the last node?
+- O(n) ثم O(1) ¦ O(n), then O(1)
+- O(1) ثم O(1) ¦ O(1), then O(1)
++ O(1) ثم O(n) ¦ O(1), then O(n)
+! الإضافة في البداية تغيّر سهمًا والرأس، أما الأخيرة فنصل إليها بالمرور على الجميع. ¦ Adding at the start sets one arrow and the head, while the last node is reached only by passing all the others.
+
+=== stack
+use: المتصفح يقرأ HTML بمكدس من العناصر المفتوحة: `<div>` يدخل المكدس، و`</div>` يخرجه ¦ A browser reads HTML with a stack of open elements: `<div>` is pushed, and `</div>` pops it
+* آخر من دخل أول من خرج، وكل العمليات على القمة O(1) ¦ Last in, first out, and every operation at the top is O(1)
+* المكدس يناسب كل ما يجب إغلاقه بعكس ترتيب فتحه ¦ A stack suits anything that must be closed in the reverse order of opening
+* افحص أن المكدس ليس فارغًا قبل `pop` ¦ Check that the stack is not empty before `pop`
+? على مكدس فارغ: push 1، push 2، pop، push 3، push 4، pop. ما محتواه من القاع إلى القمة؟ ¦ On an empty stack: push 1, push 2, pop, push 3, push 4, pop. What does it hold from bottom to top?
++ `1, 3`
+- `1, 4`
+- `3, 4`
+! أول pop أخرجت 2، والثانية أخرجت 4. ¦ The first pop removed 2, and the second removed 4.
+? ما قيمة التعبير `5 3 2 * +` بصيغة postfix؟ ¦ What is the value of the postfix expression `5 3 2 * +`?
+- 16
++ 11
+- 13
+! العملية تأخذ آخر عددين: 3 × 2 = 6، ثم 5 + 6 = 11. ¦ An operator takes the last two numbers: 3 × 2 = 6, then 5 + 6 = 11.
+? في دالة فحص الأقواس استبدلنا السطر الأخير `return not stack` بـ `return True`. أي نص ستعطي له جوابًا خاطئًا؟ ¦ In the bracket checker we replaced the last line, `return not stack`, with `return True`. For which text will it give a wrong answer?
+- `)(`
+- `(]`
++ `((`
+! لا يوجد خطأ أثناء المرور، لكن بقي قوسان مفتوحان. النصان الآخران يُرفضان داخل الحلقة. ¦ Nothing goes wrong during the loop, but two brackets stay open. The other two texts are rejected inside the loop.
+? ندخل 1 ثم 2 ثم 3 بهذا الترتيب، ويمكننا عمل pop في أي لحظة. أي ترتيب خروج مستحيل؟ ¦ We push 1, 2, 3 in that order and may pop at any moment. Which order of coming out is impossible?
+- `2, 1, 3`
++ `3, 1, 2`
+- `3, 2, 1`
+! إذا خرجت 3 أولًا فالعددان 1 و2 في المكدس و2 فوق 1، فيجب أن تخرج 2 قبل 1. ¦ If 3 comes out first, 1 and 2 are both in the stack with 2 on top, so 2 must come out before 1.
+
+=== queue
+use: المتاجر الإلكترونية تضع رسائل تأكيد الطلب في طابور مثل RabbitMQ، ويسحبها برنامج آخر ويرسلها بالترتيب ¦ Online stores put order confirmation emails into a queue such as RabbitMQ, and another program takes them out and sends them in order
+* أول من دخل أول من خرج ¦ First in, first out
+* استخدم `deque`، لأن `pop(0)` على `list` زمنها O(n) ¦ Use `deque`, because `pop(0)` on a `list` takes O(n)
+* الطابور يحفظ العدل في الانتظار، والمكدس يحفظ طريق الرجوع ¦ A queue keeps waiting fair, and a stack remembers the way back
+? على طابور فارغ: دخل A وB وC، ثم خرج واحد، ثم دخل D، ثم خرج واحد. من يقف في الأمام؟ ¦ On an empty queue: A, B and C enter, one leaves, D enters, one leaves. Who is at the front?
+- B
+- D
++ C
+! خرج A ثم B، وبقي C ثم D. ¦ A left, then B, so C and D remain.
+? نفّذنا `q = deque([1, 2, 3])` ثم مرتين `q.append(q.popleft())`. ما ترتيب الطابور؟ ¦ We run `q = deque([1, 2, 3])`, then `q.append(q.popleft())` twice. What is the order of the queue?
++ `3, 1, 2`
+- `2, 3, 1`
+- `3, 2, 1`
+! بعد الأولى `2, 3, 1`، وبعد الثانية `3, 1, 2`. ¦ After the first it is `2, 3, 1`, and after the second `3, 1, 2`.
+? طابور من n شخص محفوظ في `list`، ونخدمهم جميعًا بـ `pop(0)`. ما الزمن الكلي؟ ¦ A queue of n people is kept in a `list`, and we serve them all with `pop(0)`. What is the total time?
+- O(n)
++ O(n²)
+- O(n log n)
+! كل خروج يحرّك كل الباقين، ونكرر ذلك n مرة. ¦ Each departure moves everyone who is left, and we repeat that n times.
+? أي مسألة يناسبها الطابور؟ ¦ Which problem suits a queue?
+- زر الرجوع في المتصفح ¦ The Back button in a browser
+- مرضى الطوارئ حسب خطورة الحالة ¦ Emergency patients by how serious they are
++ مكالمات تنتظر موظف خدمة الزبائن ¦ Calls waiting for a support agent
+! الرجوع يحتاج مكدسًا، والخطورة تحتاج كومة، والانتظار بالدور يحتاج طابورًا. ¦ Going back needs a stack, priority needs a heap, and waiting your turn needs a queue.
+
+=== hash-table
+use: Redis، الذي تستخدمه مواقع كثيرة لحفظ جلسات المستخدمين، يحفظ مفاتيحه في جدول تجزئة كبير في الذاكرة ¦ Redis, which many websites use to store user sessions, keeps its keys in one large hash table in memory
+* الخانة = تجزئة المفتاح % حجم الجدول ¦ Slot = hash of the key % size of the table
+* التصادم طبيعي، والمهم أن تبقى السلاسل قصيرة ¦ Collisions are normal; what matters is keeping the chains short
+* المفتاح يجب ألا يتغير، وإلا ضاع مكانه ¦ A key must not change, otherwise its place is lost
+? جدول حجمه 7 ونستخدم `key % 7`. أضفنا 10 و24 و5 و17. كم مفتاحًا في أطول سلسلة؟ ¦ A table has size 7 and we use `key % 7`. We add 10, 24, 5 and 17. How many keys are in the longest chain?
+- 1
+- 2
++ 3
+! الباقي 3 للمفاتيح 10 و24 و17، أما 5 ففي الخانة 5. ¦ The remainder is 3 for 10, 24 and 17, while 5 goes to slot 5.
+? جدول حجمه 10 ونستخدم `key % 10`. أي مجموعة مفاتيح تجعل البحث أبطأ ما يمكن؟ ¦ A table has size 10 and we use `key % 10`. Which set of keys makes searching as slow as possible?
+- `11, 22, 33, 44`
++ `10, 20, 30, 40`
+- `1, 12, 23, 34`
+! كلها باقيها 0، فتجتمع في سلسلة واحدة ونبحث فيها عنصرًا عنصرًا. ¦ They all have remainder 0, so they land in one chain that we search item by item.
+? أي قيمة تصلح مفتاحًا في قاموس Python؟ ¦ Which value can be a key in a Python dictionary?
++ `(2, 5)`
+- `[2, 5]`
+- `{"x": 2}`
+! الـ tuple لا يتغير. القائمة والقاموس يتغيران، فتعطيان `TypeError`. ¦ A tuple cannot change. Lists and dictionaries can, so they give a `TypeError`.
+? كان حجم الجدول 5 والمفتاح 17 في الخانة 2. كبّرنا الجدول إلى 11. أين يصبح المفتاح 17؟ ¦ The table had size 5 and the key 17 was in slot 2. We grow the table to 11. Where does 17 go?
+- يبقى في الخانة 2 ¦ It stays in slot 2
++ الخانة 6 ¦ Slot 6
+- الخانة 7 ¦ Slot 7
+! 17 % 11 = 6. لهذا يجب إعادة توزيع كل المفاتيح عند تغيير الحجم. ¦ 17 % 11 = 6. This is why every key must be placed again when the size changes.
+
+=== bst
+use: `TreeMap` في Java شجرة بحث ثنائية تحافظ على توازنها، فتبقي المفاتيح مرتبة وتجد بسرعة أقرب مفتاح أكبر من قيمة ما ¦ Java's `TreeMap` is a binary search tree that keeps itself balanced, so keys stay sorted and the next key above a value is found quickly
+* كل ما في اليسار أصغر من العقدة، وكل ما في اليمين أكبر ¦ Everything on the left is smaller than the node, and everything on the right is larger
+* زمن البحث يساوي ارتفاع الشجرة، لا عدد عقدها ¦ Search time depends on the height of the tree, not on the number of nodes
+* ترتيب الإضافة يحدد الشكل: قيم مرتبة تصنع خطًا ¦ The order of insertion decides the shape: sorted values make a line
+? أضفنا 8 ثم 3 ثم 10 ثم 6 ثم 1. كم عقدة نزور لإيجاد 6، مع عقدة 6 نفسها؟ ¦ We insert 8, 3, 10, 6, 1. How many nodes do we visit to find 6, counting the node 6 itself?
+- 2
+- 4
++ 3
+! 8 ثم يسارًا إلى 3، ثم يمينًا إلى 6. ¦ 8, then left to 3, then right to 6.
+? أضفنا 50 ثم 30 ثم 70 ثم 20 ثم 40. أين تُوضع 45؟ ¦ We insert 50, 30, 70, 20, 40. Where does 45 go?
++ ابنًا أيمن للعقدة 40 ¦ As the right child of 40
+- ابنًا أيسر للعقدة 50 ¦ As the left child of 50
+- ابنًا أيسر للعقدة 70 ¦ As the left child of 70
+! أصغر من 50 فنذهب يسارًا، أكبر من 30 فيمينًا، أكبر من 40 فيمينًا حيث المكان فارغ. ¦ Below 50, so left; above 30, so right; above 40, so right, where the place is empty.
+? الجذر 10، وابناه 5 و15، وللعقدة 15 ابن أيسر هو 6. هل هذه شجرة بحث صحيحة؟ ¦ The root is 10 with children 5 and 15, and 15 has the left child 6. Is this a valid search tree?
+- نعم، لأن 6 أصغر من 15 ¦ Yes, because 6 is less than 15
++ لا، لأن 6 يمين الجذر وهي أصغر من 10 ¦ No, because 6 is to the right of the root and is less than 10
+- لا، لأن 15 لها ابن واحد فقط ¦ No, because 15 has only one child
+! القاعدة تشمل كل ما تحت العقدة، والبحث عن 6 سيذهب يسارًا ولن يجدها. ¦ The rule covers everything below a node, and a search for 6 would go left and never find it.
+? أي ترتيب إضافة للأعداد من 1 إلى 7 يعطي أقصر شجرة، بثلاثة مستويات؟ ¦ Which order of inserting 1 to 7 gives the shortest tree, with three levels?
+- `1, 2, 3, 4, 5, 6, 7`
+- `1, 7, 2, 6, 3, 5, 4`
++ `4, 2, 6, 1, 3, 5, 7`
+! الأوسط أولًا يقسم الباقي نصفين، ثم أوسط كل نصف. الترتيبان الآخران يصنعان 7 مستويات. ¦ The middle value first splits the rest in half, then the middle of each half. The other two orders make 7 levels.
+
+=== avl
+use: Windows يحفظ مناطق الذاكرة لكل برنامج في شجرة AVL، حتى يجد المنطقة التي تحوي أي عنوان بسرعة ¦ Windows keeps the memory regions of each program in an AVL tree, so it can quickly find the region that holds any address
+* معامل التوازن = ارتفاع اليسار − ارتفاع اليمين، والمسموح `-1` و`0` و`1` ¦ Balance factor = left height − right height, and only `-1`, `0` and `1` are allowed
+* ميل مستقيم يحتاج دورانًا واحدًا، والميل المنكسر دورانين ¦ A straight lean needs one rotation, and a bent one needs two
+* الدوران O(1) ولا يغيّر الترتيب inorder ¦ A rotation is O(1) and does not change the inorder sequence
+? أضفنا 3 ثم 1 ثم 2 إلى شجرة AVL فارغة. ما الإصلاح المطلوب؟ ¦ We insert 3, 1, 2 into an empty AVL tree. What fix is needed?
+- دوران واحد إلى اليمين ¦ One rotation to the right
+- لا شيء، الشجرة متوازنة ¦ Nothing, the tree is balanced
++ دوران إلى اليسار ثم إلى اليمين ¦ A rotation to the left, then one to the right
+! الميل منكسر: 1 يسار 3، و2 يمين 1. بعد الدورانين يصبح الجذر 2. ¦ The lean is bent: 1 is left of 3, and 2 is right of 1. After both rotations the root is 2.
+? أضفنا 10 ثم 20 ثم 30 ثم 40 ثم 50 إلى شجرة AVL. ما الجذر في النهاية؟ ¦ We insert 10, 20, 30, 40, 50 into an AVL tree. What is the root at the end?
++ 20
+- 30
+- 40
+! عند إضافة 30 يصعد 20 جذرًا. وعند إضافة 50 يختل التوازن عند 30 فقط، فيصعد 40 مكانها. ¦ Adding 30 lifts 20 to the root. Adding 50 only unbalances the node 30, so 40 takes its place.
+? العقدة 30 ابنها الأيسر 20، والعقدة 20 ابناها 10 و25. دوّرنا 30 إلى اليمين فصعدت 20. أين تصبح 25؟ ¦ Node 30 has the left child 20, and 20 has the children 10 and 25. We rotate 30 to the right and 20 moves up. Where does 25 end up?
+- تبقى ابنًا أيمن للعقدة 20 ¦ It stays the right child of 20
++ تصبح ابنًا أيسر للعقدة 30 ¦ It becomes the left child of 30
+- تصبح ابنًا أيمن للعقدة 10 ¦ It becomes the right child of 10
+! يمين 20 أخذته 30، و25 بين 20 و30، فمكانها الصحيح يسار 30. ¦ The right side of 20 is taken by 30, and 25 lies between 20 and 30, so its correct place is left of 30.
+? ما أقل عدد عقد يمكن أن يكون في شجرة AVL لها 4 مستويات؟ ¦ What is the smallest number of nodes an AVL tree with 4 levels can have?
+- 4
+- 15
++ 7
+! الجهتان الأقل عددًا لهما 3 و2 مستويات: 1 + 4 + 2 = 7. أربع عقد في خط واحد ليست متوازنة. ¦ The smallest sides have 3 and 2 levels: 1 + 4 + 2 = 7. Four nodes in a line would not be balanced.
+
+=== heap
+use: مكتبة `asyncio` في Python تحفظ المهام المؤجلة في كومة، فتعرف فورًا أي مهمة موعدها أقرب ¦ Python's `asyncio` library keeps scheduled tasks in a heap, so it knows at once which one is due next
+* القمة هي الأصغر، أما بقية العناصر فليست مرتبة بالكامل ¦ The top is the smallest, but the rest is not fully sorted
+* أب العنصر `i` في المكان `(i - 1) // 2`، وابناه `2*i + 1` و`2*i + 2` ¦ The parent of item `i` is at `(i - 1) // 2`, and its children at `2*i + 1` and `2*i + 2`
+* الإضافة والسحب O(log n)، والنظر إلى القمة O(1) ¦ Push and pop are O(log n), and looking at the top is O(1)
+? الكومة `[1, 4, 2, 9, 5]`. أضفنا 0. ما المصفوفة بعد الإصلاح؟ ¦ The heap is `[1, 4, 2, 9, 5]`. We push 0. What is the array after fixing?
+- `[0, 1, 2, 4, 5, 9]`
++ `[0, 4, 1, 9, 5, 2]`
+- `[0, 4, 2, 9, 5, 1]`
+! 0 في المكان 5 تتبدل مع أبيها 2، ثم مع الجذر 1. ¦ 0 at position 5 swaps with its parent 2, then with the root 1.
+? أي مصفوفة هي min-heap صحيحة؟ ¦ Which array is a valid min-heap?
++ `[1, 3, 2, 7, 4]`
+- `[1, 5, 2, 4, 6]`
+- `[2, 1, 3, 4, 5]`
+! في الثانية الأب 5 أكبر من ابنه 4، وفي الثالثة الجذر 2 أكبر من ابنه 1. ¦ In the second, the parent 5 is larger than its child 4, and in the third the root 2 is larger than its child 1.
+? الكومة `[1, 3, 2, 7, 4]`. سحبنا الأصغر. ما المصفوفة بعد الإصلاح؟ ¦ The heap is `[1, 3, 2, 7, 4]`. We pop the smallest. What is the array after fixing?
+- `[2, 3, 7, 4]`
+- `[3, 4, 2, 7]`
++ `[2, 3, 4, 7]`
+! الأخير 4 يصعد إلى القمة، ثم يتبدل مع أصغر ابنيه وهو 2. ¦ The last item, 4, moves to the top, then swaps with its smaller child, 2.
+? تصل ملايين الأعداد واحدًا بعد واحد ولا نستطيع حفظها كلها. نريد معرفة أكبر 10 منها في أي لحظة. ما الأنسب؟ ¦ Millions of numbers arrive one at a time and we cannot store them all. We want the 10 largest at any moment. What fits best?
+- طابور فيه آخر 10 أعداد وصلت ¦ A queue of the last 10 numbers to arrive
++ min-heap فيها 10 أعداد، ونستبدل قمتها إذا وصل أكبر منها ¦ A min-heap of 10 numbers, replacing its top when a larger one arrives
+- مكدس، ونقارن كل عدد بقمته ¦ A stack, comparing each number with its top
+! القمة هي أضعف العشرة، فمقارنة واحدة تكفي لمعرفة هل يستحق الجديد مكانها. ¦ The top is the weakest of the ten, so one comparison tells us whether the new number deserves its place.
+
+=== graph
+use: LinkedIn يمثّل الأعضاء عقدًا والمعارف حوافّ، ومنها يعرف أن شخصًا ما هو اتصال من الدرجة الثانية ¦ LinkedIn treats members as nodes and connections as edges, which is how it knows that someone is a 2nd-degree connection
+* عقد وحواف: الحافة قد تكون موجّهة، وقد تحمل وزنًا ¦ Nodes and edges: an edge may have a direction, and may carry a weight
+* قائمة الجيران توفر الذاكرة عندما تكون الحواف قليلة ¦ An adjacency list saves memory when there are few edges
+* في الرسم غير الموجّه تُحفظ كل حافة مرتين ¦ In an undirected graph each edge is stored twice
+? رسم غير موجّه فيه 5 عقد، وكل عقدتين بينهما حافة واحدة. كم حافة فيه؟ ¦ An undirected graph has 5 nodes, and every pair of nodes is joined by one edge. How many edges are there?
+- 20
++ 10
+- 25
+! كل عقدة لها 4 جيران: 5 × 4 = 20، ونقسم على 2 لأن كل حافة حُسبت مرتين. ¦ Each node has 4 neighbours: 5 × 4 = 20, and we halve it because each edge was counted twice.
+? رسم غير موجّه فيه 4 عقد و5 حواف. كم عنصرًا في كل قوائم الجيران معًا؟ ¦ An undirected graph has 4 nodes and 5 edges. How many entries are in all the neighbour lists together?
+- 5
+- 9
++ 10
+! كل حافة تظهر في قائمة طرفها الأول وقائمة طرفها الثاني. ¦ Each edge appears in the list of its first end and in the list of its second.
+? رسم موجّه: `{"A": ["B", "C"], "B": ["C"], "C": ["A"], "D": ["C"]}`. كم سهمًا يدخل إلى C؟ ¦ A directed graph: `{"A": ["B", "C"], "B": ["C"], "C": ["A"], "D": ["C"]}`. How many arrows enter C?
++ 3
+- 1
+- 4
+! نعدّ القوائم التي تحتوي C: قوائم A وB وD. أما قائمة C نفسها فهي أسهم خارجة. ¦ We count the lists that contain C: those of A, B and D. C's own list holds outgoing arrows.
+? حفظنا طرقًا باتجاه واحد هكذا: `graph = {"A": ["B"]}`. وصل البرنامج إلى B وقرأ `graph["B"]`. ماذا يحدث؟ ¦ We stored one-way roads like this: `graph = {"A": ["B"]}`. The program reaches B and reads `graph["B"]`. What happens?
+- ترجع قائمة فارغة ¦ It returns an empty list
++ يظهر `KeyError` ¦ A `KeyError` appears
+- ترجع `["A"]` ¦ It returns `["A"]`
+! العقدة بلا أسهم خارجة تحتاج مفتاحًا أيضًا: `"B": []`. ¦ A node with no outgoing arrows still needs a key: `"B": []`.

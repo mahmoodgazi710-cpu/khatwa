@@ -1,0 +1,155 @@
+=== classes
+use: في إطار الويب Django تكتب كلاسًا لكل جدول في قاعدة البيانات، وكل صف في الجدول يصبح كائنًا منه ¦ In the Django web framework you write a class for each database table, and every row in the table becomes an object of that class
+* الكلاس مخطط، والكائن نسخة لها بياناتها الخاصة ¦ A class is a plan, and an object is a copy with its own data
+* `__init__` تعمل مرة واحدة لكل كائن، لحظة إنشائه ¦ `__init__` runs once for each object, at the moment it is created
+* للوصول إلى بيانات الكائن من داخل دواله نكتب `self.` قبل الاسم ¦ To reach the object's data from inside its methods, write `self.` before the name
+? من كلاس `Account` في الدرس: `a = Account("Sara")` ثم `b = a` ثم `b.deposit(30)`. ما قيمة `a.balance`؟ ¦ Using the lesson's `Account` class: `a = Account("Sara")`, then `b = a`, then `b.deposit(30)`. What is `a.balance`?
+- 0
++ 30
+- يظهر خطأ ¦ An error appears
+! `b = a` لم تنشئ حسابًا جديدًا، بل اسمًا ثانيًا للكائن نفسه. ¦ `b = a` did not create a new account, only a second name for the same object.
+? داخل `deposit` كتب طالب `balance += amount` بدل `self.balance += amount`. ماذا يحدث عند الاستدعاء؟ ¦ Inside `deposit` a student wrote `balance += amount` instead of `self.balance += amount`. What happens when it is called?
+- يزيد رصيد كل الحسابات ¦ The balance of every account goes up
+- يزيد رصيد هذا الحساب كالمعتاد ¦ This account's balance goes up as usual
++ يظهر خطأ لأن `balance` متغير محلي بلا قيمة ¦ An error appears because `balance` is a local variable with no value
+! بدون `self.` يبحث Python عن متغير داخل الدالة، ولا قيمة له بعد: `UnboundLocalError`. ¦ Without `self.` Python looks for a variable inside the function, and it has no value yet: `UnboundLocalError`.
+? أي سطر يساوي تمامًا `a.deposit(50)`، حيث `a` كائن من `Account`؟ ¦ Which line does exactly the same as `a.deposit(50)`, where `a` is an `Account` object?
++ `Account.deposit(a, 50)`
+- `Account.deposit(50)`
+- `deposit(50, a)`
+! Python يمرر الكائن نفسه مكان `self`، وهو المعامل الأول. ¦ Python passes the object itself in place of `self`, the first parameter.
+? أنشأنا 3 حسابات، ثم استدعينا `deposit` خمس مرات. كم مرة عملت `__init__`؟ ¦ We created 3 accounts and then called `deposit` five times. How many times did `__init__` run?
+- 1
+- 8
++ 3
+! تعمل عند إنشاء كل كائن فقط، ولا علاقة لها ببقية الدوال. ¦ It runs only when an object is created, and the other methods have nothing to do with it.
+
+=== encapsulation
+use: `ArrayList` في Java تخفي المصفوفة الداخلية وعدد عناصرها، ولا تغيّرهما إلا عبر `add` و`remove`، فيبقى العدد صحيحًا دائمًا ¦ Java's `ArrayList` hides its internal array and its size, and only changes them through methods such as `add` and `remove`, so the size is always right
+* كل تعديل على البيانات يمر عبر دالة تفحصه أولًا ¦ Every change to the data goes through a method that checks it first
+* الشرطة في `_balance` اتفاق بين المبرمجين وليست قفلًا ¦ The underscore in `_balance` is an agreement between programmers, not a lock
+* `@property` وحدها تسمح بالقراءة وتمنع الكتابة على ذلك الاسم ¦ `@property` on its own allows reading and blocks writing to that name
+? الرصيد 100 في كلاس `Account` من الدرس. نفّذنا `withdraw(60)` ثم `withdraw(60)` ثم `withdraw(40)`. ما الرصيد الآن؟ ¦ The balance is 100 in the lesson's `Account` class. We run `withdraw(60)`, `withdraw(60)`, `withdraw(40)`. What is the balance now?
++ `0`
+- `40`
+- `-60`
+! بعد الأول يبقى 40، والثاني يُرفض، والثالث مسموح لأن 40 ليست أكبر من 40. ¦ After the first, 40 is left; the second is refused; the third is allowed because 40 is not greater than 40.
+? في نفس الكلاس `balance` معرّفة بـ `@property` فقط. ماذا يحدث عند `acc.balance = 500`؟ ¦ In the same class `balance` is defined with `@property` only. What happens on `acc.balance = 500`?
+- يصبح الرصيد 500 ¦ The balance becomes 500
+- يتجاهل Python السطر بصمت ¦ Python silently ignores the line
++ يظهر `AttributeError` ¦ An `AttributeError` appears
+! لم نكتب دالة للتعديل (setter)، فالقراءة فقط مسموحة. ¦ We did not write a setter, so only reading is allowed.
+? الدالة `withdraw` في الدرس تفحص `amount > self._balance` فقط. الرصيد 100، فماذا يحدث مع `withdraw(-50)`؟ ¦ The lesson's `withdraw` only checks `amount > self._balance`. The balance is 100, so what does `withdraw(-50)` do?
+- ترفض السحب ويبقى 100 ¦ It refuses and the balance stays 100
++ يصبح الرصيد 150 ¦ The balance becomes 150
+- يصبح الرصيد 50 ¦ The balance becomes 50
+! طرح عدد سالب يزيد الرصيد. الفحص الناقص هو رفض المبالغ التي ليست أكبر من صفر. ¦ Subtracting a negative number adds money. The missing check is to refuse amounts that are not above zero.
+? كلاس `Rect` فيه عرض وارتفاع يمكن تغييرهما، ونريد ألا تكون المساحة خاطئة أبدًا. ما التصميم الأفضل؟ ¦ A `Rect` class has a width and a height that can change, and we never want the area to be wrong. Which design is best?
++ `@property` تحسب المساحة من العرض والارتفاع عند الطلب ¦ A `@property` that works out the area from the width and height when asked
+- صفة `area` يعدّلها المستخدم بعد كل تغيير ¦ An `area` attribute that the user updates after each change
+- صفة `area` تُحسب مرة واحدة في `__init__` ¦ An `area` attribute calculated once in `__init__`
+! ما يُحسب عند الطلب لا يمكن أن يتأخر عن بقية البيانات. ¦ A value worked out on demand can never fall behind the rest of the data.
+
+=== inheritance
+use: في تطبيقات Android التقليدية كل شاشة كلاس يرث من `Activity`، فيأخذ منها فتح الشاشة وإغلاقها جاهزين ¦ In classic Android apps each screen is a class that inherits from `Activity`, which gives it opening and closing behaviour ready-made
+* الوراثة لعلاقة «هو»، أما «فيه» فتُكتب كصفة ¦ Inheritance is for "is a"; "has a" is written as an attribute
+* البحث عن الدالة يبدأ من كلاس الكائن ثم يصعد إلى الأب ¦ The search for a method starts at the object's class and climbs to the parent
+* `super()` تصل إلى نسخة الأب عندما يعيد الابن تعريفها ¦ `super()` reaches the parent's version when the child has redefined it
+? في `A` الدالة `hi` ترجع `"A"`. الكلاس `B(A)` فارغ. وفي `C(B)` ترجع `hi` القيمة `"C" + super().hi()`. ما ناتج `C().hi()`؟ ¦ In `A`, `hi` returns `"A"`. The class `B(A)` is empty. In `C(B)`, `hi` returns `"C" + super().hi()`. What is `C().hi()`?
+- `"CB"`
++ `"CA"`
+- `"C"`
+! `super()` تبحث في B فلا تجد `hi`، فتصعد إلى A. ¦ `super()` looks in B, finds no `hi`, and climbs to A.
+? في `Shape` الدالة `area` ترجع 0، والدالة `describe` ترجع `self.area()`. الكلاس `Square(Shape)` يعيد تعريف `area` لترجع 9. ما ناتج `Square().describe()`؟ ¦ In `Shape`, `area` returns 0 and `describe` returns `self.area()`. `Square(Shape)` redefines `area` to return 9. What is `Square().describe()`?
+- 0
+- يظهر خطأ لأن `describe` في الأب ¦ An error, because `describe` is in the parent
++ 9
+! `self` هو المربع حتى داخل دالة الأب، فتعمل نسخة المربع من `area`. ¦ `self` is the square even inside the parent's method, so the square's `area` runs.
+? كلاس `Student(Person)` نسي `super().__init__(name)` وكتب في `__init__` السطر `self.year = year` فقط. متى يظهر الخطأ أول مرة؟ ¦ A `Student(Person)` class forgot `super().__init__(name)` and its `__init__` only contains `self.year = year`. When does the error first appear?
++ عند استدعاء `s.hello()` التي تقرأ `self.name` ¦ When we call `s.hello()`, which reads `self.name`
+- عند إنشاء الكائن `s = Student("Sara", 1)` ¦ When we create the object `s = Student("Sara", 1)`
+- عند قراءة `s.year` ¦ When we read `s.year`
+! الإنشاء ينجح دون `name`، ولا يظهر `AttributeError` إلا عند قراءته. ¦ Creation succeeds without `name`, and the `AttributeError` only shows up when it is read.
+? عندنا `p = Person("Ali")` و`s = Student("Sara", 1)` حيث `Student` يرث من `Person`. أي تعبير قيمته `True`؟ ¦ We have `p = Person("Ali")` and `s = Student("Sara", 1)`, where `Student` inherits from `Person`. Which expression is `True`?
+- `isinstance(p, Student)`
++ `isinstance(s, Person)`
+- `type(s) == Person`
+! كل طالب شخص، وليس كل شخص طالبًا. أما `type` فتعطي الكلاس المباشر فقط. ¦ Every student is a person, but not every person is a student. `type` gives only the exact class.
+
+=== polymorphism
+use: الدالة `len` في Python تعمل مع القائمة والنص والقاموس، لأن كل نوع يعرّف `__len__` بطريقته ¦ Python's `len` works with lists, strings and dictionaries because each type defines `__len__` in its own way
+* نفس اسم الدالة، وتنفيذ مختلف حسب نوع الكائن ¦ The same method name, with different behaviour depending on the object's type
+* إضافة نوع جديد لا تغيّر الكود الذي يستخدم الأنواع ¦ Adding a new type does not change the code that uses the types
+* الشرط الوحيد في Python أن يملك الكائن الدالة المطلوبة ¦ The only requirement in Python is that the object has the method you call
+? بكلاسي `Square` و`Rect` من الدرس، ما مجموع مساحات `[Square(2), Rect(2, 3), Square(1)]`؟ ¦ With the lesson's `Square` and `Rect`, what is the total area of `[Square(2), Rect(2, 3), Square(1)]`?
+- 9
+- 13
++ 11
+! 4 + 6 + 1، وكل شكل حسب مساحته بنفسه. ¦ 4 + 6 + 1, and each shape worked out its own area.
+? أضفنا إلى قائمة الأشكال كائنًا من `Circle`، لكن دالته اسمها `get_area` وليس `area`. ماذا يحدث في الحلقة التي تستدعي `shape.area()`؟ ¦ We add a `Circle` object to the list of shapes, but its method is called `get_area`, not `area`. What happens in the loop that calls `shape.area()`?
++ يظهر `AttributeError` عند الدائرة ¦ An `AttributeError` appears at the circle
+- تتجاوز الحلقة الدائرة ¦ The loop skips the circle
+- تُستخدم `area` من كلاس آخر ¦ `area` from another class is used
+! تعدد الأشكال يعتمد على اتفاق الاسم، فالاسم المختلف يكسره. ¦ Polymorphism depends on agreeing on the name, so a different name breaks it.
+? دالة تصدير فيها `if kind == "pdf"` ثم `elif kind == "csv"`، وتطول مع كل نوع جديد. ما أفضل إعادة تنظيم؟ ¦ An export function has `if kind == "pdf"`, then `elif kind == "csv"`, and grows with every new type. What is the best way to reorganise it?
+- نسخ الدالة مرة لكل نوع بأسماء مختلفة ¦ Copy the function once per type under different names
++ كلاس لكل نوع فيه دالة `export`، ثم نستدعي `item.export()` ¦ One class per type with an `export` method, then call `item.export()`
+- وضع كل الأنواع في متغير عام واحد ¦ Put all the types into one global variable
+! النوع الجديد يصبح كلاسًا جديدًا، والكود الذي يستدعي `export` لا يتغير. ¦ A new type becomes a new class, and the code that calls `export` stays the same.
+? في `Animal` الدالة `speak` ترجع `"..."`، وفي `Dog(Animal)` ترجع `"Woof"`. الكلاس `Puppy(Dog)` فارغ. ما ناتج `[x.speak() for x in [Animal(), Puppy()]]`؟ ¦ In `Animal`, `speak` returns `"..."`, and in `Dog(Animal)` it returns `"Woof"`. The class `Puppy(Dog)` is empty. What is `[x.speak() for x in [Animal(), Puppy()]]`?
++ `["...", "Woof"]`
+- `["...", "..."]`
+- `["Woof", "Woof"]`
+! `Puppy` لا يملك `speak`، فيأخذها من أقرب أب، وهو `Dog`. ¦ `Puppy` has no `speak` of its own, so it takes it from its nearest parent, `Dog`.
+
+=== java-start
+use: النسخة الأصلية من لعبة Minecraft مكتوبة بـ Java، ولهذا يعمل نفس البرنامج على Windows وmacOS وLinux ¦ The original Minecraft is written in Java, which is why the same game runs on Windows, macOS and Linux
+* لكل متغير نوع ثابت، والمترجم يفحصه قبل التشغيل ¦ Every variable has a fixed type, and the compiler checks it before the program runs
+* قسمة `int` على `int` تعطي `int` وتحذف الكسر ¦ Dividing an `int` by an `int` gives an `int` and drops the fraction
+* قارن محتوى النصوص بـ `equals`، لأن `==` تقارن المراجع ¦ Compare the content of strings with `equals`, because `==` compares references
+? ماذا يطبع: `int a = 7; int b = 2; System.out.println(a / b);`؟ ¦ What does this print: `int a = 7; int b = 2; System.out.println(a / b);`?
+- 3.5
+- 4
++ 3
+! الطرفان من نوع `int` فتكون القسمة صحيحة، مثل `//` في Python مع الأعداد الموجبة. ¦ Both sides are `int`, so it is whole-number division, like Python's `//` for positive numbers.
+? ماذا يطبع: `String s = "5"; System.out.println(s + 2 + 3);`؟ ¦ What does this print: `String s = "5"; System.out.println(s + 2 + 3);`?
++ 523
+- 55
+- 10
+! الحساب من اليسار: نص + عدد يلصق، فتصبح 52 ثم 523. ¦ It works from the left: text + number joins them, giving 52 and then 523.
+? في `Account` الحقل `private int balance`. كتبنا في كلاس آخر `acc.balance = 5;`. متى نعرف بالمشكلة؟ ¦ `Account` has the field `private int balance`. In another class we wrote `acc.balance = 5;`. When do we find out about the problem?
+- أثناء التشغيل، عند الوصول إلى السطر ¦ While running, when that line is reached
++ عند الترجمة، قبل أن يعمل البرنامج ¦ When compiling, before the program runs
+- لا توجد مشكلة، والقيمة تصبح 5 ¦ There is no problem, and the value becomes 5
+! `javac` يرفض الوصول إلى حقل خاص من خارج الكلاس، فلا ينتج برنامجًا أصلًا. ¦ `javac` refuses access to a private field from outside the class, so no program is produced at all.
+? أي حلقة Java تساوي `for i in range(5)` في Python؟ ¦ Which Java loop matches Python's `for i in range(5)`?
+- `for (int i = 0; i <= 5; i++)`
+- `for (int i = 1; i < 5; i++)`
++ `for (int i = 0; i < 5; i++)`
+! المطلوب القيم من 0 إلى 4. الأولى تعطي 6 دورات والثانية 4. ¦ We need the values 0 to 4. The first loop runs 6 times and the second 4.
+
+=== cpp-start
+use: محرك الألعاب Unreal Engine مكتوب بـ C++، لأن رسم عشرات الصور في الثانية يحتاج تحكمًا دقيقًا بالذاكرة ¦ The Unreal Engine is written in C++, because drawing dozens of frames per second needs close control over memory
+* `&x` هو عنوان x، و`*p` هو ما يوجد عند العنوان ¦ `&x` is the address of x, and `*p` is what lives at that address
+* `b = a` تنسخ القيمة، أما المؤشر فيصل إلى المتغير نفسه ¦ `b = a` copies the value, while a pointer reaches the variable itself
+* لا تقرأ أبدًا عبر مؤشر قيمته `nullptr` ¦ Never read through a pointer that is `nullptr`
+? نفّذنا `int a = 3; int b = a; int* p = &b; *p = 10;`. ما قيمة `a`؟ ¦ We run `int a = 3; int b = a; int* p = &b; *p = 10;`. What is `a`?
+- 10
++ 3
+- عنوان `b` ¦ The address of `b`
+! `b` نسخة مستقلة، والمؤشر يشير إليها هي وليس إلى `a`. ¦ `b` is a separate copy, and the pointer points to it, not to `a`.
+? نفّذنا `int x = 4; int y = 7; int* p = &x; p = &y; *p = 1;`. ما القيم الآن؟ ¦ We run `int x = 4; int y = 7; int* p = &x; p = &y; *p = 1;`. What are the values now?
+- `x = 1, y = 7`
+- `x = 1, y = 1`
++ `x = 4, y = 1`
+! `p = &y` غيّرت العنوان الذي يشير إليه المؤشر فقط، ثم كتبت `*p` في `y`. ¦ `p = &y` only changed where the pointer points, and then `*p` wrote into `y`.
+? الدالة `void swap(int a, int b)` تبدّل قيمتي `a` و`b` داخلها. عندنا `x = 1` و`y = 2` واستدعينا `swap(x, y)`. ما القيم بعدها؟ ¦ The function `void swap(int a, int b)` swaps `a` and `b` inside itself. We have `x = 1` and `y = 2` and call `swap(x, y)`. What are the values afterwards?
++ `x = 1, y = 2`
+- `x = 2, y = 1`
+- `x = 2, y = 2`
+! المعاملات نسخ من القيم، فبدّلت الدالة النسختين فقط. لهذا نمرر المؤشرات. ¦ The parameters are copies, so the function swapped only the copies. That is why we pass pointers.
+? ما المشكلة في: `int* p = nullptr; *p = 5;`؟ ¦ What is wrong with `int* p = nullptr; *p = 5;`?
+- يصبح المؤشر نفسه 5 ¦ The pointer itself becomes 5
++ كتابة إلى عنوان غير صالح، وغالبًا يتوقف البرنامج ¦ It writes to an invalid address, and the program usually crashes
+- ينشئ متغيرًا جديدًا قيمته 5 ¦ It creates a new variable with the value 5
+! `nullptr` تعني «لا يشير إلى شيء»، والكتابة عبره سلوك غير معرّف في اللغة. ¦ `nullptr` means "points to nothing", and writing through it is undefined behaviour in the language.

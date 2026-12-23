@@ -1,0 +1,337 @@
+=== comprehensions
+use: تنظيف البيانات قبل تحليلها: اختيار الصفوف الصالحة وتحويل كل قيمة إلى النوع الصحيح في سطر واحد ¦ Cleaning data before analysis: picking the valid rows and converting each value to the right type in one line
+* اقرأ التعبير من الوسط: خذ العنصر، افحصه، ثم حوّله ¦ Read it from the middle: take the item, check it, then transform it
+* النتيجة قائمة جديدة، والأصل لا يتغير ¦ The result is a new list, and the original does not change
+* `if` في النهاية تستبعد، و`if else` في البداية تختار بين قيمتين ¦ An `if` at the end filters, while `if else` at the front chooses between two values
+? ما ناتج `[0 if n < 0 else n for n in [-2, 3, -1]]`؟ ¦ What is `[0 if n < 0 else n for n in [-2, 3, -1]]`?
+- `[3]`
+- `[-2, 3, -1]`
++ `[0, 3, 0]`
+! الشرط هنا في البداية، فهو يختار القيمة ولا يحذف عناصر. ¦ The condition is at the front, so it chooses a value and removes nothing.
+? كم عنصرًا في `{len(w) for w in ["hi", "tea", "no", "cat"]}`؟ ¦ How many items are in `{len(w) for w in ["hi", "tea", "no", "cat"]}`?
++ 2
+- 4
+- 3
+! هذه مجموعة، والأطوال المختلفة هي 2 و3 فقط. ¦ This is a set, and the only different lengths are 2 and 3.
+? ما ناتج `[a + b for a in "xy" for b in "12"]`؟ ¦ What is `[a + b for a in "xy" for b in "12"]`?
+- `["x1", "y2"]`
++ `["x1", "x2", "y1", "y2"]`
+- `["x1", "y1", "x2", "y2"]`
+! الحلقة الأولى خارجية، فتبقى `x` حتى تنتهي الحلقة الثانية. ¦ The first loop is the outer one, so `x` stays until the second loop finishes.
+? أي حالة تناسبها حلقة `for` عادية أكثر؟ ¦ Which case suits a normal `for` loop better?
+- تحويل كل اسم إلى أحرف كبيرة ¦ Turning every name into upper case
+- اختيار الأعداد الموجبة ¦ Picking the positive numbers
++ طباعة كل عنصر وحفظه في ملف ¦ Printing each item and saving it to a file
+! التعبير البنائي لبناء قيمة جديدة، لا لتنفيذ أفعال مثل الطباعة. ¦ A comprehension is for building a new value, not for doing actions such as printing.
+
+=== generators
+use: قراءة ملف سجلات حجمه عدة غيغابايت سطرًا سطرًا دون أن تمتلئ الذاكرة ¦ Reading a log file of several gigabytes line by line without filling the memory
+* استدعاء دالة فيها `yield` لا ينفذها، بل يعطيك مولّدًا ¦ Calling a function with `yield` does not run it, it gives you a generator
+* `yield` تعطي قيمة وتحفظ المكان، والطلب التالي يكمل من هناك ¦ `yield` gives a value and keeps the place, and the next request continues from there
+* المولّد يُستهلك مرة واحدة فقط ¦ A generator can be used only once
+? ما ناتج السطر الثاني؟ `g = (n for n in [1, 2])` ثم `print(list(g), list(g))` ¦ What does the second line print? `g = (n for n in [1, 2])` then `print(list(g), list(g))`
+- `[1, 2] [1, 2]`
++ `[1, 2] []`
+- `[] []`
+! المرة الأولى استهلكت كل القيم، فلم يبق شيء للثانية. ¦ The first pass used up every value, so nothing was left for the second.
+? ماذا يحدث عند `next(g)` بعد انتهاء كل القيم؟ ¦ What happens on `next(g)` after all the values are finished?
++ يظهر `StopIteration` ¦ `StopIteration` is raised
+- ترجع `None` ¦ It returns `None`
+- يبدأ المولّد من جديد ¦ The generator starts again
+! هذا الخطأ هو الإشارة التي تعرف بها حلقة `for` أن القيم انتهت. ¦ This exception is the signal that tells a `for` loop the values are finished.
+? أي تعبير يجمع مربعات مليون عدد بأقل ذاكرة؟ ¦ Which expression adds up a million squares with the least memory?
+- `sum([n * n for n in range(10 ** 6)])`
+- `sum(list(n * n for n in range(10 ** 6)))`
++ `sum(n * n for n in range(10 ** 6))`
+! الأقواس المربعة و`list` تبنيان قائمة كاملة أولًا. ¦ Square brackets and `list` build the whole list first.
+? دالة فيها `while True:` ثم `yield`. هل هي حلقة لا تنتهي؟ ¦ A function has `while True:` with a `yield` inside. Is it stuck forever?
+- نعم، ويتوقف البرنامج عندها ¦ Yes, and the program hangs there
++ لا، فهي تتوقف مؤقتًا عند كل قيمة ¦ No, it pauses at every value
+- لا، لأن Python يوقفها بعد ألف مرة ¦ No, because Python stops it after a thousand rounds
+! تعمل فقط بقدر ما تطلب منها، ولذلك تستطيع وصف سلسلة بلا نهاية. ¦ It runs only as much as you ask, which is how it can describe an endless series.
+
+=== decorators
+use: في أطر الويب مثل Flask تربط `@app.route("/home")` الدالة بعنوان الصفحة ¦ In web frameworks such as Flask, `@app.route("/home")` ties a function to a page address
+* `@d` فوق `f` تعني `f = d(f)` ¦ `@d` above `f` means `f = d(f)`
+* الغلاف يعمل قبل الدالة وبعدها، ويجب أن يرجع نتيجتها ¦ The wrapper works before and after the function, and must return its result
+* `*args, **kwargs` تجعل الغلاف يناسب أي دالة ¦ `*args, **kwargs` makes the wrapper fit any function
+? متى يعمل جسم المزخرف نفسه، أي السطور خارج `wrapper`؟ ¦ When does the body of the decorator itself run, meaning the lines outside `wrapper`?
+- عند كل استدعاء للدالة ¦ At every call of the function
++ مرة واحدة عند تعريف الدالة ¦ Once, when the function is defined
+- عند انتهاء البرنامج ¦ When the program ends
+! السطر `@d` ينفذ `d(f)` فورًا، أما `wrapper` فتعمل عند كل استدعاء. ¦ The line `@d` runs `d(f)` right away, while `wrapper` runs at every call.
+? المزخرف `a` يضيف `"A"` قبل النتيجة، و`b` يضيف `"B"`. كتبنا `@a` ثم `@b` فوق دالة ترجع `"x"`. ما الناتج؟ ¦ The decorator `a` puts `"A"` before the result, and `b` puts `"B"`. We wrote `@a` and then `@b` above a function that returns `"x"`. What comes out?
++ `"ABx"`
+- `"BAx"`
+- `"xAB"`
+! الأقرب إلى الدالة يغلّفها أولًا، فالمعنى `a(b(f))`. ¦ The one closest to the function wraps it first, so it means `a(b(f))`.
+? أي مهمة تناسب المزخرف؟ ¦ Which job suits a decorator?
+- ترتيب قائمة أعداد ¦ Sorting a list of numbers
+- تخزين بيانات طالب واحد ¦ Storing the data of one student
++ قياس وقت تنفيذ دوال كثيرة ¦ Measuring how long many functions take
+! سلوك واحد يتكرر حول دوال مختلفة هو المكان الطبيعي للمزخرف. ¦ One behaviour repeated around many functions is the natural place for a decorator.
+? كتبنا داخل المزخرف `return wrapper()` بدل `return wrapper`. ما المشكلة؟ ¦ Inside the decorator we wrote `return wrapper()` instead of `return wrapper`. What is the problem?
+- لا فرق بين الشكلين ¦ There is no difference
+- يصبح المزخرف أبطأ فقط ¦ The decorator only becomes slower
++ استدعينا الغلاف الآن بدل أن نرجعه ¦ We called the wrapper now instead of returning it
+! القوسان يعنيان التنفيذ، ونحن نريد إرجاع الدالة نفسها. ¦ The brackets mean "run it", but we want to hand back the function itself.
+
+=== regex
+use: فحص البريد ورقم الهاتف في نماذج التسجيل، واستخراج الأخطاء من ملفات السجلات ¦ Checking emails and phone numbers in sign-up forms, and pulling errors out of log files
+* النمط يصف شكل النص، لا النص نفسه ¦ A pattern describes the shape of text, not the text itself
+* `search` تبحث في أي مكان، و`fullmatch` تفحص النص كله ¦ `search` looks anywhere, and `fullmatch` checks the whole text
+* `( )` تستخرج جزءًا من المطابقة وحده ¦ `( )` extracts one part of the match
+? ما ناتج `re.findall(r"\d{2}", "12345")`؟ ¦ What is `re.findall(r"\d{2}", "12345")`?
++ `["12", "34"]`
+- `["12", "23", "34", "45"]`
+- `["12345"]`
+! يكمل البحث بعد نهاية المطابقة السابقة، والرقم 5 وحده لا يكفي. ¦ The search continues after the previous match, and the 5 alone is not enough.
+? أي نمط يطابق `color` و`colour` معًا؟ ¦ Which pattern matches both `color` and `colour`?
+- `colo.r`
++ `colou?r`
+- `colou+r`
+! `?` تعني أن الحرف الذي قبلها قد يوجد مرة أو لا يوجد. ¦ `?` means the letter before it appears once or not at all.
+? تريد نقطة حقيقية في اسم ملف مثل `a.txt`. ماذا تكتب؟ ¦ You want a real dot in a file name such as `a.txt`. What do you write?
+- `.`
+- `..`
++ `\.`
+! النقطة وحدها تطابق أي حرف، والشرطة المائلة تلغي معناها الخاص. ¦ A dot alone matches any character, and the backslash removes that special meaning.
+? ما ناتج `re.findall(r"(\w+)@", "ali@x.com sara@y.com")`؟ ¦ What is `re.findall(r"(\w+)@", "ali@x.com sara@y.com")`?
+- `["ali@", "sara@"]`
++ `["ali", "sara"]`
+- `["x", "y"]`
+! عند وجود مجموعة ترجع `findall` محتوى المجموعة فقط. ¦ When there is a group, `findall` returns only what is inside the group.
+
+=== java-oop
+use: تطبيقات أندرويد وخوادم الشركات: تكتب الكود على الواجهة، وتبدّل قاعدة البيانات دون تغيير الباقي ¦ Android apps and company servers: code against an interface, then swap the database without changing the rest
+* الواجهة تقول ماذا، والكلاس يقول كيف ¦ The interface says what, and the class says how
+* المترجم يرفض كلاسًا لا يكمل دوال الواجهة ¦ The compiler refuses a class that does not complete the interface
+* `ArrayList` للترتيب والموقع، و`HashMap` للوصول بالمفتاح ¦ `ArrayList` for order and position, `HashMap` for access by key
+? أي سطر يرفضه المترجم إذا كانت `Shape` واجهة؟ ¦ Which line does the compiler refuse if `Shape` is an interface?
+- `Shape s = new Square(3);`
+- `List<Shape> list = new ArrayList<>();`
++ `Shape s = new Shape();`
+! الواجهة اتفاق بلا تنفيذ، فلا يمكن إنشاء كائن منها مباشرة. ¦ An interface is an agreement with no code behind it, so you cannot create an object from it directly.
+? نفّذنا `put("a", 1)` ثم `put("a", 5)` على `HashMap` فارغ. ما قيمة `size()`؟ ¦ On an empty `HashMap` we ran `put("a", 1)` and then `put("a", 5)`. What is `size()`?
++ 1
+- 2
+- 5
+! المفتاح لا يتكرر، والقيمة الجديدة تحل محل القديمة. ¦ A key does not repeat, and the new value replaces the old one.
+? كم واجهة يستطيع الكلاس الواحد أن يطبق في Java؟ ¦ How many interfaces can one Java class implement?
+- واحدة فقط ¦ Only one
++ أي عدد ¦ Any number
+- اثنتين على الأكثر ¦ Two at most
+! الكلاس يرث من أب واحد فقط، لكنه يطبق واجهات كثيرة. ¦ A class extends only one parent, but it can implement many interfaces.
+? تريد عدّ تكرار كل كلمة في نص. ما الأنسب؟ ¦ You want to count how often each word appears in a text. What fits best?
+- `ArrayList<String>`
+- `int[]`
++ `HashMap<String, Integer>`
+! المفتاح هو الكلمة، والقيمة هي عددها. ¦ The key is the word and the value is its count.
+
+=== cpp-stl
+use: محركات الألعاب تحفظ آلاف الأجسام في `vector` لأن العناصر المتجاورة سريعة القراءة ¦ Game engines keep thousands of objects in a `vector` because neighbouring elements are fast to read
+* الحجم عدد العناصر، والسعة عدد الأماكن المحجوزة ¦ Size is the number of elements, capacity is the number of reserved places
+* عند الامتلاء ينتقل `vector` إلى مكان أكبر، ومتوسط الإضافة يبقى `O(1)` ¦ When full, a `vector` moves to a larger block, and adding still costs `O(1)` on average
+* النسخ بـ `=` ينسخ العناصر، و`&` تمنع النسخ ¦ Copying with `=` copies the elements, and `&` avoids the copy
+? السعة تبدأ من 1 وتتضاعف عند الامتلاء. ما السعة بعد إضافة 9 عناصر؟ ¦ The capacity starts at 1 and doubles when full. What is it after adding 9 elements?
+- 9
++ 16
+- 18
+! تكبر هكذا: 1 ثم 2 ثم 4 ثم 8 ثم 16، والعنصر التاسع لا تكفيه 8. ¦ It grows 1, 2, 4, 8, 16, and the ninth element does not fit in 8.
+? احتفظنا بمؤشر إلى `v[0]` ثم أضفنا عناصر كثيرة. لماذا قد يصبح خطرًا؟ ¦ We kept a pointer to `v[0]` and then added many elements. Why might it become dangerous?
++ لأن العناصر انتقلت إلى مكان آخر ¦ Because the elements moved to another place
+- لأن `v[0]` حُذف ¦ Because `v[0]` was deleted
+- لأن المؤشرات لا تعمل مع `vector` ¦ Because pointers do not work with `vector`
+! المكان القديم حُرر بعد النقل، والمؤشر ما زال يحمل عنوانه. ¦ The old block was freed after the move, and the pointer still holds its address.
+? كيف تفحص وجود مفتاح في `map` دون أن تنشئه؟ ¦ How do you check that a key is in a `map` without creating it?
+- `m["x"] != 0`
+- `m["x"] == 0`
++ `m.count("x") > 0`
+! الأقواس المربعة تنشئ المفتاح إذا لم يكن موجودًا. ¦ Square brackets create the key if it does not exist.
+? كيف ترتب `vector<int> v` تنازليًا؟ ¦ How do you sort `vector<int> v` from largest to smallest?
+- `std::sort(v.end(), v.begin());`
++ `std::sort(v.rbegin(), v.rend());`
+- `v.sort(false);`
+! `rbegin` و`rend` تمران على القائمة بالعكس، فيصبح الترتيب تنازليًا. ¦ `rbegin` and `rend` walk the list backwards, so the result is in descending order.
+
+=== c-start
+use: برمجة المتحكمات الصغيرة مثل Arduino وأجزاء من أنظمة التشغيل ¦ Programming small controllers such as Arduino, and parts of operating systems
+* لكل متغير نوع وحجم معروف قبل التشغيل ¦ Every variable has a type and a size known before the program runs
+* النص صف من الحروف آخره `\0`، فاحجز له خانة زائدة ¦ A string is a row of letters ending in `\0`, so reserve one extra place
+* رمز `printf` يجب أن يناسب نوع القيمة ¦ The `printf` symbol must match the type of the value
+? كتبنا `char s[3] = "cat";`. ما المشكلة؟ ¦ We wrote `char s[3] = "cat";`. What is the problem?
+- لا توجد مشكلة ¦ There is no problem
+- يجب استخدام `' '` بدل `" "` ¦ It should use `' '` instead of `" "`
++ لا مكان لـ `\0`، فلن تعرف `printf` أين تتوقف ¦ There is no room for `\0`, so `printf` will not know where to stop
+! الحروف الثلاثة تملأ المصفوفة، والنص يحتاج أربع خانات. ¦ The three letters fill the array, and the string needs four places.
+? ما ناتج `printf("%d", 'A' == 65);` مع ترميز ASCII؟ ¦ What does `printf("%d", 'A' == 65);` print with ASCII?
++ `1`
+- `true`
+- `0`
+! الحرف مخزن كعدد، والمقارنة الصحيحة في C قيمتها 1. ¦ A letter is stored as a number, and a true comparison in C has the value 1.
+? ما قيمة `x` بعد `int x = 7.9;`؟ ¦ What is `x` after `int x = 7.9;`?
+- 8
++ 7
+- 7.9
+! التحويل إلى int يحذف الكسر ولا يقرّب. ¦ Converting to int drops the fraction and does not round.
+? نصان في مصفوفتين مختلفتين بنفس الحروف. ماذا تعطي `a == b`؟ ¦ Two strings with the same letters are in two different arrays. What does `a == b` give?
+- 1، لأن الحروف متطابقة ¦ 1, because the letters match
+- خطأ من المترجم دائمًا ¦ Always a compiler error
++ 0، لأنها تقارن العناوين ¦ 0, because it compares addresses
+! لمقارنة المحتوى استخدم `strcmp(a, b) == 0`. ¦ To compare the contents use `strcmp(a, b) == 0`.
+
+=== c-memory
+use: قواعد البيانات والمتصفحات مكتوبة بلغات تدير الذاكرة يدويًا، وكثير من ثغراتها الأمنية سببه مؤشر معلّق ¦ Databases and browsers are written in languages with manual memory, and many of their security holes come from dangling pointers
+* المكدس يتحرر وحده، والكومة تحررها أنت ¦ The stack is released by itself, and you release the heap
+* لكل `malloc` واحدة `free` واحدة ¦ One `free` for every `malloc`
+* بعد `free` ضع `NULL` في المؤشر ¦ After `free`, set the pointer to `NULL`
+? كم بايتًا تحجز `malloc(10 * sizeof(int))` إذا كان `int` من 4 بايتات؟ ¦ How many bytes does `malloc(10 * sizeof(int))` reserve if an `int` takes 4 bytes?
+- 10
+- 14
++ 40
+! `malloc` تفهم البايتات فقط، ولذلك نضرب في حجم العنصر. ¦ `malloc` understands only bytes, so we multiply by the size of one element.
+? `b = a;` وكلاهما مؤشر إلى الكومة، ثم `free(a);`. ما حال `b`؟ ¦ `b = a;` where both point to the heap, then `free(a);`. What about `b`?
+- صالح، لأنه نسخة مستقلة ¦ Still valid, because it is a separate copy
++ معلّق، لأنه يشير إلى المكان نفسه ¦ Dangling, because it points to the same place
+- يصبح `NULL` وحده ¦ It becomes `NULL` by itself
+! نسخنا العنوان وليس البيانات، والبيانات حُررت. ¦ We copied the address and not the data, and the data was freed.
+? حلقة تكرر `p = malloc(100);` ألف مرة، ثم `free(p);` مرة واحدة بعدها. ماذا حدث؟ ¦ A loop repeats `p = malloc(100);` a thousand times, then one `free(p);` follows. What happened?
++ تسرّب 999 حجزًا ¦ 999 blocks were leaked
+- لا تسريب، لأن المؤشر واحد ¦ No leak, because there is one pointer
+- يرفض المترجم الحلقة ¦ The compiler refuses the loop
+! كل حجز جديد أضاع عنوان الذي قبله، فلم يعد تحريره ممكنًا. ¦ Every new block lost the address of the one before it, so it can no longer be freed.
+? أي متغير يناسبه المكدس؟ ¦ Which variable belongs on the stack?
+- صورة لا نعرف حجمها قبل التشغيل ¦ An image whose size is unknown before the program runs
+- قائمة تعيش بعد انتهاء الدالة ¦ A list that must outlive the function
++ عداد حلقة داخل دالة ¦ A loop counter inside a function
+! حجمه صغير ومعروف، ولا نحتاجه بعد خروج الدالة. ¦ It is small, its size is known, and nobody needs it after the function ends.
+
+=== js-start
+use: كل زر وقائمة في مواقع الويب، وتطبيقات كاملة بمكتبات مثل React ¦ Every button and menu on the web, and complete apps built with libraries such as React
+* `const` أولًا، و`let` فقط إذا كان الاسم سيتغير ¦ Start with `const`, and use `let` only if the name will change
+* `map` تحوّل و`filter` تختار، والأصل لا يتغير ¦ `map` transforms and `filter` picks, and the original stays the same
+* استخدم `===` دائمًا ¦ Always use `===`
+? ما ناتج `"3" + 4` في JavaScript؟ ¦ What is `"3" + 4` in JavaScript?
+- `7`
++ `"34"`
+- خطأ `TypeError` ¦ A `TypeError`
+! مع نص تتحول `+` إلى وصل، بخلاف Python التي ترفض. ¦ With a string, `+` joins the two, unlike Python, which refuses.
+? ماذا يعطي `user.phone` إذا لم توجد هذه الصفة في الكائن؟ ¦ What does `user.phone` give if the object has no such property?
+- يتوقف البرنامج بخطأ ¦ The program stops with an error
+- `null`
++ `undefined`
+! في Python يظهر KeyError، أما هنا فتستمر القيمة الفارغة وقد تفاجئك لاحقًا. ¦ Python would raise KeyError, but here the empty value carries on and may surprise you later.
+? كتبنا `const f = n => { n * 2 };`. ماذا ترجع `f(5)`؟ ¦ We wrote `const f = n => { n * 2 };`. What does `f(5)` return?
++ `undefined`
+- `10`
+- `5`
+! مع الأقواس `{ }` تحتاج الدالة السهمية إلى `return`. ¦ With `{ }` an arrow function needs a `return`.
+? `const a = [1]; const b = a; b.push(2);` ما طول `a`؟ ¦ `const a = [1]; const b = a; b.push(2);` What is the length of `a`?
+- 1
++ 2
+- خطأ، لأن `b` ثابت ¦ An error, because `b` is constant
+! الاسمان يشيران إلى المصفوفة نفسها، كما في Python. ¦ Both names point to the same array, as in Python.
+
+=== js-async
+use: كل صفحة تجلب بيانات من خادم دون أن تتجمد، مثل ظهور الرسائل الجديدة في تطبيقات المحادثة ¦ Every page that fetches data without freezing, such as new messages appearing in a chat app
+* الكود الحالي ينتهي أولًا، ثم المهام الصغيرة، ثم المؤقتات ¦ The current code finishes first, then the microtasks, then the timers
+* `await` توقف دالتها فقط ¦ `await` pauses only its own function
+* `Promise.all` تنتظر عدة وعود معًا ¦ `Promise.all` waits for several promises together
+? طلبان مدة كل منهما ثانية: `await a(); await b();`. كم المدة تقريبًا؟ ¦ Two requests take one second each: `await a(); await b();`. How long does it take, roughly?
+- ثانية واحدة ¦ One second
++ ثانيتان ¦ Two seconds
+- أقل من ثانية ¦ Less than a second
+! الثاني لا يبدأ إلا بعد انتهاء الأول. مع `Promise.all` تصبح ثانية واحدة. ¦ The second starts only after the first ends. With `Promise.all` it becomes one second.
+? أين نلتقط خطأ وعد فشل داخل دالة `async`؟ ¦ Where do we catch the error of a failed promise inside an `async` function?
+- داخل `if` بعد `await` ¦ In an `if` after `await`
+- لا يمكن التقاطه ¦ It cannot be caught
++ في `try` و`catch` حول `await` ¦ In `try` and `catch` around the `await`
+! عند فشل الوعد ترمي `await` الخطأ كأي خطأ عادي. ¦ When the promise fails, `await` throws the error like any ordinary error.
+? وضعنا مؤقتًا بصفر، ثم حلقة حساب تستغرق 3 ثوانٍ. متى يعمل المؤقت؟ ¦ We set a timer of zero, then run a calculation loop that takes 3 seconds. When does the timer run?
++ بعد 3 ثوانٍ تقريبًا ¦ After about 3 seconds
+- فورًا، ثم تكمل الحلقة ¦ At once, and then the loop continues
+- لا يعمل أبدًا ¦ Never
+! المؤقت ينتظر حتى يفرغ المكدس، والحلقة تشغله. ¦ The timer waits until the stack is empty, and the loop keeps it busy.
+? ماذا يحمل `x` بعد `const x = getUser();` إذا كانت `getUser` من نوع `async`؟ ¦ What does `x` hold after `const x = getUser();` if `getUser` is `async`?
+- بيانات المستخدم ¦ The user's data
++ وعدًا ببيانات المستخدم ¦ A promise for the user's data
+- `null` حتى تصل البيانات ¦ `null` until the data arrives
+! للحصول على البيانات نفسها اكتب `await getUser()`. ¦ To get the data itself write `await getUser()`.
+
+=== sql-tables
+use: أول خطوة في أي تطبيق يحفظ بيانات: متجر أو عيادة أو نظام مدرسة ¦ The first step in any app that keeps data: a shop, a clinic or a school system
+* النوع والقواعد تحمي البيانات من الخطأ قبل دخوله ¦ Types and rules stop mistakes before they get into the data
+* المفتاح الأساسي فريد، ولا يعتمد على معلومة قد تتغير ¦ A primary key is unique and does not rely on a fact that may change
+* المفتاح الأجنبي يربط الجداول بدل تكرار المعلومات ¦ A foreign key links tables instead of repeating information
+? ما أفضل مفتاح أساسي لجدول طلاب؟ ¦ What is the best primary key for a table of students?
+- الاسم ¦ The name
+- المدينة ¦ The city
++ رقم خاص بكل طالب ¦ A number of its own for each student
+! الأسماء تتكرر وقد تتغير، أما الرقم فيبقى. ¦ Names repeat and may change, while the number stays.
+? طالب له عدة أرقام هاتف. أين نحفظها؟ ¦ A student has several phone numbers. Where do we keep them?
++ في جدول `phones` فيه `student_id` ¦ In a table `phones` with a `student_id`
+- في أعمدة `phone1` و`phone2` و`phone3` ¦ In columns `phone1`, `phone2` and `phone3`
+- في عمود واحد بينها فواصل ¦ In one column, separated by commas
+! صف لكل رقم يعمل مع أي عدد، ويسهل البحث فيه. ¦ One row per number works for any count and is easy to search.
+? كتبنا `INSERT INTO books (id) VALUES (9);` والعمود `title` عليه `NOT NULL`. ماذا يحدث؟ ¦ We wrote `INSERT INTO books (id) VALUES (9);` and the column `title` is `NOT NULL`. What happens?
+- يُضاف الصف والعنوان نص فارغ ¦ The row is added with an empty title
++ تُرفض الإضافة ¦ The insert is refused
+- يُضاف الصف والعنوان `NULL` ¦ The row is added with the title `NULL`
+! العمود الذي لم نذكره يصبح NULL، والقاعدة تمنع ذلك. ¦ A column we leave out becomes NULL, and the rule forbids that.
+? علاقة «طالب يدرس عدة مواد، والمادة فيها عدة طلاب» تحتاج إلى ماذا؟ ¦ "A student takes several courses, and a course has several students." What does this need?
+- عمود `course` في جدول الطلاب ¦ A `course` column in the students table
+- عمود `student` في جدول المواد ¦ A `student` column in the courses table
++ جدول ثالث فيه رقما الطالب والمادة ¦ A third table with the student number and the course number
+! كل صف في الجدول الثالث يمثل تسجيلًا واحدًا. ¦ Each row of the third table is one enrolment.
+
+=== sql-change
+use: كل عملية شراء: إنقاص المخزون وتسجيل الطلب معًا في معاملة واحدة ¦ Every purchase: lowering the stock and recording the order together in one transaction
+* اكتب `WHERE` أولًا، وجرّبها بـ `SELECT` ¦ Write the `WHERE` first, and try it with `SELECT`
+* المعاملة: كل الأوامر أو لا شيء ¦ A transaction means every command or none
+* `ROLLBACK` تنقذك قبل `COMMIT` فقط ¦ `ROLLBACK` can save you only before `COMMIT`
+? نفّذنا `COMMIT` ثم اكتشفنا خطأ وكتبنا `ROLLBACK`. ماذا يحدث؟ ¦ We ran `COMMIT`, then noticed a mistake and wrote `ROLLBACK`. What happens?
+- تعود البيانات كما كانت ¦ The data goes back to how it was
++ لا تعود، فقد ثُبّت التعديل ¦ It does not go back, because the change is permanent
+- يُحذف الجدول ¦ The table is deleted
+! بعد COMMIT لا يبقى إلا تعديل جديد أو نسخة احتياطية. ¦ After COMMIT you are left with a new change or a backup.
+? العلامة 70 ثم `UPDATE students SET grade = grade + 5, city = 'Jenin' WHERE id = 2;`. ماذا تغيّر؟ ¦ A grade is 70, then `UPDATE students SET grade = grade + 5, city = 'Jenin' WHERE id = 2;`. What changed?
+- العلامة فقط ¦ Only the grade
+- المدينة في كل الصفوف ¦ The city in every row
++ عمودان في صف واحد ¦ Two columns in one row
+! `SET` تقبل عدة أعمدة بينها فواصل، و`WHERE` تحدد الصف. ¦ `SET` accepts several columns separated by commas, and `WHERE` picks the row.
+? ما الفرق بين `DELETE FROM t;` و`DROP TABLE t;`؟ ¦ What is the difference between `DELETE FROM t;` and `DROP TABLE t;`?
++ الأول يفرغ الجدول، والثاني يزيله كله ¦ The first empties the table, the second removes it entirely
+- الأول يزيل الجدول، والثاني يفرغه ¦ The first removes the table, the second empties it
+- لا فرق بينهما ¦ There is no difference
+! بعد DROP لا يبقى الجدول ولا أعمدته. ¦ After DROP neither the table nor its columns remain.
+? أي طريقة أأمن قبل حذف صفوف كثيرة؟ ¦ What is the safest way to start before deleting many rows?
+- تنفيذ `DELETE` مرتين للتأكد ¦ Running `DELETE` twice to be sure
+- إزالة `WHERE` لتبسيط الأمر ¦ Removing `WHERE` to keep it simple
++ تنفيذ `SELECT` بنفس الشرط وقراءة الصفوف ¦ Running `SELECT` with the same condition and reading the rows
+! ترى بعينك ما سيُحذف قبل أن يُحذف. ¦ You see what will be deleted before it is gone.
+
+=== git-remote
+use: كل فريق برمجة يراجع التعديلات بطلبات سحب قبل أن تصل إلى المستخدمين ¦ Every software team reviews changes in pull requests before they reach users
+* `commit` محلي، و`push` يشاركه مع غيرك ¦ `commit` is local, and `push` shares it with others
+* اجلب بـ `git pull` قبل أن تبدأ وقبل أن ترفع ¦ Run `git pull` before you start and before you push
+* ارفع فرعًا وافتح طلب سحب بدل الرفع على `main` ¦ Push a branch and open a pull request instead of pushing to `main`
+? رُفض `git push` لأن على الخادم لقطات ليست عندك. ما الخطوة الصحيحة؟ ¦ `git push` was rejected because the server has commits you do not have. What is the right step?
+- `git push --force`
++ `git pull` ثم `git push` ¦ `git pull` and then `git push`
+- حذف المستودع ونسخه من جديد ¦ Delete the repository and clone it again
+! تدمج عمل زميلك أولًا، فلا تضيع لقطة أحد. ¦ You merge your teammate's work first, so nobody loses a commit.
+? ما هو `origin/main` على جهازك؟ ¦ What is `origin/main` on your computer?
+- فرع جديد تكتب عليه ¦ A new branch you write on
+- اسم آخر لفرعك `main` ¦ Another name for your `main` branch
++ آخر مكان عرفته لـ `main` على الخادم ¦ The last place you saw `main` on the server
+! يتحدث عند `fetch` أو `pull` أو `push`، لا وحده. ¦ It is updated by `fetch`, `pull` or `push`, not by itself.
+? تريد رؤية عمل زملائك دون أن يتغير فرعك. ماذا تنفذ؟ ¦ You want to see your teammates' work without changing your branch. What do you run?
++ `git fetch`
+- `git pull`
+- `git push`
+! تجلب اللقطات وتحدّث `origin/main` فقط. ¦ It downloads the commits and updates only `origin/main`.
+? فتحت طلب سحب، وطلب زميل تعديلًا. ماذا تفعل؟ ¦ You opened a pull request, and a teammate asked for a change. What do you do?
+- تغلقه وتفتح طلبًا جديدًا ¦ Close it and open a new one
+- ترفع التعديل على `main` مباشرة ¦ Push the change straight to `main`
++ تعمل `commit` على الفرع نفسه ثم `push` ¦ `commit` on the same branch and `push`
+! طلب السحب يتابع الفرع، فتظهر فيه لقطاتك الجديدة تلقائيًا. ¦ A pull request follows the branch, so your new commits appear in it automatically.

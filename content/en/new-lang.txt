@@ -1,0 +1,441 @@
+=== comprehensions | Building lists in one line
+goal: Build a new list or dictionary from existing data with one clear expression.
+--- idea
+Picture a factory line: parts pass by one at a time, one worker removes the parts that do not fit, and a machine reshapes the rest. A **comprehension** does the same with values.
+The full form is `[expression for item in items if condition]`, and it is easiest to read in this order:
+- `for item in items` takes the values one by one.
+- `if condition` keeps the ones that pass. This part is optional.
+- `expression` is what goes into the new list.
+The result is a **new** list. The original is not changed.
+With `{ }` you can build a dictionary: `{name: len(name) for name in names}`, or a set with no duplicates: `{len(name) for name in names}`.
+The benefit is that a reader sees at once that you are building a list, instead of following a loop and an `append`.
+--- tip
+If you need more than two conditions or two loops, write a normal loop. Shorter is not always clearer.
+--- task
+Write `solve(words)` that returns only the words **longer than 3** letters, in upper case and in the same order.
+--- hint
+Put `w.upper()` at the front and the condition `if len(w) > 3` at the end.
+--- quiz
+? What is `[x + 1 for x in [1, 2, 3] if x > 1]`?
+- `[2, 3]`
++ `[3, 4]`
+- `[2, 3, 4]`
+! The condition checks the original x, so 2 and 3 stay, and then each one grows by 1.
+? What happens to the original list after a comprehension?
++ It stays as it was
+- The rejected values are removed from it
+- It becomes the result
+! A comprehension creates a new list and never edits the old one.
+? What does `{w: len(w) for w in words}` produce?
+- A list of lengths
+- A set of words
++ A dictionary from each word to its length
+! A `:` between a key and a value inside the braces means a dictionary.
+
+=== generators | Generators and yield
+goal: Produce values one at a time, on request, instead of storing them all.
+--- idea
+There are two kinds of bakery. One bakes a thousand loaves in the morning and piles them up. The other bakes a loaf each time a customer asks. A **generator** is the second kind: it works out a value only when you ask, and remembers only where it stopped.
+- A function that contains `yield` returns a generator. Calling it **does not run** any of its lines.
+- `next(g)` runs it up to the first `yield`, gives you the value, then **pauses** it with all its variables intact.
+- The next request continues from the line after `yield`, not from the top.
+- When the function ends, `StopIteration` is raised. A `for` loop understands it and simply stops.
+So you can read a huge file line by line, or describe an endless series, with a small fixed amount of memory.
+For short cases use round brackets: `sum(n * n for n in nums)`.
+--- tip
+A generator can be used only once. If you loop over it a second time you get nothing. Create a new one, or store the values in a list.
+--- task
+Write the generator `solve(n)` that produces the even numbers from 2 up to `n`, using `yield`.
+--- hint
+`for x in range(2, n + 1, 2):` with `yield x` inside it.
+--- quiz
+? We wrote `g = count_up(3)`. How much of the function body has run?
+- All of it
+- Up to the first `yield`
++ None of it yet
+! It starts running at the first request, made by next or by for.
+? What does `yield` do after handing over the value?
++ Pauses the function and keeps its place
+- Ends the function for good
+- Sends the function back to its first line
+! The next request continues right after it.
+? When is a generator better than a list?
+- When we need item number 5 many times
++ When we go once through a huge amount of data
+- When we want to sort the data
+! A generator does not keep earlier values, so it needs very little memory.
+
+=== decorators | Decorators
+goal: Add behaviour around any function without editing its code.
+--- idea
+When you wrap a gift, the gift stays the same, but whoever opens it goes through the paper first. A **decorator** is wrapping for a function: it does something before or after the call, and the function itself does not change.
+It works because a function in Python is an ordinary value. You can pass it to another function and return it from one.
+- A decorator is a function that **takes a function** and returns a new one, usually named `wrapper`.
+- `wrapper` does its extra work and calls the original function in the middle.
+- The line `@loud` above `greet` means exactly `greet = loud(greet)`.
+From then on the name `greet` points to the wrapper, so every call passes through it.
+Why is this useful? Logging calls, measuring time, checking a user's permission: write it once, then put it on any function with a single line.
+--- tip
+Do not forget `return` inside `wrapper`. Without it every decorated function returns `None`. Write `*args, **kwargs` to make the wrapper work with any arguments.
+--- task
+Complete the decorator `double` so that it returns **twice** what the original function returns. The function `solve` is ready and already decorated.
+--- hint
+Inside `wrapper`, call `func(n)` and return its result multiplied by 2.
+--- quiz
+? What is the same as writing `@timer` above `def work()`?
++ `work = timer(work)`
+- `work = timer()`
+- `timer = work(timer)`
+! The decorator receives the function, and whatever it returns takes over the name.
+? What does a decorator take, and what does it return?
+- It takes text and returns a function
++ It takes a function and returns a function
+- It takes a function and returns its result at once
+! The result is only worked out when the wrapper is called.
+? A decorated function now always returns `None`. What is the most likely cause?
+- The original function is too long
+- The decorator has the wrong name
++ `wrapper` does not return the result of `func`
+! The value reaches the wrapper, and is lost if the wrapper does not return it.
+
+=== regex | Regular expressions
+goal: Describe the shape of the text you want, then extract it or check it.
+--- idea
+To look for the word `cat`, `in` is enough. But how do you look for "any phone number"? You do not know the digits, but you do know the **shape**. A **regular expression** is a description of a shape.
+- `\d` is one digit, `\w` is a letter, a digit or `_`, and `\s` is a space.
+- `[a-z]` is one letter from this range.
+- `+` means one or more, `*` means zero or more, and `{3}` means exactly three.
+- `( )` marks a group you want to extract on its own.
+In Python we use the `re` module:
+- `re.findall(p, text)` gives every match in a list.
+- `re.search(p, text)` gives the first match, or `None`.
+- `re.fullmatch(p, text)` asks whether the **whole** text has this shape.
+- `re.sub(p, new, text)` replaces matches.
+The engine tries the pattern at the first position, and if it fails, moves on to the next one.
+--- tip
+Always write the pattern with `r` before the quotes: `r"\d+"`. The `r` stops Python from interpreting the backslash itself.
+--- task
+Write `solve(text)` that returns all the whole numbers in the text as a list of `int`.
+--- hint
+`\d+` takes the complete number. Then turn each piece of text into an `int` with a comprehension.
+--- quiz
+? Which pattern matches a complete number such as 2026?
+- `\d`
++ `\d+`
+- `\w`
+! `\d` alone is a single digit, and `+` repeats it.
+? You want to be sure the whole text is a 4-digit code. What do you use?
+- `re.search(r"\d{4}", s)`
+- `re.findall(r"\d", s)`
++ `re.fullmatch(r"\d{4}", s)`
+! search accepts a long text with 4 digits in the middle, while fullmatch checks all of it.
+? What does `re.search` return when it finds nothing?
++ `None`
+- An empty string
+- A `ValueError`
+! So check the result before you use `.group()`.
+
+=== java-oop | Java: interfaces and collections
+goal: Write an interface and implement it, and store data in ArrayList and HashMap.
+--- idea
+A wall socket does not care which device you plug in. It cares about one thing: that the plug has the agreed shape. An **interface** in Java is that kind of agreement. It names the methods that must exist, and each class carries them out in its own way.
+- `interface Shape { int area(); }` is the agreement.
+- `class Square implements Shape` is a class that follows it. If it forgets `area`, the compiler refuses the program.
+- `List<Shape>` is a list that accepts any class that follows the agreement.
+In Python it was enough for the method to exist at run time. Java makes sure **before** the program runs.
+For data:
+- `ArrayList<String>` is like a Python list: `add`, `get(i)` and `size()`.
+- `HashMap<String, Integer>` is like a dictionary: `put` and `get`.
+Between `< >` we write the type of the items. We use `Integer` rather than `int` because collections hold only objects.
+--- tip
+`map.get(key)` returns `null` when the key is missing. It does not raise an error the way Python does. For counting, use `getOrDefault(key, 0)`.
+--- task
+Put the lines in order: the interface `Payment` first, then a class that implements it and charges a fee of 3 for every 100.
+--- quiz
+? A class says `implements Shape` but has no `area`. What happens?
+- An error only when `area` is called
++ An error from the compiler, before the program runs
+- `area` returns zero
+! An interface is an agreement that the compiler checks.
+? Why do we write `List<Integer>` and not `List<int>`?
++ Because collections hold only objects
+- Because `Integer` is faster
+- Because `int` does not accept negative numbers
+! `Integer` is an object wrapped around the value, and Java converts between the two for you.
+? What does `map.get("x")` return when the key is missing?
+- Zero
+- An error that stops the program
++ `null`
+! Check for it, or use getOrDefault.
+
+=== cpp-stl | C++: the standard library
+goal: Use vector, map and sort, and understand how a vector grows.
+--- idea
+The C++ standard library gives you fast tools that are ready to use. Three matter most:
+- `std::vector<int>` is a list that grows by itself.
+- `std::map<std::string, int>` stores keys and values, and its keys are always **sorted**.
+- `std::sort(v.begin(), v.end())` sorts from the beginning to the end.
+How does a `vector` grow? Its elements must stay side by side in memory. Think of a family in a flat: when it is full they cannot stretch the walls, so everyone moves to a larger flat.
+- **Size** (`size`) is the number of elements now.
+- **Capacity** (`capacity`) is the number of places reserved.
+When the two are equal, the `vector` reserves a larger block, often twice as big, moves the elements over and frees the old one. Moving is expensive but rare, so on average `push_back` costs `O(1)`.
+--- tip
+`v[10]` past the end does not give a clear error as in Python. It is undefined behaviour. While learning, use `v.at(10)`, which checks the position. If you know the count in advance, write `v.reserve(n)`.
+--- task
+Put in order the lines of a function that collects the even numbers in a new `vector`, and after collecting them sorts it and returns it.
+--- quiz
+? The size is 4 and the capacity is 4, and we call `push_back`. What happens?
+- An error, because the list is full
++ A larger block is reserved and the elements are moved
+- The oldest element is removed
+! The elements must stay side by side, so a new place is needed.
+? In what order does a loop visit the elements of a `std::map`?
++ In the order of the keys
+- In the order they were added
+- In random order
+! map keeps its keys sorted, unlike unordered_map.
+? Why do we write `const std::vector<int>& nums` as a parameter?
+- To sort the elements
+- Because functions accept nothing else
++ To read the list without copying it or changing it
+! The & passes the original, and const forbids changing it.
+
+=== c-start | C: types and strings
+goal: Read a small C program, and understand how text is stored in memory.
+--- idea
+C is a small, old language, and operating systems and Python itself were written in it. It hides nothing from you: you choose the type of every variable, and the compiler reserves a place of a known size for it.
+- `int` is a whole number, `double` is a decimal, and `char` is one letter between `' '`.
+- `printf` prints using a template: `%d` for a whole number, `%.1f` for a decimal with one digit after the point, `%s` for a string and `%c` for a letter. And `\n` starts a new line.
+There is no separate string type. A string is a **row of letters** that ends with a special character, `\0`, whose value is zero.
+Imagine a train with no sign telling you how many cars it has. You walk from car to car until you see the red light at the end. That is how `printf` and `strlen` know where a string stops.
+So `"Omar"` needs **5** places, not 4.
+--- tip
+Dividing an `int` by an `int` drops the fraction: `7 / 2` is 3. Write `7 / 2.0` to get 3.5. And compare strings with the function `strcmp`, not with `==`.
+--- task
+Read the program and write exactly what it prints, one result on each line. `sizeof` gives the number of bytes, and one letter takes one byte.
+--- hint
+The first division is between two whole numbers. And remember to count `\0` in `sizeof`.
+--- quiz
+? How many places does the string `"cat"` need in C?
+- 3
++ 4
+- 5
+! Three letters plus the `\0` at the end.
+? What is `9 / 2` in C?
++ 4
+- 4.5
+- 5
+! Both sides are int, so the result is an int and the fraction is dropped.
+? How does `strlen` know where the string ends?
+- From a number stored before the text
+- From the size of the array
++ It walks until it finds `\0`
+! If the `\0` is lost, it keeps reading memory that is not part of the string.
+
+=== c-memory | C: stack and heap
+goal: Reserve memory yourself and free it, and avoid leaks and dangling pointers.
+--- idea
+C keeps data in two places:
+- The **stack** holds a function's variables. They are reserved when the function starts and disappear by themselves when it ends.
+- The **heap** is space you reserve with `malloc`, and it stays until you release it with `free`.
+The heap is like a storage unit you rent. `malloc` hands you a key, which is a **pointer** holding the address. Until you give the unit back it stays reserved, even if you forget about it.
+We need it when we do not know the size in advance, or when the data must outlive the function.
+Three rules:
+- Check that the result is not `NULL`, because reserving can fail.
+- One `free` for every `malloc`. Forgetting it is a **memory leak**.
+- After `free`, do not use the pointer. It still holds the old address, and we call it a **dangling pointer**.
+In Python the garbage collector does this work for you.
+--- tip
+The places that `malloc` gives you contain leftover values. Fill them before you read them, or use `calloc`, which sets them to zero.
+--- task
+Put in order the lines of a function that reserves an array of `n` elements, fills it with squares and returns its address. Whoever calls it is responsible for `free`.
+--- quiz
+? What is a memory leak?
+- Reading an element outside the array
++ Reserved memory that nobody frees
+- Freeing the same memory twice
+! A program that runs for a long time keeps growing until memory runs out.
+? We wrote `free(a);` and then `a[0] = 5;`. What is wrong?
++ We are writing to memory that is no longer ours
+- Nothing, because `a` is still valid
+- `a` becomes `NULL` automatically
+! This is a dangling pointer, and it can damage other data without any message.
+? Why must a function not return the address of an ordinary local array?
+- Because arrays have no address
+- Because the stack is slow
++ Because the array disappears when the function ends
+! Data on the stack ends with the function, while the heap stays until free.
+
+=== js-start | JavaScript for people who know Python
+goal: Write modern JavaScript: variables, arrow functions, arrays and objects.
+--- idea
+JavaScript is the language of the browser, and it runs on servers too. Its ideas are close to Python. It is like driving another car: the same steering wheel, but some buttons are in different places.
+- `const` is a name that cannot be reassigned, and `let` is one that can. Start with `const`, and do not use the old `var`.
+- `n => n * 2` is an **arrow function**, similar to `lambda`.
+- `nums.filter(...)` keeps what passes the condition, and `nums.map(...)` transforms every item. Both return a new array.
+- `{ name: "Lina", score: 8 }` is an **object**. It is like a dictionary, and you read it with a dot: `user.score`.
+Comparison needs care:
+- `==` converts the types first, so it says `"1" == 1` is true.
+- `===` compares the value **and the type**, with no conversion. Always use it.
+Blocks go between `{ }`, the empty value is `null`, and a variable that was never given a value is `undefined`.
+--- tip
+`const` only forbids reassigning the name. The contents of an object or array can still change: `user.score = 10` is fine, and `user = {}` is an error.
+--- task
+Write `solve(users)`. It receives an array of objects with `name` and `age`, and returns the **names** of those aged 18 or over.
+--- hint
+`filter` with the condition `u.age >= 18`, then `map` to `u.name`.
+--- quiz
+? What is `"5" === 5`?
+- `true`
++ `false`
+- An error
+! The types differ, a string and a number, and === does not convert.
+? We wrote `const list = [1];`. Which line causes an error?
++ `list = [1, 2];`
+- `list.push(2);`
+- `list[0] = 9;`
+! const forbids giving the name another value. It does not freeze the contents.
+? What does `[1, 2, 3].map(n => n > 1)` return?
+- `[2, 3]`
+- `2`
++ `[false, true, true]`
+! map transforms every item and removes nothing. Removing is the job of filter.
+
+=== js-async | JavaScript: waiting without stopping
+goal: Predict the order of timers and promises, and use async and await.
+--- idea
+In JavaScript only **one** worker runs your code. If it stood still waiting for a server, the whole page would freeze. The solution is what a waiter does: take your order to the kitchen, serve another table, and come back when the food is ready.
+- The **call stack** is the code that is running now.
+- A **promise** is an object that stands for a result that will arrive later.
+- **Microtasks** are what continues after a promise is ready.
+- **Timers** are what you gave to `setTimeout`.
+The **event loop** works like this: when the stack is empty, run **all** the microtasks, then one timer, then repeat.
+- An `async function` always returns a promise.
+- `await p` pauses only this function until the promise is ready, and the rest of the program carries on.
+That is why `setTimeout(f, 0)` does not mean "now". It means "after everything that is already waiting".
+--- tip
+Forgetting `await` gives no error. The variable becomes a promise instead of the value, and you see `[object Promise]`. When you see that, look for a missing `await`.
+--- task
+The function `later` returns a promise for a value. Fix `solve(a, b)` so that it returns the sum of the two values once they have arrived.
+--- hint
+`x` and `y` are promises, not numbers. Put `await` before you use each of them.
+--- quiz
+? When does the function in `setTimeout(f, 0)` run?
+- At once, on the same line
++ After the current code and the microtasks finish
+- Before all promises that are ready
+! Zero is the shortest wait, not a promise to run immediately.
+? What does every `async` function return?
++ A promise
+- The value directly
+- Always `undefined`
+! Even `return 5` becomes a promise whose result is 5.
+? What stops at an `await`?
+- The whole page
+- Every function
++ Only the function it is written in
+! The rest of the program carries on, and that is the whole point.
+
+=== sql-tables | SQL: creating tables
+goal: Design a table with types and a primary key, and add rows to it.
+--- idea
+Before anyone fills in a form, somebody has to design it: which boxes are there, and which are required? That is the job of `CREATE TABLE`. After that, the table refuses any row that breaks the rules.
+Each column has a name and a type, then rules:
+- `INTEGER` is a whole number, `TEXT` is text, and `REAL` is a decimal.
+- `PRIMARY KEY` is a unique value that identifies each row.
+- `NOT NULL` means it cannot be left empty.
+- `REFERENCES students(id)` is a **foreign key**: it points to a row in another table.
+Then we add the rows:
+- `INSERT INTO books (id, title) VALUES (1, 'SQL Basics');`
+Always write the column names, so that nothing depends on their order in the table.
+Why put the rules in the table and not in the program? Because many programs may write to the same database, and the table protects the data from all of them.
+--- tip
+SQLite, which is used here, checks foreign keys only after the command `PRAGMA foreign_keys = ON;`. PostgreSQL and MySQL check them automatically.
+--- task
+Create the table `courses` with: `id`, a whole number and primary key; `title`, required text; and `hours`, a whole number. Then add two rows: number 1 named `Python` with 40 hours, and number 2 named `SQL` with 20 hours.
+--- hint
+Separate the columns with commas. Then `INSERT INTO courses (id, title, hours) VALUES (1, 'Python', 40);` and the same for the second row.
+--- quiz
+? The table has a row whose id is 1. What happens if you add another row with `id` 1?
+- It replaces the old row
++ The database refuses the new row
+- Both rows appear
+! A primary key cannot repeat.
+? Which rule stops a column from being left empty?
++ `NOT NULL`
+- `REFERENCES`
+- `TEXT`
+! Without it the column may hold NULL.
+? What does `REFERENCES students(id)` do?
+- Copies the student's name into the table
+- Sorts the rows by student
++ Ties the column to a row that exists in the students table
+! This is the foreign key.
+
+=== sql-change | SQL: changing data and transactions
+goal: Update and delete rows safely, and group commands into one transaction.
+--- idea
+- `UPDATE students SET grade = 90 WHERE id = 2;` changes the rows that match the condition.
+- `DELETE FROM students WHERE id = 2;` removes them.
+All the danger is in `WHERE`. Without it the command hits **every** row, and there is no undo button. So write a `SELECT` with the same condition first, look at the rows, and then turn it into an `UPDATE`.
+Now think of a bank transfer: take 50 from one account and add it to another. What if the power goes out between the two commands? The money is gone. A **transaction** makes several commands behave like one:
+- `BEGIN;` starts it. Changes after this are temporary.
+- `COMMIT;` makes them all permanent.
+- `ROLLBACK;` cancels them all and puts you back where you were.
+Either every command succeeds or nothing happens. You can also use the old value in a calculation: `SET grade = grade + 5`.
+--- tip
+When you work on real data, start with `BEGIN`, make the change, then check the result with `SELECT`. If it is wrong, write `ROLLBACK`.
+--- task
+In the table `orders`: make the price of every order named `Book` equal to **20**, then delete the orders named `Pen`.
+--- hint
+Add `WHERE item = 'Book'` to the update, then write `DELETE FROM orders WHERE item = 'Pen';`.
+--- quiz
+? What does `DELETE FROM students;` do?
+- Gives an error because the condition is missing
++ Deletes every row in the table
+- Deletes the table itself
+! Without WHERE the command hits every row, and an empty table remains.
+? We wrote `BEGIN`, changed some rows, then wrote `ROLLBACK`. What does the table look like?
++ As it was before `BEGIN`
+- It has only the first change
+- It has all the changes
+! ROLLBACK cancels everything in the transaction.
+? Why do we put taking the money and adding it in one transaction?
+- To make the commands faster
+- To reduce the number of rows
++ So that one never happens without the other
+! Either both commands succeed or nothing happens.
+
+=== git-remote | Git: working with a team
+goal: Upload your project to GitHub, fetch your teammates' work, and understand pull requests.
+--- idea
+So far all your commits live on your own computer. A **remote** is a second copy on a server such as GitHub, usually named `origin`. Think of it as a shared shelf: you work on your own copy, then put your work on the shelf so that others can take it.
+- `git clone URL` copies an existing project with all its history.
+- `git remote add origin URL` connects your project to a remote.
+- `git push -u origin main` uploads your commits. The `-u` remembers the connection, so afterwards `git push` is enough.
+- `git fetch` finds out what is new without touching your branch.
+- `git pull` is `fetch` and then merging the new work into your branch.
+Nothing travels by itself: a `commit` stays local until you `push`.
+Teams do not push straight to `main`. You push a **branch**, then open a **pull request** on the website: a page where teammates review the change before it is merged.
+--- tip
+If `push` is rejected, a teammate got there first. Bring in their work with `git pull`, then push. Never use `--force` on a shared branch, because it can wipe out other people's commits.
+--- task
+Your computer has a repository with one commit. Connect it to the address `https://github.com/me/app.git` under the name `origin`, push `main`, then make a new commit and push that too. Here you can `commit` without `add`.
+--- hint
+`git remote add origin` and the address, then `git push -u origin main`. After the new commit, `git push` is enough.
+--- quiz
+? You ran `commit` but not `push`. Who can see the commit?
++ Only you, on your computer
+- The whole team
+- Anyone who runs `git pull` afterwards
+! The commit stays local until you push it.
+? What is the difference between `git fetch` and `git pull`?
+- There is no difference
++ `pull` fetches and merges, while `fetch` only fetches
+- `fetch` uploads and `pull` downloads
+! fetch is always safe, because it does not touch your branch.
+? What is a pull request for?
+- Uploading files faster
+- Deleting old branches
++ Reviewing a change before it is merged
+! The team discusses the change on one page, then accepts it or asks for improvements.

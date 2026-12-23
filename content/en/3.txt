@@ -1,0 +1,279 @@
+=== big-o | Measuring speed: Big-O
+goal: Compare two solutions without running them.
+--- idea
+Seconds are a misleading measure, because they change from one computer to another. So we ask a different question: if the data **doubles**, how does the number of steps grow?
+- `O(1)` constant: reading one item of a list by its position.
+- `O(log n)` we rule out half each time: a million items take about 20 steps.
+- `O(n)` we visit every item once.
+- `O(n log n)` the best general-purpose sorting algorithms.
+- `O(n²)` a loop inside a loop: 1000 items mean a million steps.
+We ignore constants: `3n + 5` is written `O(n)`, because with large inputs it is the shape of the growth that matters.
+We measure **extra memory** in the same way.
+--- tip
+Two loops **one after the other** are O(n). Two loops **one inside the other** are O(n²).
+--- task
+The function you are given looks for duplicates with two nested loops. Rewrite it to run in `O(n)` time using a `set`.
+--- hint
+Keep what you have already seen in `seen = set()`. The check `x in seen` is O(1) on average.
+--- quiz
+? What is the complexity of a loop from 1 to n with another loop from 1 to n inside it?
+- O(n)
+- O(2n)
++ O(n²)
+! Each of the n outer rounds runs n inner rounds.
+? The data doubled, and an algorithm needed just one more step. What is its complexity?
++ O(log n)
+- O(n)
+- O(1)
+! Doubling the data adds only one more halving.
+? The complexity 5n + 100 is:
++ O(n)
+- O(5n + 100)
+- O(1)
+! We ignore constants.
+
+=== array | Arrays
+goal: Understand why reading is fast and inserting in the middle is slow.
+--- idea
+An **array** is a row of cells sitting side by side in memory, like numbered cinema seats. Because they are side by side, the computer can calculate where any cell is and go straight to it, so reading is `O(1)`.
+But to fit someone into the middle of the row, everyone after them has to move one seat along. That is why inserting in the middle is `O(n)`.
+We start shifting from the **end**, so that we never overwrite a value we have not moved yet.
+- Adding at the end: `O(1)` on average.
+- Adding or removing at the start: `O(n)`, the worst case.
+A Python `list` is an array that grows by itself: when it fills up, it reserves a bigger space and moves there.
+--- tip
+`nums.insert(0, x)` inside a long loop quietly turns your program into O(n²).
+--- task
+Write `solve(a, pos)` that deletes the item at position `pos` by shifting everything after it one place to the left, then calls `a.pop()` to drop the last item, and returns the list. Do not use `del` or `remove`.
+--- hint
+`for i in range(pos, len(a) - 1): a[i] = a[i + 1]`
+--- quiz
+? Why is reading a[500] fast?
++ Because its location is calculated directly
+- Because it is stored in a dictionary
+- Because Python gets through 500 items quickly
+! Address = start + 500 × cell size.
+? Which operation is the slowest on a large array?
+- Reading an item
+- Adding at the end
++ Adding at the start
+! Every item has to move.
+
+=== linked-list | Linked lists
+goal: Connect nodes with pointers, and add or remove them without shifting anything.
+--- idea
+In a treasure hunt, each note tells you where to find the next one. A **linked list** works the same way: each **node** holds a value and an arrow, `next`, to the node after it.
+The nodes do not sit side by side in memory, so nothing has to shift. To add a node we set just two arrows:
+- First: the new node points to the following node.
+- Second: the previous node points to the new one.
+**The order matters**: if you changed the second arrow first, you would lose the way to the rest of the list.
+The price: to reach item number 500 you must walk through everything before it, `O(n)`.
+--- tip
+Always check for `None` before you read `.next`, or you will get `AttributeError: 'NoneType'`.
+--- task
+Write `reverse(head)` that turns all the arrows around and returns the new head. The two helper functions are ready for you.
+--- hint
+In each round: save the next node, flip the arrow to point to `prev`, then move both forward.
+--- quiz
+? Which arrow do we set first when inserting a new node?
++ The new node's arrow to the following node
+- The previous node's arrow to the new node
+- The order does not matter
+! This way we do not lose the rest of the list.
+? When does a linked list beat an array?
++ When adding next to a node we already have
+- When reading by position
+- When searching for a value
+! Adding changes only two arrows.
+
+=== stack | Stacks
+goal: Use "last in, first out" to solve the matching brackets problem.
+--- idea
+Think of a pile of plates: you put a plate on top, and you take one from the top. The last plate you put down is the first one you pick up. That is a **stack**, and its rule is called LIFO (last in, first out).
+- `push` puts an item on top. In Python this is `append`.
+- `pop` takes the top item off.
+- `peek` looks at the top item without taking it: `s[-1]`.
+All of them are `O(1)`. You will find stacks behind Ctrl+Z, the browser's back button, and function calls.
+**Checking brackets**: whenever you see an opening bracket, push it. Whenever you see a closing bracket, it must match the top of the stack, because the last bracket opened must be the first one closed.
+--- tip
+Do not forget the final check: if anything is left in the stack, some bracket was never closed.
+--- task
+Write `solve(tokens)` that evaluates an expression in postfix form, where the operator comes after its two numbers. For example, `["2", "3", "+"]` means 2 + 3. The operators are `+ - *`.
+--- hint
+For a number: push it. For an operator: pop b, then a, do the calculation, and push the result back. Watch the order when you subtract.
+--- quiz
+? We push 1, then 2, then 3 onto a stack. Which comes out first?
+- 1
+- 2
++ 3
+! Last in, first out.
+? Why is "(]" not balanced, even though it has as many opening brackets as closing ones?
++ Because the two brackets are of different types
+- Because its length is even
+- It actually is balanced
+! A closing bracket must match the type of the bracket on top.
+
+=== queue | Queues
+goal: Serve items in the order they arrive, without shifting anything.
+--- idea
+Picture the line at a bakery: whoever arrives first is served first. That is a **queue**, and its rule is called FIFO (first in, first out).
+- `enqueue` means joining at the back.
+- `dequeue` means leaving from the front.
+If we used a `list` and removed from the front with `pop(0)`, everyone left in the line would have to move: `O(n)`. So we use `deque` from the `collections` module, where both operations are `O(1)`.
+You will find queues in printing jobs, in chat messages, and in the BFS algorithm, which comes later.
+--- tip
+A `deque` lets you add and remove at both ends: it has `appendleft` and `pop` too.
+--- task
+A game: the person at the front moves to the back, `k` times in a row, and then whoever is now at the front is out. This repeats until one person is left. Write `solve(names, k)` that returns that person's name.
+--- hint
+`line.append(line.popleft())` moves the first person to the back. Repeat it k times, then call `popleft()`.
+--- quiz
+? A joins, then B, then C. Who leaves first?
++ A
+- B
+- C
+! First in, first out.
+? Why do we prefer deque to list for a queue?
++ Removing from the front is O(1)
+- Because it sorts the items
+- Because it prevents duplicates
+! In a list, all the remaining items have to move.
+
+=== hash-table | Hash tables
+goal: Understand how a dictionary goes straight to a key, and what happens in a collision.
+--- idea
+Imagine numbered lockers, and a formula that turns a name into a locker number. To find Sara's things, you work out the formula and walk straight to the right locker. That is the idea of a **hash table**, and it is what runs inside `dict` and `set`.
+A **hash function** turns the key into a number. Then we take the remainder after dividing by the number of cells: `key % size`.
+Two keys may land in the same cell. This is a **collision**. The solution here: each cell holds a small chain, and we compare the keys inside it.
+As the table fills up, the chains get longer and searching slows down. So the table is made bigger and the keys are spread out again.
+- On average: `O(1)`.
+- Worst case, when all the keys end up in one cell: `O(n)`.
+--- tip
+A key must be something that cannot change: a string, a number, or a tuple of such values. A list cannot be a key.
+--- task
+Write `solve(nums, target)` that returns `[i, j]`, the positions of two numbers whose sum is `target`, with i smaller than j, or `[]` if there is no such pair. Go through the list only once.
+--- hint
+Ask: have I seen `target - x` before? If not, save `seen[x] = i`.
+--- quiz
+? The table size is 5. Which cell does key 17 go to?
+- 3
++ 2
+- 5
+! 17 % 5 = 2.
+? What is a collision?
++ Two different keys in the same cell
+- Deleting a key
+- Running out of memory
+! Both keys stay together in that cell's chain.
+
+=== bst | Binary search trees
+goal: Insert and search by ruling out one side of the tree at every step.
+--- idea
+A **tree** is made of branching nodes: at the top is the **root**, a node can have children, and a node with no children is a **leaf**.
+A **binary search tree** (BST) has one rule at every node: **smaller values go left, larger values go right**.
+To search for a value, start at the root and ask: is it smaller or larger? Then go down in that one direction, and you have ruled out the whole other side.
+Inserting is a search that ends at an empty spot, and that is where we put the new node.
+Visiting the left side, then the node, then the right side is called **inorder**, and it gives you the values in sorted order.
+The time depends on the height of the tree: `O(log n)` if it is balanced. But inserting `1, 2, 3, 4` in order makes one long line: `O(n)`. Try it in the "Watch" step.
+--- tip
+The rule covers **everything** below on the left, not only the direct child.
+--- task
+Write `inorder(node)` that returns the list of values in sorted order.
+--- hint
+If the node is `None`, return `[]`. Otherwise: `inorder(left) + [value] + inorder(right)`.
+--- quiz
+? The root is 50. Where does 30 go?
++ On the left side
+- On the right side
+- In place of the root
+! 30 is smaller than 50.
+? When does searching a BST become slow, O(n)?
++ When the values were inserted already sorted
+- When the values are large
+- When there are many leaves
+! The tree becomes a single line.
+
+=== avl | Balanced trees: AVL
+goal: Detect when a tree loses its balance, and fix it with rotations.
+--- idea
+The trouble with a BST is that it can lean to one side. An **AVL** tree is a search tree that repairs itself after every insertion.
+For each node we calculate the **balance factor** = height of the left side − height of the right side. The allowed values are 1, 0 and -1. If it becomes 2 or -2, we do a **rotation**.
+- Left-left lean: one rotation to the right.
+- Right-right lean: one rotation to the left.
+- Left-right or right-left: two rotations, where the first turns it into one of the simple cases.
+A rotation lifts the middle node, lowers the node that was out of balance, and keeps the BST rule intact. It changes only a few pointers, so it is `O(1)`.
+The result: the height is always `O(log n)`, so searching is guaranteed to be fast.
+--- tip
+Update the height of the node that moved down **before** the node that moved up, because the second depends on the first.
+--- task
+Here the tree is written as a tuple, `(left, value, right)`, and an empty tree is `None`. Write `is_balanced(t)` that returns `True` if the two heights at every node differ by no more than 1.
+--- hint
+Check the difference at this node, **and** check that both sides are balanced too.
+--- quiz
+? The left height is 3 and the right height is 1. What is the balance factor?
++ 2, and it needs fixing
+- 1, and it is balanced
+- 4
+! 3 − 1 = 2, which is outside the allowed range.
+? We insert 1, then 2, then 3. What is the root after the fix?
+- 1
++ 2
+- 3
+! A rotation to the left lifts 2.
+
+=== heap | Heaps
+goal: Get the smallest value instantly, and keep it ready after every change.
+--- idea
+In an emergency room, the next patient is not the one who arrived first but the one in most danger. That is a **priority queue**, and the usual way to build one is a **heap**.
+In a min-heap the rule is: **every parent is smaller than or equal to its children**. So the smallest value is always at the top.
+It is stored in an ordinary array, with no pointers. For the node at position `i`:
+- Parent: `(i - 1) // 2`
+- Children: `2*i + 1` and `2*i + 2`
+**Adding**: put the value at the end of the array, then swap it with its parent for as long as it is smaller.
+**Removing the smallest**: take the top, move the last value into its place, then bring that value down by swapping it with its smaller child until the rule holds.
+Both operations are `O(log n)`, and reading the smallest is `O(1)`.
+--- tip
+A heap is not fully sorted. The only promise is that the top is the smallest.
+--- task
+Write `solve(nums, k)` that returns the `k` smallest numbers in sorted order, using Python's built-in `heapq` module.
+--- hint
+Call `heapq.heappop(heap)` k times and collect the results.
+--- quiz
+? Where is the smallest value in a min-heap?
++ At position 0
+- At the end of the array
+- We have to search for it
+! No parent is larger than its children, so the root is the smallest.
+? What is the position of the parent of the item at position 6?
+- 3
++ 2
+- 5
+! (6 − 1) // 2 = 2.
+
+=== graph | Graphs
+goal: Represent relationships and roads in code.
+--- idea
+A map of cities and roads, friends on a social network, pages and links: each of these is a **graph**.
+- **Node** (or vertex): the city or the person.
+- **Edge**: the road or the relationship.
+- **Directed** if the connection goes one way, like following someone on Instagram.
+- **Weighted** if each edge carries a number, such as a distance.
+The most common way to store a graph is an **adjacency list**: a dictionary that gives each node a list of its neighbours. It takes memory proportional to only `V + E`, the number of nodes plus the number of edges.
+The alternative is an **adjacency matrix**: a V × V table. Checking whether an edge exists is faster there, but it takes more memory.
+--- tip
+In an undirected graph, add each edge in both directions. Forgetting the second direction is a common mistake, and a hard one to spot.
+--- task
+The **degree** of a node is the number of neighbours it has. Write `solve(edges)` that returns a dictionary with the degree of every node in an undirected graph.
+--- hint
+`degree[a] = degree.get(a, 0) + 1`, and the same for b.
+--- quiz
+? Which example calls for a directed graph?
++ Following an account on Instagram
+- A mutual friendship
+- A two-way road
+! You can follow someone who does not follow you.
+? You have 1000 nodes and 2000 edges. Which representation uses less memory?
++ An adjacency list
+- An adjacency matrix
+- They are the same
+! The matrix reserves a million cells, and most of them are empty.

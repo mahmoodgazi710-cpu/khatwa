@@ -1,0 +1,552 @@
+=== search | Linear and binary search
+goal: Choose the right search, and write binary search without off-by-one errors.
+--- idea
+**Linear search**: check the items one by one. It works on any list, and its time is `O(n)`.
+**Binary search**: if the list is **sorted**, open it in the middle, the way you look up a word in a paper dictionary. If the target is larger, ignore the whole left half. If it is smaller, ignore the right half.
+Every step removes half of what is left, so a million items take about 20 steps: `O(log n)`.
+We need two variables, `lo` and `hi`. Between them is the region where the target could **still** be. If `lo` passes `hi`, the region is empty and the target is not there.
+--- tip
+Write `mid + 1` and `mid - 1`. If you write `lo = mid`, the loop may get stuck forever.
+--- task
+The list is sorted and may contain duplicates. Write `solve(a, x)` that returns the **first** position whose value is greater than or equal to x, or `len(a)` if there is none.
+--- hint
+If `a[mid] < x`, the answer is after mid. Otherwise mid itself may be the answer: `hi = mid`.
+--- quiz
+? What does binary search require?
++ The list must be sorted
+- The numbers must be positive
+- The length must be even
+! Without order we cannot rule out a half.
+? a[mid] is smaller than the target. What do we do?
++ lo = mid + 1
+- hi = mid - 1
+- We stop
+! The target is in the right half.
+? A list has 1000 items. About how many steps in the worst case?
++ 10
+- 100
+- 500
+! 2 to the power of 10 is 1024.
+
+=== bubble-sort | Bubble sort
+goal: Sort by comparing and swapping, and know why it is slow.
+--- idea
+Compare each pair of neighbours, and if the left one is larger, **swap them**. After the first pass, the largest item has reached the end of the row, like a bubble rising to the surface. Then repeat on the rest.
+After each pass one more item is in its final place, so the unsorted region shrinks.
+**An important improvement**: if a whole pass finishes without a single swap, the list is sorted, so stop.
+- Worst case and average: `O(n²)`.
+- A list that is already sorted, with the improvement: `O(n)`.
+- Extra memory: `O(1)`.
+It is **stable**: equal items keep their original order. It is great for learning, but not for real use.
+--- tip
+The inner loop stops before `end`. Otherwise `a[j + 1]` would go past the end of the list.
+--- task
+Write `solve(a)` that returns the **number of swaps** bubble sort needs.
+--- hint
+It is exactly the same algorithm. Just add 1 to `count` on every swap.
+--- quiz
+? What is guaranteed after the first full pass?
++ The largest item is at the end of the list
+- The smallest item is at the start of the list
+- The whole list is sorted
+! The largest item is pushed step by step to the end.
+? When does it finish after just one pass?
++ When the list is already sorted
+- When the list is reversed
+- It never does
+! There are no swaps, so we stop.
+
+=== selection-insertion | Selection and insertion sort
+goal: Compare two simple ways to sort.
+--- idea
+**Selection sort**: find the smallest item and put it first, then the smallest of the rest, and so on. It makes many comparisons even if the list is sorted: always `O(n²)`, but it makes few swaps.
+**Insertion sort**: this is how you sort playing cards in your hand. The left part is always sorted. Take the next card, shift the larger ones to the right, and put it in the gap.
+- Worst case, a reversed list: `O(n²)`.
+- A nearly sorted list: close to `O(n)`, and this is where it shines.
+That is why real libraries use insertion sort for small pieces inside bigger algorithms. The animation here shows insertion sort, and you will find selection sort in the Lab.
+--- tip
+Save `key` before you shift, because the first shift overwrites `a[i]`.
+--- task
+Write `solve(a)` that returns a sorted copy using **selection** sort, without `sort` or `sorted`.
+--- hint
+An inner loop from `i + 1` updates `small` whenever it finds something smaller. After the loop, do a single swap.
+--- quiz
+? The list is nearly sorted. Which is faster?
++ Insertion sort
+- Selection sort
+- They are the same
+! Insertion sort stops shifting as soon as the item reaches its place.
+? What is always true during insertion sort?
++ The left part is sorted
+- The right part is sorted
+- The largest item is at the end
+! But those are not always final places, because a smaller item may still come along.
+
+=== recursion | Recursion
+goal: Solve a problem using a smaller version of itself, and trace the calls.
+--- idea
+You are sitting in a cinema and want to know your row number. You ask the person in front of you, who asks the person in front of them, and so on until the first row, where the answer is "1". Then the answer travels back, and each person adds 1 to it. That is **recursion**.
+Every recursive function needs two things:
+- **A base case**: the smallest problem, whose answer we already know. This is where we stop.
+- **A smaller step**: we call the function on a problem that is closer to the base case.
+Each call waits on a stack until the call it made returns an answer.
+In the Fibonacci example, each call branches into two, and we calculate the same value many times. Notice the repetition in the tree: we will fix it in the dynamic programming lesson.
+--- tip
+If you forget the base case you get a `RecursionError`, because the calls never end.
+--- task
+Write `solve(n)` that returns the sum of the digits of a number, using recursion and no loops. For example, 345 gives 12.
+--- hint
+The last digit is `n % 10`, and the rest is a smaller problem: `solve(n // 10)`.
+--- quiz
+? What does the base case do?
++ It stops the calls
+- It speeds up the calculation
+- It prints the result
+! Without it the calls would never end.
+? Where do unfinished calls wait?
++ On the call stack
+- In a queue
+- In a file
+! The last call made is the first to finish.
+
+=== merge-sort | Merge sort
+goal: Sort by splitting and then merging, with guaranteed speed.
+--- idea
+Merging two **sorted** lists is easy: compare the first item of each, take the smaller one, and repeat. A single pass is enough.
+**Merge sort** takes advantage of this: split the list into two halves, sort each half in the same way, then merge them. A list with one item is already sorted, and that is the base case.
+This approach is called **divide and conquer**.
+There are about `log n` levels of splitting, and on each level we merge `n` items in total: `O(n log n)` always, even in the worst case.
+The price is `O(n)` extra memory. It is also stable.
+--- tip
+Use `<=` in the comparison, not `<`, so that the sort stays stable.
+--- task
+Write `solve(a, b)` that merges two sorted lists into one sorted list, in a single pass and without `sort`.
+--- hint
+When the loop ends, one of the lists may still have items left: add `a[i:]` and `b[j:]`.
+--- quiz
+? What is the worst-case time of merge sort?
++ O(n log n)
+- O(n²)
+- O(n)
+! It always splits evenly, whatever the data looks like.
+? What is its main drawback?
++ It needs extra memory
+- It is not stable
+- It does not work with negative numbers
+! We copy both halves while merging.
+
+=== quick-sort | Quick sort
+goal: Partition around a pivot, and know when that becomes slow.
+--- idea
+Pick an item and call it the **pivot**. Move everything smaller to its left and everything larger to its right. The pivot is now in its **final** place, and two smaller problems remain, one on each side.
+All the work is in this **partition** step, and there is nothing to merge afterwards. It also works inside the same list, with almost no extra memory.
+In the code, `i` marks the edge of the "smaller" region: whenever we find an item smaller than the pivot, we swap it into that region and move `i` forward.
+- Average: `O(n log n)`, and very fast in practice.
+- Worst case: `O(n²)`, if the pivot is always the smallest or the largest item, as in a sorted list with a pivot taken from one end.
+The practical fix: choose the pivot at random.
+--- tip
+Leave the pivot out of the two recursive calls. Otherwise the problem may never get smaller.
+--- task
+Write `solve(a, pivot)` that returns a list of three lists, `[smaller, equal, larger]`, keeping the items in the order they appeared.
+--- hint
+One loop with an if, an elif and an else.
+--- quiz
+? What is guaranteed after partitioning?
++ The pivot is in its final place
+- The whole list is sorted
+- The two sides are the same size
+! Everything before it is smaller, and nothing after it is smaller.
+? The pivot is taken from the end of the list. When does the worst case happen?
++ When the list is already sorted
+- When the list is in random order
+- When the length is odd
+! Each partition removes only one item.
+
+=== two-pointers | Two pointers
+goal: Replace two nested loops with a single pass.
+--- idea
+The list is **sorted**, and we want two numbers that add up to a given target. Trying every pair is `O(n²)`. Instead, let us put one pointer at the start and another at the end:
+- Is the sum too small? Move the **left** pointer to the right to make it bigger.
+- Is the sum too big? Move the **right** pointer to the left to make it smaller.
+Why do we never miss a solution? If the smallest number is not enough even with the **largest** one available, it will not be enough with any other, so we can safely rule it out.
+Every step rules out one item: `O(n)`.
+The **two pointers** technique is also useful for checking palindromes, merging lists, and removing duplicates.
+--- tip
+This method needs a sorted list. If yours is not sorted, use a dictionary, as in the hash table lesson.
+--- task
+Write `solve(s)` that returns `True` if the text reads the same in both directions, like `level`. Use two pointers, and do not reverse the text.
+--- hint
+While `left < right`: if the two characters differ, return False. Otherwise move the pointers closer together.
+--- quiz
+? The sum is larger than the target. Which pointer do we move?
+- The left one, to the right
++ The right one, to the left
+- Both of them
+! We want a smaller sum, and the smaller values are on the left.
+? What is the complexity?
++ O(n)
+- O(n²)
+- O(log n)
+! Every step brings the pointers one place closer.
+
+=== sliding-window | Sliding window
+goal: Calculate over every consecutive stretch without adding it up again.
+--- idea
+You want the highest sales total over three days **in a row**. Instead of adding up three numbers again each time, slide a window along by one step: **add** the value that enters and **subtract** the one that leaves.
+If the window were 1000 days long, you would do two operations instead of 1000. The total time is `O(n)`.
+This is a **sliding window**, and it comes in two kinds:
+- **Fixed length**: like this example.
+- **Variable length**: expand on the right, and when the condition breaks, shrink from the left. An example is the longest piece of text with no repeated character.
+--- tip
+The item that leaves is at position `right - k`. Being off by one here changes the length of the window.
+--- task
+Write `solve(s)` that returns the length of the longest consecutive piece of the text **with no repeated character**. For example, `"abcab"` gives 3.
+--- hint
+While `s[right]` is in `seen`: remove `s[left]` and add 1 to left. Then add the new character and update best.
+--- quiz
+? A fixed window moves by one step. What calculation does it need?
++ One addition and one subtraction
+- Adding up all its items again
+- Nothing
+! We add the value that enters and subtract the one that leaves.
+? Which problem suits a sliding window?
++ The highest total over 7 days in a row
+- Sorting a list
+- The shortest route between two cities
+! The key words are "in a row".
+
+=== bfs | Breadth-first search: BFS
+goal: Explore layer by layer, and find the smallest number of edges.
+--- idea
+Throw a stone into water and the ripple spreads out, circle after circle. **BFS** does the same in a graph: it visits everything one step away, then everything two steps away.
+We use a **queue**: whatever is discovered first is processed first, and this is what keeps the layers in order.
+We record the distance when we **discover** a node, not when we process it, so that no node enters the queue twice.
+Because the layers come in order, the first time we reach a node is by a **shortest path**, counted in edges. This holds when the edges have no weights.
+The time is `O(V + E)`: each node and each edge is checked a fixed number of times.
+--- tip
+If the roads have different weights, do not use BFS for the shortest path. Use Dijkstra.
+--- task
+Write `solve(graph, a, b)` that returns the smallest number of edges from a to b, or `-1` if there is no path.
+--- hint
+Run BFS from a, then return `dist.get(b, -1)`.
+--- quiz
+? Which data structure does BFS use?
++ A queue
+- A stack
+- A heap
+! The first to be discovered is the first to be processed.
+? When does BFS give the shortest path?
++ When all edges count the same
+- Always
+- When the weights are negative
+! It minimises the number of edges, not the sum of the weights.
+
+=== dfs | Depth-first search: DFS
+goal: Follow a path to its end, step back, and discover the connected regions.
+--- idea
+In a maze, follow one path until it is blocked, then go back to the last junction and try another way. That is **DFS**.
+Instead of a queue it uses a **stack**. The easiest way to write it is with recursion, because the call stack does the work for you.
+A **record of visited nodes** is essential. Without it, we would go round and round between two nodes forever.
+DFS helps you answer questions like these:
+- Is there a path at all?
+- How many separate regions does the graph have?
+- Does it contain a cycle?
+- What is a topological order? That lesson is coming soon.
+The time is the same as BFS: `O(V + E)`, as long as the visited check is fast. We use a list here because we care about the visiting order. In a large graph, use a `set`.
+DFS **does not guarantee** the shortest path.
+--- tip
+Do not write `seen=[]` as a default value: Python creates that list once and shares it between all the calls.
+--- task
+Write `solve(graph)` that returns the number of separate regions in an undirected graph.
+--- hint
+Go through every node. If it has not been visited yet, add 1 to the counter, and run DFS from it to mark its whole region.
+--- quiz
+? Which data structures do DFS and BFS use?
++ DFS a stack, BFS a queue
+- The other way round
+- Both use a heap
+! The stack takes us back to the last junction.
+? Why do we remember the nodes we have visited?
++ So that we do not go round forever
+- To sort the results
+- To save memory
+! The graph may contain cycles.
+
+=== dijkstra | Shortest path: Dijkstra
+goal: Find the smallest total weight from one point to all the others.
+--- idea
+On a real map, roads are not all the same length. **Dijkstra** finds the shortest distance when the weights are **not negative**.
+We start with distance 0 for the starting node and ∞ for all the others. Then we repeat:
+- Take the **closest** node that is not settled yet. Its distance is now final.
+- For each neighbour, ask: is the route through me shorter than the one you know? If so, update its distance. This is called **relaxation**.
+Why is that distance final? Because any other route to this node passes through a node that is at least as far away, and the remaining weights cannot make the distance smaller.
+We use a **heap** to find the closest node quickly: `O((V + E) log V)`.
+--- tip
+A single negative edge breaks the guarantee. In that case, use Bellman-Ford.
+--- task
+Write `solve(graph, a, b)` that returns the shortest distance from a to b, or `-1` if there is no path. The graph looks like this: `{"A": [("B", 4)]}`.
+--- hint
+The first time you take b out of the heap, its distance is final, so return it right away.
+--- quiz
+? Which node do we settle at each step?
++ The closest one that is not settled yet
+- The last one discovered
+- The one with the most neighbours
+! Its distance cannot get any better after that.
+? When does Dijkstra not work?
++ When there are negative weights
+- When the graph is large
+- When the graph is directed
+! A negative weight could improve a distance we have already settled.
+
+=== bellman-ford | Negative weights: Bellman-Ford
+goal: Handle negative weights and detect a negative cycle.
+--- idea
+Sometimes a weight is negative: a discount, or a profit. **Bellman-Ford** does not pick the closest node. It goes through **all the edges** and relaxes each one, and it repeats this `V - 1` times.
+Why `V - 1`? Because the longest path that never repeats a node has `V - 1` edges, and every round is guaranteed to get at least one more edge of the shortest path right.
+If a round passes without any improvement, we stop early.
+**Negative cycle**: if we can still improve a distance after `V - 1` rounds, there is a cycle whose weights add up to less than zero. Then there is no shortest path, because every lap makes the distance smaller.
+The time is `O(V × E)`: slower than Dijkstra, but it works in more cases.
+--- tip
+In an undirected graph, every negative edge is a negative cycle by itself, because you can go back and forth along it.
+--- task
+Write `solve(n, edges)` that returns `True` if there is a negative cycle anywhere. The nodes are 0 to n-1, and the edges are `(a, b, w)`.
+--- hint
+Starting every node at zero covers all parts of the graph. Relax for n - 1 rounds, then check whether any improvement is still possible.
+--- quiz
+? At most how many rounds do we need for a graph with 5 nodes?
+- 5
++ 4
+- 25
+! V − 1 = 4.
+? After all the rounds, an improvement is still possible. What does that mean?
++ There is a negative cycle
+- The graph is not connected
+- We just need one more round
+! The distance keeps falling without end.
+
+=== a-star | Smart search: A*
+goal: Steer the search towards the goal with a good estimate.
+--- idea
+Dijkstra spreads out in every direction, even if the goal is straight ahead. **A\*** adds some intuition: it prefers the cells that **seem** closer to the goal.
+For each cell we calculate `f = g + h`
+- `g`: the distance we have actually travelled from the start.
+- `h`: an **estimate** of the distance left, called the heuristic.
+On a grid where we move in four directions we use the **Manhattan distance**: the difference in rows + the difference in columns.
+The condition: the estimate must not **overestimate**, meaning it is never more than the real distance. Then we are guaranteed the shortest path.
+If `h = 0` everywhere, A\* becomes Dijkstra. A good estimate saves a lot of searching, which is why A\* is used in games and maps.
+In the animation, the height of a cell shows its `g`, and the walls are grey.
+--- tip
+An estimate that is too high may be faster, but the path it finds may not be the shortest.
+--- task
+Write `solve(cells, goal)` that returns the cell with the smallest `f`. Each item looks like `(row, col, g)`, and the result is `[row, col]`. If there is a tie, return the first one.
+--- hint
+`f = g + abs(r - goal[0]) + abs(c - goal[1])`, and keep the smallest one so far.
+--- quiz
+? What does h stand for?
++ The estimated distance left
+- The distance travelled
+- The number of walls
+! g is about the past, h is about the future.
+? When does A* behave like Dijkstra?
++ When h = 0
+- When g = 0
+- When there are no walls
+! Nothing steers it towards the goal any more.
+
+=== topological | Topological sort
+goal: Put tasks that depend on each other in a valid order.
+--- idea
+You cannot take "Algorithms" before "Programming 1". We have courses and prerequisites, and we want an order that respects all of them: this is a **topological sort**.
+For each node we count how many prerequisites are still waiting, which is the number of arrows **coming in**. This is called its indegree.
+- Every node with no prerequisites goes into the queue.
+- We take one out, add it to the order, and remove its outgoing arrows.
+- If a neighbour now has no prerequisites left, it goes into the queue.
+If the queue is empty and some nodes are left, there is a **cycle**: A needs B, B needs A, and there is no solution.
+Package managers use this, and so does Excel when it recalculates cells. The time is `O(V + E)`.
+--- tip
+There can be more than one correct order. What matters is that every arrow goes from something earlier to something later.
+--- task
+Write `solve(graph)` that returns `True` if all the courses can be completed, meaning there is no cycle.
+--- hint
+Use the same algorithm, then compare the number of finished nodes with the total number of nodes.
+--- quiz
+? Which nodes do we start with?
++ Those with no incoming arrows
+- Those with no outgoing arrows
+- Any node
+! They have no prerequisites.
+? The queue is empty and two nodes are left. Why?
++ There is a cycle between them or before them
+- The graph is small
+- We forgot to sort
+! Each one is waiting for a prerequisite that will never be met.
+
+=== kruskal | Minimum spanning tree: Kruskal
+goal: Connect all the points at the lowest cost.
+--- idea
+We want to bring electricity to every village using as little cable as possible. We do not need cycles, because a cable that closes a cycle is wasted. The result is a **minimum spanning tree** (MST) with `V - 1` edges.
+**Kruskal** is a **greedy** algorithm: sort the edges from cheapest to most expensive, take every edge that joins two **separate** groups, and skip any edge that would close a cycle.
+How can we tell quickly that two points are in the same group? With a structure called **Union-Find**:
+- `find(x)`: who represents the group of x?
+- `union`: make the representative of one group point to the representative of the other.
+With path compression, both operations are almost instant. The total time comes from the sorting: `O(E log E)`.
+--- tip
+A minimum spanning tree does not give you the shortest path between two points. It only minimises the **total** length of cable.
+--- task
+Write `solve(n, pairs)` that returns the number of separate groups after joining the pairs, using Union-Find. The items are 0 to n-1.
+--- hint
+Start with `count = n`, and subtract 1 every time you join two different groups.
+--- quiz
+? When does Kruskal skip an edge?
++ When both its ends are in the same group
+- When it is cheap
+- When it is long
+! Adding it would close a cycle.
+? How many edges does a spanning tree of 6 nodes have?
++ 5
+- 6
+- 15
+! It is always V − 1.
+
+=== dp | Dynamic programming
+goal: Solve each small problem once and reuse its answer.
+--- idea
+We saw that `fib` repeats the same work many times. **Dynamic programming** says: store the answer to each small problem, and never calculate it twice.
+**The coins example**: you have coins of 1, 3 and 4, and you want to make 6 with as few coins as possible. The greedy way takes 4, then 1, then 1: three coins. But 3 + 3 is only two!
+The steps are always the same:
+- **The state**: `best[x]` = the fewest coins that make the amount x.
+- **The relation**: if the last coin was c, then `best[x] = best[x - c] + 1`. We try every c and keep the smallest result.
+- **The start**: `best[0] = 0`.
+- **The order**: from small to large.
+There are two styles: top-down, using recursion and storing the answers (memoization), and bottom-up, filling in a table (tabulation), as we do here.
+--- tip
+If you do not know where to start, complete this sentence: "`best[x]` is...". Once the state is clear, the relation usually follows.
+--- task
+A staircase has n steps, and you climb one or two steps at a time. Write `solve(n)` that returns the number of ways to reach the top.
+--- hint
+Your last move is either one step or two: `ways[i] = ways[i-1] + ways[i-2]`.
+--- quiz
+? When does dynamic programming help?
++ When the same small problems come up again and again
+- When the data is sorted
+- In every problem
+! The gain comes from reusing answers.
+? Why did the greedy way fail for the amount 6?
++ Because taking the largest coin first is not always best
+- Because there are too few coins
+- Because 6 is an even number
+! 4+1+1 is worse than 3+3.
+
+=== knapsack | The knapsack problem
+goal: Build a two-dimensional table and decide: take it or leave it?
+--- idea
+You have a bag that can carry a limited weight, and items that each have a weight and a value. We want the highest total value, and each item can be used only once: we either take it or leave it. This is the **0/1 knapsack** problem.
+Trying every choice takes `2ⁿ` attempts: thirty items mean about a billion. So let us use a table instead.
+**The state**: `t[i][w]` = the highest value using the first i items with capacity w.
+For each cell there are two choices:
+- **Leave** the item: the value from the previous row, same column.
+- **Take** it, if it fits: its value + the best we can do with the remaining capacity, from the previous row.
+We write down the larger one. The answer is in the last cell. The time is `O(n × W)`, where W is the capacity of the bag.
+--- tip
+Read from the **previous** row, `i - 1`. If you read from the same row, you may take the item more than once.
+--- task
+Write `solve(nums, target)` that returns `True` if you can choose some of the positive numbers so that they add up to `target`.
+--- hint
+For each number, the new sums are the old sums, together with each old sum + the number.
+--- quiz
+? What does reading the cell t[i-1][w] mean?
++ Leaving item i
+- Taking item i
+- Emptying the bag
+! It is the same capacity without this item.
+? The item weighs 4 and the current capacity is 3. What do we write?
++ The value from the previous row
+- Zero
+- The value of the item
+! It does not fit, so we leave it.
+
+=== kmp | Searching in text: KMP
+goal: Find a word in a text without ever moving backwards.
+--- idea
+When you look for `ababc` in a long text, the simple method goes back and starts again after every mismatch. In the worst case that is `O(n × m)`.
+But we already **know** what we have just matched. If we matched `abab` and then hit a mismatch, the last two letters, `ab`, are also the beginning of the word. So we carry on comparing from there, without going back in the text.
+The **prefix table**, `fail`, stores this. For each position in the word, it holds the length of the longest beginning that is also an ending of the part matched so far, not counting that whole part itself.
+- `a` → 0, `ab` → 0, `aba` → 1, `abab` → 2, `ababc` → 0.
+On a mismatch we use `k = fail[k - 1]` instead of starting from zero.
+The text pointer never moves back: `O(n + m)`.
+--- tip
+For everyday work, `text.find(word)` is enough. Learn KMP for its idea: do not repeat work when you already know the result.
+--- task
+Write `solve(word)` that returns the length of the longest beginning of the word that is also its ending, not counting the whole word. For example, `"abcab"` gives 2.
+--- hint
+It is the last value in the `fail` table.
+--- quiz
+? What never moves backwards in KMP?
++ The pointer in the text
+- The pointer in the word
+- Both move backwards
+! That is why the time is linear.
+? What is the fail value of the last letter in "abab"?
+- 0
+- 1
++ 2
+! ab is both a beginning and an ending.
+
+=== segment-tree | Segment trees
+goal: Find the sum of any range quickly, even while the data changes.
+--- idea
+You have the sales for each day, and people keep asking: what is the total for days 2 to 5? Meanwhile, the numbers keep changing.
+Adding them up directly is `O(n)` for every question. A **segment tree** makes both questions and updates `O(log n)`.
+Each leaf stands for one day, and each parent holds the **sum of its two children**. The root is the sum of everything.
+When we ask about a range, each node is in one of three situations:
+- Its segment is **outside** the range: return 0.
+- Its segment is completely **inside** the range: take its stored value and go no deeper.
+- It overlaps the range **partly**: ask both children.
+It also works for the minimum or the maximum instead of the sum. You will meet it often in programming contests.
+--- tip
+If the numbers never change, you do not need a tree: **prefix sums** are simpler and answer in O(1). Try them in the exercise.
+--- task
+Write `solve(a, queries)` that returns the sum of each range `(l, r)`, with both ends included, using prefix sums: `pre[i]` = the sum of the first i items.
+--- hint
+The sum of l..r is `pre[r + 1] - pre[l]`.
+--- quiz
+? A node's segment is completely inside the range we want. What do we do?
++ Take its value and go no deeper
+- Go down to all the leaves
+- Return zero
+! This is the secret of its speed.
+? When do we prefer prefix sums?
++ When the data does not change
+- When it changes often
+- When it is negative
+! Any change would force us to calculate them again.
+
+=== backtracking | Backtracking: the queens puzzle
+goal: Try a choice, and undo it when it leads to a dead end.
+--- idea
+Place 4 queens on a 4×4 board so that none of them attacks another: no two in the same row, the same column, or on the same diagonal.
+**Backtracking** is an organised way of trying things out:
+- **Choose**: put a queen in some column of this row.
+- **Continue**: move on to the next row.
+- **Go back**: if there is no safe place, lift the last queen and try the next column.
+The clever part is **pruning**: if a square is under attack, we do not go on from it. On larger boards this saves a huge number of attempts.
+Two squares are on the same diagonal if the difference in rows equals the difference in columns.
+The same approach solves Sudoku and mazes, and generates every possible ordering of a list.
+--- tip
+Whatever you add before the recursive call, you must remove after it. Forgetting the `pop` ruins the attempts that follow.
+--- task
+Write `solve(items)` that returns all the subsets. Always leave the item out first, then take it, so `[1, 2]` gives `[[], [2], [1], [1, 2]]`.
+--- hint
+First `go(i + 1)` for leaving it out. Then append, then `go(i + 1)`, then pop.
+--- quiz
+? What do we do when we reach a dead end?
++ Undo the last choice and try another
+- Start again from scratch
+- Stop and report failure
+! We go back just one step.
+? What is the benefit of pruning?
++ Avoiding attempts we know will fail
+- Making the board smaller
+- Sorting the results
+! We stop the branch early.

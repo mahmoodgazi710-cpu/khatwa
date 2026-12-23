@@ -1,0 +1,800 @@
+=== hello/2 | 1 | اقرأ قبل أن تشغّل | Read before you run
+kind: output
+--- ar
+ماذا يطبع هذا البرنامج؟ اكتب الناتج سطرًا سطرًا. انتبه لعلامات الاقتباس وعلامة `#`.
+--- en
+What does this program print? Write the output line by line. Watch the quotes and the `#` sign.
+--- show
+print("One")
+# print("Two")
+print("3 + 4")
+print(3 + 4)
+--- answer
+One
+3 + 4
+7
+
+=== hello/3 | 2 | درج من ثلاث درجات | A staircase of three steps
+--- ar
+اطبع درجًا من العلامة `#`: في السطر الأول علامة واحدة، وفي الثاني علامتان، وفي الثالث ثلاث.
+ثم اطبع في السطر الرابع عدد العلامات كلها. اجعل Python يحسبه بالجمع، ولا تكتب الناتج بيدك.
+--- en
+Print a staircase made of `#`: one sign on the first line, two on the second, three on the third.
+Then print the total number of signs on the fourth line. Let Python add them up instead of typing the result yourself.
+--- hint-ar
+العلامات نص، فضعها بين علامتي اقتباس. أما الحساب فيُكتب بدونهما: `print(1 + 2 + 3)`.
+--- hint-en
+The signs are text, so they need quotes. The sum does not: `print(1 + 2 + 3)`.
+--- starter
+print("#")
+--- tests
+out => #|##|###|6
+--- solution
+print("#")
+print("##")
+print("###")
+print(1 + 2 + 3)
+
+=== variables/2 | 1 | تتبّع القيم | Trace the values
+kind: output
+--- ar
+تتبّع البرنامج سطرًا سطرًا، واكتب ما يطبعه. اسأل نفسك عند كل سطر: ما القيمة الموجودة الآن في كل متغير؟
+--- en
+Follow the program line by line and write what it prints. At every line ask: what does each variable hold right now?
+--- show
+a = 3
+b = a
+a = a + 4
+print(a)
+print(b)
+b = b * a
+print(b - 1)
+--- answer
+7
+3
+20
+
+=== variables/3 | 2 | تدوير الأكواب | Rotate the cups
+--- ar
+عندك ثلاثة أكواب. انقل المشروبات بينها: يأخذ `a` ما كان في `b`، ويأخذ `b` ما كان في `c`، ويأخذ `c` ما كان في `a`.
+حرّك القيم بين المتغيرات، ولا تكتب أسماء المشروبات مرة ثانية.
+--- en
+You have three cups. Move the drinks around: `a` takes what was in `b`, `b` takes what was in `c`, and `c` takes what was in `a`.
+Move the values between variables. Do not type the drink names again.
+--- hint-ar
+عندما تكتب `a = b` تضيع القيمة القديمة في `a`. احفظها أولًا في متغير رابع، كأنك تستعمل كوبًا فارغًا.
+--- hint-en
+Writing `a = b` loses the old value of `a`. Save it in a fourth variable first, as if you had one empty cup.
+--- starter
+a = "tea"
+b = "coffee"
+c = "juice"
+# move the values here
+
+print(a, b, c)
+--- tests
+out => coffee juice tea
+--- solution
+a = "tea"
+b = "coffee"
+c = "juice"
+spare = a
+a = b
+b = c
+c = spare
+print(a, b, c)
+
+=== numbers/2 | 1 | آلة الصرف | Cash machine
+--- ar
+طلب شخص 287 من آلة الصرف. تعطي الآلة أولًا أكبر عدد من أوراق الـ 100، ثم أوراق الـ 20، ثم قطع الـ 1.
+اطبع ثلاثة أسطر: عدد أوراق الـ 100، ثم عدد أوراق الـ 20، ثم عدد قطع الـ 1. احسبها من `amount`.
+--- en
+Someone asks a cash machine for 287. It first gives as many 100 notes as possible, then 20 notes, then coins of 1.
+Print three lines: how many 100 notes, how many 20 notes, and how many coins of 1. Calculate them from `amount`.
+--- hint-ar
+`amount // 100` عدد الأوراق الكبيرة، و`amount % 100` ما بقي بعدها. كرر الفكرة نفسها على الباقي.
+--- hint-en
+`amount // 100` is the number of big notes, and `amount % 100` is what remains. Repeat the same idea on the rest.
+--- starter
+amount = 287
+hundreds = amount // 100
+print(hundreds)
+--- tests
+out => 2|4|7
+--- solution
+amount = 287
+hundreds = amount // 100
+rest = amount % 100
+print(hundreds)
+print(rest // 20)
+print(rest % 20)
+
+=== numbers/3 | 2 | اعكس خانات العدد | Reverse the digits
+--- ar
+العدد `n` من ثلاث خانات. أرجع العدد المكوّن من خاناته بالعكس: 583 تصبح 385، و120 تصبح 21.
+استخدم الحساب فقط: `//` و`%` والضرب والجمع. أكمل الأسطر الأربعة مكان النقاط.
+--- en
+The number `n` has three digits. Return the number made of its digits in reverse: 583 becomes 385, and 120 becomes 21.
+Use arithmetic only: `//`, `%`, multiplication and addition. Replace the dots on the four lines.
+--- hint-ar
+الآحاد هي `n % 10`، والمئات هي `n // 100`. للعشرات احذف الآحاد أولًا ثم خذ الباقي. في الناتج يصبح رقم الآحاد في خانة المئات، فاضربه في 100.
+--- hint-en
+The ones digit is `n % 10` and the hundreds digit is `n // 100`. For the tens, drop the ones first and then take the remainder. In the answer the old ones digit moves to the hundreds, so multiply it by 100.
+--- starter
+def solve(n):
+    ones = ...
+    tens = ...
+    hundreds = ...
+    return ...
+--- tests
+solve(583) => 385
+solve(120) => 21
+solve(907) => 709
+solve(444) => 444
+solve(100) => 1
+--- solution
+def solve(n):
+    ones = n % 10
+    tens = n // 10 % 10
+    hundreds = n // 100
+    return ones * 100 + tens * 10 + hundreds
+
+=== strings/2 | 1 | قص ولصق | Slices and copies
+kind: output
+--- ar
+ماذا يطبع هذا البرنامج؟ العد يبدأ من صفر، والقص يتوقف قبل المكان الثاني. فكّر جيدًا في السطر الأخير: هل تغيّر النص الأصلي؟
+--- en
+What does this program print? Counting starts at zero, and a slice stops before the second position. Think twice about the last line: did the original text change?
+--- show
+s = "notebook"
+print(s[4:8])
+print(f"{s[0]}{s[4]}-{s[-1]}")
+print(s.replace("o", "0"))
+print(len(s[1:4]))
+print(s)
+--- answer
+book
+nb-k
+n0teb00k
+3
+notebook
+
+=== strings/3 | 2 | الاسم المختصر | Short name
+--- ar
+اكتب `solve(full)` تأخذ اسمًا أول واسم عائلة بينهما مسافة، وترجع الحرف الأول ثم نقطة ثم اسم العائلة: `"sara haddad"` تصبح `"S. Haddad"`، مهما كانت حالة الحروف.
+--- en
+Write `solve(full)` that takes a first name and a family name separated by a space, and returns the initial, a dot and the family name: `"sara haddad"` becomes `"S. Haddad"`, whatever the letter case.
+--- hint-ar
+`full.split()` تعطيك الجزأين: الأول في `parts[0]` والثاني في `parts[1]`. الحرف الأول من الجزء الأول هو `parts[0][0]`.
+--- hint-en
+`full.split()` gives you the two parts: `parts[0]` and `parts[1]`. The first letter of the first part is `parts[0][0]`.
+--- starter
+def solve(full):
+    parts = full.split()
+    return ...
+--- tests
+solve("sara haddad") => "S. Haddad"
+solve("OMAR SALEM") => "O. Salem"
+solve("lina k") => "L. K"
+solve("mONA aBU") => "M. Abu"
+--- solution
+def solve(full):
+    parts = full.split()
+    return f"{parts[0][0].upper()}. {parts[1].capitalize()}"
+
+=== input/2 | 1 | فاتورة صغيرة | A small bill
+--- ar
+اقرأ سعر القطعة في السطر الأول، وقد يكون فيه كسر، ثم عدد القطع في السطر الثاني. اطبع المجموع بهذا الشكل: `Total: 10.0`.
+--- en
+Read the price of one item from the first line (it may have a decimal part), then the number of items from the second line. Print the total like this: `Total: 10.0`.
+--- hint-ar
+السعر يحتاج `float`، والعدد يحتاج `int`. ثم ادمج الناتج داخل f-string.
+--- hint-en
+The price needs `float`, the count needs `int`. Then place the result inside an f-string.
+--- starter
+price = input()
+count = input()
+print("Total:", price, count)
+--- tests
+in 2.5|4 => Total: 10.0
+in 12|5 => Total: 60.0
+in 1.25|2 => Total: 2.5
+in 9.5|0 => Total: 0.0
+--- solution
+price = float(input())
+count = int(input())
+print(f"Total: {price * count}")
+
+=== input/3 | 2 | معدل من سطر واحد | Average from one line
+--- ar
+يكتب المستخدم ثلاثة أعداد صحيحة في **سطر واحد** بينها مسافات، مثل `7 3 8`. اطبع معدلها مقربًا إلى خانتين بعد الفاصلة باستخدام `round(x, 2)`.
+--- en
+The user types three whole numbers on **one line**, separated by spaces, such as `7 3 8`. Print their average rounded to two decimals with `round(x, 2)`.
+--- hint-ar
+اقرأ السطر مرة واحدة ثم قسّمه: `parts = input().split()`. كل جزء ما زال نصًا، فحوّل `parts[0]` و`parts[1]` و`parts[2]` إلى أعداد.
+--- hint-en
+Read the line once and split it: `parts = input().split()`. Each part is still text, so convert `parts[0]`, `parts[1]` and `parts[2]` to numbers.
+--- starter
+parts = input().split()
+print(parts)
+--- tests
+in 7 3 8 => 6.0
+in 1 2 2 => 1.67
+in 0 0 0 => 0.0
+in 10 20 31 => 20.33
+--- solution
+parts = input().split()
+total = int(parts[0]) + int(parts[1]) + int(parts[2])
+print(round(total / 3, 2))
+
+=== conditions/2 | 1 | سعر التذكرة | Ticket price
+--- ar
+اقرأ عمر الزائر واطبع سعر تذكرته:
+- أصغر من 6 سنوات: `0`.
+- من 6 إلى 17: `10`.
+- من 18 إلى 59: `20`.
+- 60 فأكثر: `12`.
+--- en
+Read a visitor's age and print the ticket price:
+- under 6: `0`.
+- 6 to 17: `10`.
+- 18 to 59: `20`.
+- 60 and over: `12`.
+--- hint-ar
+رتّب الشروط من الأصغر إلى الأكبر: `if age < 6` ثم `elif age < 18` وهكذا. إذا وصلت إلى الفرع الثاني فأنت تعرف أن العمر 6 على الأقل.
+--- hint-en
+Order the conditions from small to large: `if age < 6`, then `elif age < 18`, and so on. By the second branch you already know the age is at least 6.
+--- starter
+age = int(input())
+if age < 6:
+    print(0)
+--- tests
+in 5 => 0
+in 6 => 10
+in 17 => 10
+in 18 => 20
+in 59 => 20
+in 60 => 12
+--- solution
+age = int(input())
+if age < 6:
+    print(0)
+elif age < 18:
+    print(10)
+elif age < 60:
+    print(20)
+else:
+    print(12)
+
+=== conditions/3 | 2 | ما نوع المثلث؟ | Which triangle?
+--- ar
+اقرأ أطوال ثلاثة أضلاع، كل طول في سطر، واطبع:
+- `not a triangle` إذا لم يكن مجموع **كل** ضلعين أكبر من الثالث.
+- `equilateral` إذا تساوت الأضلاع الثلاثة.
+- `isosceles` إذا تساوى ضلعان فقط.
+- `scalene` إذا اختلفت كلها.
+--- en
+Read three side lengths, one per line, and print:
+- `not a triangle` unless **every** two sides together are longer than the third.
+- `equilateral` if all three sides are equal.
+- `isosceles` if exactly two are equal.
+- `scalene` if all are different.
+--- hint-ar
+افحص أولًا هل هو مثلث، لأن بقية الأسئلة بلا معنى إذا لم يكن كذلك. يكفي أن يفشل ضلعان واحدان، فاستعمل `or` بين الحالات الثلاث.
+--- hint-en
+Check whether it is a triangle first, because the other questions make no sense otherwise. One failing pair is enough, so join the three cases with `or`.
+--- starter
+a = int(input())
+b = int(input())
+c = int(input())
+if a == b and b == c:
+    print("equilateral")
+--- tests
+in 3|3|3 => equilateral
+in 3|4|5 => scalene
+in 5|8|5 => isosceles
+in 1|2|3 => not a triangle
+in 2|9|2 => not a triangle
+in 7|4|4 => isosceles
+--- solution
+a = int(input())
+b = int(input())
+c = int(input())
+if a + b <= c or a + c <= b or b + c <= a:
+    print("not a triangle")
+elif a == b and b == c:
+    print("equilateral")
+elif a == b or b == c or a == c:
+    print("isosceles")
+else:
+    print("scalene")
+
+=== for-loop/2 | 1 | دورة بعد دورة | Turn by turn
+kind: output
+--- ar
+تتبّع قيمة `total` في كل دورة، واكتب كل ما يطبعه البرنامج. ارسم على ورقة عمودين: `i` و`total`.
+--- en
+Track `total` through every turn and write everything the program prints. Two columns on paper help: `i` and `total`.
+--- show
+total = 1
+for i in range(2, 6):
+    if i % 2 == 0:
+        total = total + i
+    else:
+        total = total * i
+    print(i, total)
+--- answer
+2 3
+3 9
+4 13
+5 65
+
+=== for-loop/3 | 2 | لعبة FizzBuzz | FizzBuzz
+--- ar
+اقرأ العدد n، ثم اطبع الأعداد من 1 حتى n، كل عدد في سطر، مع هذه القواعد:
+- إذا قبل العدد القسمة على 3 و5 معًا اطبع `FizzBuzz` بدله.
+- إذا قبل القسمة على 3 فقط اطبع `Fizz`.
+- إذا قبل القسمة على 5 فقط اطبع `Buzz`.
+--- en
+Read a number n, then print the numbers from 1 to n, one per line, with these rules:
+- if the number divides by both 3 and 5, print `FizzBuzz` instead.
+- if it divides only by 3, print `Fizz`.
+- if it divides only by 5, print `Buzz`.
+--- hint-ar
+ابدأ بالحالة الأضيق: القسمة على 3 و5 معًا. لو بدأت بالقسمة على 3 لأخذ العدد 15 الفرع الأول ولم يصل إلى `FizzBuzz` أبدًا.
+--- hint-en
+Start with the narrowest case, dividing by both 3 and 5. If you check 3 first, the number 15 takes that branch and never reaches `FizzBuzz`.
+--- starter
+n = int(input())
+for i in range(1, n + 1):
+    print(i)
+--- tests
+in 1 => 1
+in 3 => 1|2|Fizz
+in 5 => 1|2|Fizz|4|Buzz
+in 15 => 1|2|Fizz|4|Buzz|Fizz|7|8|Fizz|Buzz|11|Fizz|13|14|FizzBuzz
+--- solution
+n = int(input())
+for i in range(1, n + 1):
+    if i % 3 == 0 and i % 5 == 0:
+        print("FizzBuzz")
+    elif i % 3 == 0:
+        print("Fizz")
+    elif i % 5 == 0:
+        print("Buzz")
+    else:
+        print(i)
+
+=== while-loop/2 | 2 | الطريق إلى الواحد | The road to one
+--- ar
+ابدأ بعدد موجب n. إذا كان زوجيًا اقسمه على 2، وإذا كان فرديًا اضربه في 3 وأضف 1. كرر حتى يصبح 1.
+اقرأ n واطبع عدد الخطوات. مثلًا 6 تحتاج 8 خطوات: 6، 3، 10، 5، 16، 8، 4، 2، 1.
+--- en
+Start with a positive number n. If it is even, halve it. If it is odd, multiply it by 3 and add 1. Repeat until it becomes 1.
+Read n and print the number of steps. For example 6 takes 8 steps: 6, 3, 10, 5, 16, 8, 4, 2, 1.
+--- hint-ar
+الشرط هو `while n != 1`. داخل الحلقة غيّر n حسب كونه زوجيًا أو فرديًا، ثم زد العداد. استعمل `//` حتى يبقى العدد صحيحًا.
+--- hint-en
+The condition is `while n != 1`. Inside the loop change n depending on whether it is even or odd, then increase the counter. Use `//` so the number stays whole.
+--- starter
+n = int(input())
+steps = 0
+# write the loop here
+
+print(steps)
+--- tests
+in 6 => 8
+in 1 => 0
+in 8 => 3
+in 7 => 16
+in 27 => 111
+--- solution
+n = int(input())
+steps = 0
+while n != 1:
+    if n % 2 == 0:
+        n = n // 2
+    else:
+        n = n * 3 + 1
+    steps = steps + 1
+print(steps)
+
+=== while-loop/3 | 2 | القاسم المشترك الأكبر | Greatest common divisor
+--- ar
+اقرأ عددين واطبع أكبر عدد يقسم الاثنين معًا، بطريقة إقليدس: ما دام `b` لا يساوي صفرًا، ضع `b` في `a`، وضع باقي قسمة `a` القديم على `b` في `b`. عندما يصبح `b` صفرًا يكون الجواب في `a`.
+مثلًا 48 و18 ثم 18 و12 ثم 12 و6 ثم 6 و0، فالجواب 6.
+--- en
+Read two numbers and print the largest number that divides both, using Euclid's method: while `b` is not zero, put `b` into `a`, and put the remainder of the old `a` divided by `b` into `b`. When `b` reaches zero, the answer is in `a`.
+For example 48 and 18, then 18 and 12, then 12 and 6, then 6 and 0, so the answer is 6.
+--- hint-ar
+احسب الباقي في متغير ثالث **قبل** أن تغيّر `a`: `rest = a % b`.
+--- hint-en
+Compute the remainder in a third variable **before** you change `a`: `rest = a % b`.
+--- starter
+a = int(input())
+b = int(input())
+# write the loop here
+
+print(a)
+--- tests
+in 48|18 => 6
+in 17|5 => 1
+in 12|36 => 12
+in 10|0 => 10
+in 1071|462 => 21
+--- solution
+a = int(input())
+b = int(input())
+while b != 0:
+    rest = a % b
+    a = b
+    b = rest
+print(a)
+
+=== lists/2 | 1 | نسخة أم اسم ثانٍ؟ | A copy or a second name?
+kind: output
+--- ar
+ماذا يطبع هذا البرنامج؟ قبل أن تجيب حدّد: أي الأسماء تشير إلى القائمة نفسها، وأيها يشير إلى نسخة مستقلة؟
+--- en
+What does this program print? Before you answer, decide which names point to the same list and which one points to a separate copy.
+--- show
+a = [1, 2, 3]
+b = a
+c = a.copy()
+b.append(4)
+c[0] = 9
+print(a)
+last = a.pop()
+print(b)
+print(c)
+print(last, len(b), 4 in a)
+--- answer
+[1, 2, 3, 4]
+[1, 2, 3]
+[9, 2, 3]
+4 3 False
+
+=== lists/3 | 2 | ثاني أكبر قيمة | The second largest
+--- ar
+يكتب المستخدم أعدادًا صحيحة في سطر واحد بينها مسافات. اطبع ثاني أكبر قيمة **مختلفة**: في `5 5 3` الجواب 3. إذا لم توجد قيمة ثانية اطبع `none`.
+حاول بمرور واحد أو مرورين على القائمة، ودون ترتيبها.
+--- en
+The user types whole numbers on one line, separated by spaces. Print the second largest **distinct** value: for `5 5 3` the answer is 3. If there is no second value, print `none`.
+Try to do it in one or two passes over the list, without sorting it.
+--- hint-ar
+أوجد الأكبر أولًا كما في الدرس. ثم اجمع في قائمة ثانية كل ما يختلف عنه. إذا كانت فارغة اطبع `none`، وإلا فأكبر ما فيها هو الجواب.
+--- hint-en
+Find the largest first, as in the lesson. Then collect everything different from it in a second list. If that list is empty print `none`, otherwise its largest value is the answer.
+--- starter
+nums = []
+for part in input().split():
+    nums.append(int(part))
+print(nums)
+--- tests
+in 4 9 2 7 => 7
+in 5 5 3 => 3
+in 6 6 => none
+in 8 => none
+in -1 -8 -3 => -3
+in 1 2 3 3 => 2
+--- solution
+nums = []
+for part in input().split():
+    nums.append(int(part))
+
+best = nums[0]
+for x in nums:
+    if x > best:
+        best = x
+
+rest = []
+for x in nums:
+    if x != best:
+        rest.append(x)
+
+if len(rest) == 0:
+    print("none")
+else:
+    second = rest[0]
+    for x in rest:
+        if x > second:
+            second = x
+    print(second)
+
+=== dicts/2 | 2 | نفس الحروف؟ | Same letters?
+--- ar
+اقرأ كلمتين، كل كلمة في سطر. اطبع `True` إذا كانت الثانية مكوّنة من حروف الأولى نفسها وبالعدد نفسه، وإلا اطبع `False`. مثلًا `listen` و`silent` تعطي `True`.
+--- en
+Read two words, one per line. Print `True` if the second uses exactly the same letters as the first, the same number of times. Otherwise print `False`. For example `listen` and `silent` give `True`.
+--- hint-ar
+ابنِ قاموس عدّ لكل كلمة كما في الدرس، ثم قارن القاموسين بـ `==`. القاموسان متساويان إذا تساوت المفاتيح والقيم، ولا يهم الترتيب.
+--- hint-en
+Build a counting dict for each word as in the lesson, then compare the two with `==`. Two dicts are equal when their keys and values match, in any order.
+--- starter
+first = input()
+second = input()
+print(first == second)
+--- tests
+in listen|silent => True
+in hello|world => False
+in aab|abb => False
+in a|aa => False
+in level|level => True
+--- solution
+first = input()
+second = input()
+count_a = {}
+for ch in first:
+    count_a[ch] = count_a.get(ch, 0) + 1
+count_b = {}
+for ch in second:
+    count_b[ch] = count_b.get(ch, 0) + 1
+print(count_a == count_b)
+
+=== dicts/3 | 2 | مخزن المتجر | The shop's stock
+--- ar
+في السطر الأول عدد الحركات n، ثم n سطرًا، في كل سطر اسم سلعة وكمية: موجبة عند الشراء وسالبة عند البيع، مثل `pen 3` و`pen -1`.
+اطبع كل سلعة **بقي منها شيء** مع كميتها، مثل `pen 2`، بترتيب أول ظهور لها.
+--- en
+The first line holds the number of moves n. Then come n lines, each with an item and a quantity: positive when bought, negative when sold, such as `pen 3` and `pen -1`.
+Print every item that **still has stock** with its quantity, such as `pen 2`, in the order the items first appeared.
+--- hint-ar
+اجمع الكميات في قاموس بـ `get`، ثم مرّ على `stock.items()` بعد انتهاء القراءة واطبع ما كميته أكبر من صفر. القاموس يحفظ ترتيب أول إضافة.
+--- hint-en
+Add up the quantities in a dict with `get`. After reading everything, go over `stock.items()` and print what is above zero. A dict remembers the order in which keys were first added.
+--- starter
+n = int(input())
+stock = {}
+for i in range(n):
+    parts = input().split()
+    print(parts)
+--- tests
+in 4|pen 3|bag 1|pen 2|bag -1 => pen 5
+in 1|cup 7 => cup 7
+in 3|book 1|mouse 2|book 1 => book 2|mouse 2
+in 5|b 4|a 1|b -4|c 2|b 1 => b 1|a 1|c 2
+--- solution
+n = int(input())
+stock = {}
+for i in range(n):
+    parts = input().split()
+    item = parts[0]
+    stock[item] = stock.get(item, 0) + int(parts[1])
+for item, amount in stock.items():
+    if amount > 0:
+        print(item, amount)
+
+=== functions/2 | 1 | من يطبع ومن يُرجع؟ | Who prints, who returns?
+kind: output
+--- ar
+ماذا يطبع هذا البرنامج؟ انتبه لثلاثة أشياء: المتغير `n` داخل الدالة غير المتغير `n` خارجها، والقيمة المُرجعة تضيع إذا لم نستعملها، والدالة التي ليس فيها `return` ترجع شيئًا محددًا.
+--- en
+What does this program print? Watch three things: the `n` inside a function is not the `n` outside it, a returned value is lost if nobody uses it, and a function without `return` still returns something specific.
+--- show
+def double(n):
+    n = n * 2
+    return n
+
+def show(n):
+    print("show", n)
+
+n = 5
+double(n)
+print(n)
+result = show(double(n))
+print(result)
+print(double(double(1)))
+--- answer
+5
+show 10
+None
+4
+
+=== functions/3 | 2 | الأعداد التامة | Perfect numbers
+--- ar
+العدد **التام** يساوي مجموع قواسمه الأصغر منه: 6 = 1 + 2 + 3. اكتب دالتين:
+- `divisor_sum(n)` ترجع مجموع قواسم n الأصغر من n.
+- `solve(limit)` ترجع قائمة الأعداد التامة من 2 حتى `limit`، وتستدعي `divisor_sum` ولا تكرر عملها.
+--- en
+A **perfect** number equals the sum of its smaller divisors: 6 = 1 + 2 + 3. Write two functions:
+- `divisor_sum(n)` returns the sum of the divisors of n that are smaller than n.
+- `solve(limit)` returns the list of perfect numbers from 2 up to `limit`. It calls `divisor_sum` instead of repeating its work.
+--- hint-ar
+أنهِ `divisor_sum` أولًا وجرّبها وحدها: `divisor_sum(12)` يجب أن تعطي 16. بعدها تصبح `solve` حلقة فيها شرط واحد.
+--- hint-en
+Finish `divisor_sum` first and try it alone: `divisor_sum(12)` should give 16. After that `solve` is one loop with one condition.
+--- starter
+def divisor_sum(n):
+    ...
+
+def solve(limit):
+    found = []
+    ...
+    return found
+--- tests
+divisor_sum(12) => 16
+divisor_sum(7) => 1
+solve(5) => []
+solve(6) => [6]
+solve(500) => [6, 28, 496]
+--- solution
+def divisor_sum(n):
+    total = 0
+    for d in range(1, n // 2 + 1):
+        if n % d == 0:
+            total += d
+    return total
+
+def solve(limit):
+    found = []
+    for n in range(2, limit + 1):
+        if divisor_sum(n) == n:
+            found.append(n)
+    return found
+
+=== errors/2 | 1 | أي طريق يسلكه الخطأ؟ | Which way does the error go?
+kind: output
+--- ar
+ماذا يطبع هذا البرنامج؟ عند كل استدعاء حدّد: هل نجح السطر الثاني داخل `try`؟ وإذا فشل، فأي `except` يناسب نوع الخطأ؟
+--- en
+What does this program print? For each call decide: did the second line inside `try` succeed? If not, which `except` matches the error type?
+--- show
+def share(data, key):
+    try:
+        print("start", key)
+        return 10 // data[key]
+    except KeyError:
+        return "missing"
+    except ZeroDivisionError:
+        return "zero"
+
+data = {"a": 5, "b": 0}
+print(share(data, "a"))
+print(share(data, "b"))
+print(share(data, "c"))
+--- answer
+start a
+2
+start b
+zero
+start c
+missing
+
+=== errors/3 | 2 | ملف فيه أسطر تالفة | A file with broken lines
+--- ar
+وصلتك أسطر بالشكل `"Sara,90"`، وبعضها تالف: لا فاصلة فيه، أو العلامة ليست عددًا.
+اكتب `solve(lines)` ترجع قائمة من عنصرين: قاموس الأسماء والعلامات الصالحة، ثم عدد الأسطر التالفة. لا تجعل سطرًا تالفًا يوقف البقية.
+--- en
+You receive lines like `"Sara,90"`. Some are broken: the comma is missing, or the mark is not a number.
+Write `solve(lines)` that returns a list of two things: a dict of the valid names and marks, then the number of broken lines. One bad line must not stop the others.
+--- hint-ar
+ضع `try` **داخل** الحلقة. السطر بلا فاصلة يعطي `IndexError` عند قراءة `parts[1]`، والعلامة الخاطئة تعطي `ValueError`. تستطيع التقاط النوعين معًا: `except (IndexError, ValueError):`.
+--- hint-en
+Put the `try` **inside** the loop. A line without a comma gives `IndexError` when you read `parts[1]`, and a bad mark gives `ValueError`. You can catch both: `except (IndexError, ValueError):`.
+--- starter
+def solve(lines):
+    marks = {}
+    broken = 0
+    for line in lines:
+        parts = line.split(",")
+        marks[parts[0]] = int(parts[1])
+    return [marks, broken]
+--- tests
+solve(["Sara,90", "Omar", "Lina,abc", "Mona,75"]) => [{"Sara": 90, "Mona": 75}, 2]
+solve([]) => [{}, 0]
+solve(["Ali,60"]) => [{"Ali": 60}, 0]
+solve(["", ",", "x,"]) => [{}, 3]
+--- solution
+def solve(lines):
+    marks = {}
+    broken = 0
+    for line in lines:
+        parts = line.split(",")
+        try:
+            marks[parts[0]] = int(parts[1])
+        except (IndexError, ValueError):
+            broken += 1
+    return [marks, broken]
+
+=== files-modules/2 | 2 | الأخطاء في السجل | Errors in the log
+--- ar
+يحفظ الخادم سجلًا في ملف نصي. اكتب `solve(lines)` بخطوتين: احفظ الأسطر في `log.txt`، كل عنصر في سطر، ثم افتح الملف واقرأه سطرًا سطرًا وأرجع قائمة الأسطر التي تبدأ بـ `ERROR` فقط، دون `\n` في آخرها.
+--- en
+A server keeps its log in a text file. Write `solve(lines)` in two steps: save the lines to `log.txt`, one per line, then open the file, read it line by line, and return only the lines that start with `ERROR`, without the trailing `\n`.
+--- hint-ar
+`line.strip()` تحذف `\n`. ولفحص البداية استعمل القص: `line[0:5] == "ERROR"`، أو الدالة الجاهزة `line.startswith("ERROR")`.
+--- hint-en
+`line.strip()` removes the `\n`. To check the beginning use a slice, `line[0:5] == "ERROR"`, or the ready method `line.startswith("ERROR")`.
+--- starter
+def solve(lines):
+    with open("log.txt", "w") as f:
+        ...
+    found = []
+    with open("log.txt") as f:
+        ...
+    return found
+--- tests
+solve(["OK start", "ERROR disk full", "OK save", "ERROR no network"]) => ["ERROR disk full", "ERROR no network"]
+solve(["OK"]) => []
+solve([]) => []
+solve(["no ERROR here", "ERROR x"]) => ["ERROR x"]
+--- solution
+def solve(lines):
+    with open("log.txt", "w") as f:
+        for line in lines:
+            f.write(line + "\n")
+    found = []
+    with open("log.txt") as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith("ERROR"):
+                found.append(line)
+    return found
+
+=== files-modules/3 | 3 | لوحة أفضل النتائج | High score board
+--- ar
+لعبة تحفظ أفضل نتيجة لكل لاعب في الملف `scores.json`. الدالة `save` جاهزة، و`load` ينقصها شيء واحد.
+- اكتب `add(name, score)`: تقرأ الملف، وتحدّث نتيجة اللاعب **إذا كانت الجديدة أعلى** أو كان لاعبًا جديدًا، ثم تحفظ.
+- أكمل `load` حتى ترجع قاموسًا فارغًا إذا لم يوجد الملف بعد.
+--- en
+A game keeps each player's best score in the file `scores.json`. The function `save` is ready, and `load` is missing one thing.
+- Write `add(name, score)`: read the file, update the player's score **if the new one is higher** or the player is new, then save.
+- Complete `load` so that it returns an empty dict when the file does not exist yet.
+--- hint-ar
+فتح ملف غير موجود للقراءة يعطي `FileNotFoundError`، فالتقطه في `load`. وفي `add` لا يكفي تعديل القاموس، بل يجب أن تستدعي `save` بعده.
+--- hint-en
+Opening a missing file for reading raises `FileNotFoundError`, so catch it in `load`. In `add`, changing the dict is not enough: you must call `save` afterwards.
+--- starter
+import json
+import os
+
+def load():
+    with open("scores.json") as f:
+        return json.load(f)
+
+def save(scores):
+    with open("scores.json", "w") as f:
+        json.dump(scores, f)
+
+def add(name, score):
+    ...
+
+def solve(games):
+    if os.path.exists("scores.json"):
+        os.remove("scores.json")
+    for name, score in games:
+        add(name, score)
+    return load()
+--- tests
+solve([("Ali", 5), ("Ali", 3), ("Mona", 7)]) => {"Ali": 5, "Mona": 7}
+solve([("Ali", 5), ("Ali", 9)]) => {"Ali": 9}
+solve([]) => {}
+solve([("Zero", 0)]) => {"Zero": 0}
+[solve([("A", 1)]), add("B", 2), load()] => [{"A": 1}, None, {"A": 1, "B": 2}]
+--- solution
+import json
+import os
+
+def load():
+    try:
+        with open("scores.json") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+def save(scores):
+    with open("scores.json", "w") as f:
+        json.dump(scores, f)
+
+def add(name, score):
+    scores = load()
+    if name not in scores or score > scores[name]:
+        scores[name] = score
+        save(scores)
+
+def solve(games):
+    if os.path.exists("scores.json"):
+        os.remove("scores.json")
+    for name, score in games:
+        add(name, score)
+    return load()

@@ -1,0 +1,337 @@
+=== hello
+use: منصات تشغيل البرامج مثل Docker تجمع كل ما يطبعه البرنامج في سجل، فيقرؤه المبرمج ليعرف ماذا حدث على الخادم ¦ Tools such as Docker collect everything a program prints into a log, and developers read that log to find out what happened on the server
+* الأوامر تُنفذ سطرًا بعد سطر من الأعلى إلى الأسفل ¦ Commands run one line after another, from top to bottom
+* ما بين علامتي الاقتباس يُعرض كما هو، وما هو خارجهما يُحسب ¦ Anything inside quotes is shown as it is; anything outside them is calculated
+* قوس أو علامة اقتباس ناقصة تعطي `SyntaxError` ¦ A missing bracket or quote gives a `SyntaxError`
+? برنامج من ثلاثة أسطر: `print("A")` ثم `# print("B")` ثم `print("C")`. ماذا يظهر؟ ¦ A program has three lines: `print("A")`, then `# print("B")`, then `print("C")`. What appears?
+- A ثم B ثم C ¦ A, then B, then C
++ A ثم C ¦ A, then C
+- C فقط ¦ Only C
+! السطر الثاني يبدأ بـ `#`، فهو تعليق يتجاهله Python. ¦ The second line starts with `#`, so it is a comment and Python ignores it.
+? أي سطر يعرض العدد 10 على الشاشة؟ ¦ Which line shows the number 10 on the screen?
+- `print("5 + 5")`
+- `# print(5 + 5)`
++ `print(5 + 5)`
+! بدون علامتي اقتباس يحسب Python ناتج الجمع ثم يعرضه. ¦ Without quotes Python works out the sum and then shows it.
+? السطر الأول `print("Start")` والسطر الثاني `print("End)`. ماذا يحدث عند التشغيل؟ ¦ Line one is `print("Start")` and line two is `print("End)`. What happens when you run it?
++ يظهر `SyntaxError` ولا يُنفذ أي سطر ¦ You get a `SyntaxError` and no line runs
+- يظهر Start ثم يظهر الخطأ ¦ Start appears, then the error
+- يظهر Start ثم End ¦ Start appears, then End
+! يقرأ Python الملف كله ويفحص كتابته قبل أن ينفذ أول سطر. ¦ Python reads the whole file and checks how it is written before it runs the first line.
+? البرنامج يطبع Hello ثم Bye، ونريد أن تظهر Bye أولًا. ما التعديل الصحيح؟ ¦ A program prints Hello and then Bye, but we want Bye to appear first. What is the right change?
+- نضع `#` قبل السطر الأول ¦ Put `#` before the first line
+- نحذف علامتي الاقتباس من Bye ¦ Remove the quotes around Bye
++ نبدّل مكان السطرين ¦ Swap the two lines
+! ترتيب الأسطر هو ترتيب التنفيذ، فمن يُكتب أولًا يظهر أولًا. ¦ Line order is execution order, so whatever is written first appears first.
+
+=== variables
+use: سلة الشراء في المتجر الإلكتروني تحفظ المجموع في متغير، وتغيّر قيمته كلما أضفت منتجًا ¦ A shopping cart in an online store keeps the total in a variable and changes it every time you add a product
+* `=` تعني «خزّن»: يُحسب الطرف الأيمن أولًا، ثم يوضع في الاسم على اليسار ¦ `=` means "store": the right side is worked out first, then put into the name on the left
+* المتغير يحمل آخر قيمة وُضعت فيه فقط ¦ A variable holds only the last value you put in it
+* `Score` و`score` اسمان مختلفان ¦ `Score` and `score` are two different names
+? نفّذنا `a = 5` ثم `b = a` ثم `a = 9`. ما قيمة `b`؟ ¦ We run `a = 5`, then `b = a`, then `a = 9`. What is `b`?
+- 9
+- 14
++ 5
+! أخذ `b` القيمة 5 لحظة التنفيذ، وتغيير `a` بعد ذلك لا يصل إليه. ¦ `b` received the value 5 at that moment, and changing `a` later does not affect it.
+? أراد طالب تبديل قيمتين فكتب: `a = 1` ثم `b = 2` ثم `a = b` ثم `b = a`. ما النتيجة؟ ¦ A student wanted to swap two values and wrote: `a = 1`, `b = 2`, `a = b`, `b = a`. What is the result?
+- `a` تساوي 2 و`b` تساوي 1 ¦ `a` is 2 and `b` is 1
++ `a` تساوي 2 و`b` تساوي 2 ¦ `a` is 2 and `b` is 2
+- `a` تساوي 1 و`b` تساوي 2 ¦ `a` is 1 and `b` is 2
+! القيمة 1 ضاعت عند السطر الثالث، لذلك يحتاج التبديل إلى متغير ثالث مؤقت. ¦ The value 1 was lost on the third line, so a swap like this needs a third, temporary variable.
+? نفّذنا `price = 10` ثم `Price = 20` ثم `print(price)`. ماذا يظهر؟ ¦ We run `price = 10`, then `Price = 20`, then `print(price)`. What appears?
++ 10
+- 20
+- رسالة خطأ ¦ An error message
+! الحرف الكبير يجعل `Price` متغيرًا آخر، فبقي `price` كما هو. ¦ The capital letter makes `Price` a separate variable, so `price` stayed the same.
+? عندنا `x = 4`. أي سطر يجعل قيمة `x` تساوي 8؟ ¦ We have `x = 4`. Which line makes `x` equal to 8?
+- `x + 4`
+- `x == 8`
++ `x = x + x`
+! السطر الأول يحسب ولا يخزن، والثاني يقارن فقط. التخزين يحتاج `=`. ¦ The first line calculates without storing, and the second only compares. Storing needs `=`.
+
+=== numbers
+use: مشغّل الفيديو يحفظ الوقت بالثواني، ويستخدم `//` و`%` ليعرضه لك دقائق وثواني مثل 3:07 ¦ A video player stores time in seconds and uses `//` and `%` to show it to you as minutes and seconds, such as 3:07
+* `/` تعطي دائمًا عددًا بكسر، حتى إذا كانت القسمة بلا باقٍ ¦ `/` always gives a decimal number, even when the division is exact
+* `//` عدد المجموعات الكاملة، و`%` ما يبقى بعدها ¦ `//` is the number of full groups, and `%` is what is left over
+* الضرب والقسمة والباقي قبل الجمع والطرح، والأقواس تسبق الجميع ¦ Multiplication, division and remainder come before addition and subtraction, and brackets come before everything
+? ما ناتج `10 - 4 // 3 * 2`؟ ¦ What is `10 - 4 // 3 * 2`?
+- 4
++ 8
+- 10
+! `4 // 3` يساوي 1، ثم 1 × 2 = 2، ثم 10 − 2 = 8. ¦ `4 // 3` is 1, then 1 × 2 = 2, then 10 − 2 = 8.
+? ماذا يطبع `print(8 / 2)`؟ ¦ What does `print(8 / 2)` print?
++ 4.0
+- 4
+- 4.5
+! القسمة `/` ترجع `float` دائمًا. للحصول على 4 استخدم `//`. ¦ `/` always returns a `float`. To get 4, use `//`.
+? كيف تحصل على آخر خانة من عدد موجب `n`، مثل 7 من 347؟ ¦ How do you get the last digit of a positive number `n`, such as 7 from 347?
+- `n // 10`
+- `10 % n`
++ `n % 10`
+! 347 فيها 34 عشرة كاملة ويبقى 7. ¦ 347 contains 34 full tens, and 7 is left over.
+? الساعة الآن 22 بنظام 24 ساعة. أي تعبير يحسب الساعة بعد 5 ساعات؟ ¦ It is 22:00 on a 24-hour clock. Which expression gives the hour 5 hours from now?
+- `22 + 5 % 24`
++ `(22 + 5) % 24`
+- `(22 + 5) // 24`
+! 27 % 24 = 3. بدون الأقواس يُحسب `5 % 24` أولًا فيكون الناتج 27. ¦ 27 % 24 = 3. Without the brackets `5 % 24` is worked out first and the result is 27.
+
+=== strings
+use: عند تسجيل الدخول تحوّل مواقع كثيرة بريدك إلى حروف صغيرة قبل البحث عنه، حتى لا يفشل الدخول بسبب حرف كبير ¦ When you log in, many sites turn your email address into lowercase before looking it up, so one capital letter does not lock you out
+* أول حرف مكانه 0، وآخر حرف مكانه `-1` ¦ The first letter is at position 0, and the last is at `-1`
+* القص `s[a:b]` يشمل a ولا يشمل b ¦ The slice `s[a:b]` includes a and leaves out b
+* دوال النص ترجع نصًا جديدًا، والأصلي لا يتغير ¦ String methods return a new string, and the original does not change
+? ماذا يطبع: `s = "cat"` ثم `s.upper()` ثم `print(s)`؟ ¦ What does this print: `s = "cat"`, then `s.upper()`, then `print(s)`?
+- `CAT`
+- `Cat`
++ `cat`
+! `upper` أرجعت نصًا جديدًا لم نحفظه. الصحيح: `s = s.upper()`. ¦ `upper` returned a new string that we did not keep. The fix is `s = s.upper()`.
+? عندنا `s = "python"`. ما قيمة `s[1:3] + s[-1]`؟ ¦ We have `s = "python"`. What is `s[1:3] + s[-1]`?
++ `ytn`
+- `ythn`
+- `pyn`
+! `s[1:3]` هي `yt` لأن المكان 3 غير مشمول، و`s[-1]` هي `n`. ¦ `s[1:3]` is `yt` because position 3 is left out, and `s[-1]` is `n`.
+? عندنا `s = "code"`. أي تعبير يعطي `IndexError`؟ ¦ We have `s = "code"`. Which expression gives an `IndexError`?
+- `s[3]`
++ `s[4]`
+- `s[-4]`
+! الأماكن من 0 إلى 3، ومن `-1` إلى `-4`. المكان 4 غير موجود. ¦ The positions run from 0 to 3, and from `-1` to `-4`. Position 4 does not exist.
+? ماذا يطبع: `n = 3` ثم `print("{n} files")`؟ ¦ What does this print: `n = 3`, then `print("{n} files")`?
+- `3 files`
++ `{n} files`
+- رسالة خطأ ¦ An error message
+! نسينا الحرف `f` قبل النص، فبقي القوسان نصًا عاديًا. ¦ The `f` before the string is missing, so the braces stay ordinary text.
+
+=== input
+use: برامج التثبيت في سطر الأوامر تسألك `Continue? [Y/n]` وتنتظر سطرًا منك، وهذا هو عمل `input()` ¦ Command-line installers ask you `Continue? [Y/n]` and wait for you to type a line, which is exactly what `input()` does
+* `input()` ترجع نصًا دائمًا ¦ `input()` always returns text
+* قبل الحساب حوّل النص بـ `int()` أو `float()` ¦ Before calculating, convert the text with `int()` or `float()`
+* نص لا يمثل عددًا يعطي `ValueError` عند التحويل ¦ Text that is not a number gives a `ValueError` when converted
+? كتب المستخدم 12، والبرنامج هو `x = input()` ثم `print(x * 2)`. ماذا يظهر؟ ¦ The user types 12, and the program is `x = input()`, then `print(x * 2)`. What appears?
+- 24
++ 1212
+- رسالة خطأ ¦ An error message
+! ضرب نص في 2 يكرره مرتين، و`x` هنا نص. ¦ Multiplying a string by 2 repeats it twice, and `x` is a string here.
+? كتب المستخدم 3.5 والبرنامج فيه `int(input())`. ماذا يحدث؟ ¦ The user types 3.5 and the program contains `int(input())`. What happens?
+- نحصل على 3 ¦ We get 3
+- نحصل على 4 ¦ We get 4
++ يظهر `ValueError` ¦ A `ValueError` appears
+! `int` تقبل نصًا فيه عدد صحيح فقط. هنا نحتاج `float(input())`. ¦ `int` only accepts text that holds a whole number. Here we need `float(input())`.
+? نريد عرض العمر في السنة القادمة: `age = input()` ثم `print(age + 1)`، لكن ظهر `TypeError`. ما الإصلاح؟ ¦ We want to show next year's age: `age = input()`, then `print(age + 1)`, but we get a `TypeError`. What is the fix?
++ نكتب `age = int(input())` ¦ Write `age = int(input())`
+- نكتب `print(age + "1")` ¦ Write `print(age + "1")`
+- نكتب `age = str(input())` ¦ Write `age = str(input())`
+! نحوّل عند القراءة. أما `age + "1"` فيلصق النصين: 18 تصبح 181. ¦ Convert when you read. `age + "1"` glues two strings together, so 18 becomes 181.
+? كتب المستخدم 6 ثم 4. الأسطر: `a = int(input())` ثم `b = int(input())` ثم `print(b - a)`. ماذا يظهر؟ ¦ The user types 6 and then 4. The lines are `a = int(input())`, `b = int(input())`, `print(b - a)`. What appears?
+- `2`
+- `46`
++ `-2`
+! أول سطر يُقرأ يذهب إلى `a`، إذن `b - a` تساوي 4 − 6. ¦ The first line read goes into `a`, so `b - a` is 4 − 6.
+
+=== conditions
+use: الصراف الآلي يقارن المبلغ المطلوب برصيدك، ثم يقرر: يعطيك النقود أو يعرض رسالة رفض ¦ A cash machine compares the amount you ask for with your balance, then decides whether to hand over the money or show a refusal
+* في سلسلة `if` و`elif` و`else` يُنفذ أول فرع صحيح فقط ¦ In an `if`, `elif`, `else` chain only the first true branch runs
+* ترتيب الشروط مهم: ابدأ بالأضيق ثم الأوسع ¦ The order of conditions matters: start with the narrowest, then the wider ones
+* `if` جديدة تُفحص وحدها، بغض النظر عما قبلها ¦ A new `if` is checked on its own, whatever happened before it
+? العلامة 95. الشرط الأول `if score >= 60` يعطي Pass، وبعده `elif score >= 90` يعطي A. ما النتيجة؟ ¦ The score is 95. The first condition, `if score >= 60`, gives Pass, and after it `elif score >= 90` gives A. What is the result?
++ Pass
+- A
+- Pass ثم A ¦ Pass, then A
+! الشرط الأول صحيح فيتوقف الفحص. لإصلاحه نضع شرط 90 أولًا. ¦ The first condition is true, so checking stops. To fix it, put the 90 condition first.
+? عندنا `x = 15`. أولًا `if x > 5: print("A")`. ثم `if` جديدة: `if x > 10: print("B")` ومعها `else: print("C")`. ماذا يظهر؟ ¦ We have `x = 15`. First `if x > 5: print("A")`. Then a new `if`: `if x > 10: print("B")` with `else: print("C")`. What appears?
+- A فقط ¦ Only A
+- A ثم C ¦ A, then C
++ A ثم B ¦ A, then B
+! هما فحصان منفصلان، وكلاهما صحيح. `else` تتبع الثانية فقط. ¦ These are two separate checks and both are true. The `else` belongs only to the second one.
+? عندنا `x = 7`. ما قيمة `not (x > 5 and x < 7)`؟ ¦ We have `x = 7`. What is the value of `not (x > 5 and x < 7)`?
+- `False`
++ `True`
+- 7
+! `x < 7` خاطئ، فما بين القوسين `False`، ثم `not` تعكسه. ¦ `x < 7` is false, so the bracket is `False`, and `not` flips it.
+? التذكرة مجانية لمن عمره أقل من 6 أو أكبر من 65. أي شرط صحيح؟ ¦ A ticket is free for anyone under 6 or over 65. Which condition is right?
+- `age < 6 and age > 65`
++ `age < 6 or age > 65`
+- `age > 6 or age < 65`
+! لا يوجد عمر أقل من 6 وأكبر من 65 معًا، والشرط الأخير صحيح لكل الأعمار. ¦ No age is under 6 and over 65 at once, and the last condition is true for every age.
+
+=== for-loop
+use: زيادة سطوع صورة هي حلقة تمر على كل بكسل فيها وتزيد قيمته ¦ Brightening a photo is a loop that visits every pixel and raises its value
+* `range(a, b)` تبدأ من a وتتوقف قبل b ¦ `range(a, b)` starts at a and stops before b
+* متغير التجميع يُجهَّز قبل الحلقة، لا داخلها ¦ Set up the running total before the loop, not inside it
+* حلقة داخل حلقة: اضرب عدد الدورات ¦ With a loop inside a loop, multiply the number of rounds
+? قبل الحلقة `result = 1`. الحلقة: `for i in range(1, 5): result = result * i`. ما قيمة `result` بعدها؟ ¦ Before the loop, `result = 1`. The loop is `for i in range(1, 5): result = result * i`. What is `result` afterwards?
+- 120
+- 10
++ 24
+! القيم هي 1 و2 و3 و4، وضربها يعطي 24. ¦ The values are 1, 2, 3 and 4, and multiplying them gives 24.
+? داخل الحلقة `for i in range(3)` سطران: `total = 0` ثم `total = total + i`. ماذا يطبع `print(total)` بعد الحلقة؟ ¦ Inside the loop `for i in range(3)` there are two lines: `total = 0`, then `total = total + i`. What does `print(total)` show after the loop?
++ 2
+- 3
+- 0
+! التصفير يحدث كل دورة، فلا يبقى إلا أثر آخر دورة: 0 + 2. ¦ The total is reset every round, so only the last round survives: 0 + 2.
+? داخل `for i in range(2)` توجد حلقة `for j in range(3)`، وداخلها `print("x")`. كم مرة تُطبع x؟ ¦ Inside `for i in range(2)` there is a loop `for j in range(3)`, and inside that `print("x")`. How many times is x printed?
+- 5
++ 6
+- 3
+! لكل دورة خارجية 3 دورات داخلية: 2 × 3. ¦ Each outer round runs 3 inner rounds: 2 × 3.
+? نريد جمع الأعداد من 1 إلى 100 والطرفان مشمولان. أي مدى صحيح؟ ¦ We want to add the numbers from 1 to 100, including both ends. Which range is right?
+- `range(100)`
+- `range(1, 100)`
++ `range(1, 101)`
+! النهاية غير مشمولة، فنكتب عددًا بعد آخر قيمة نريدها. ¦ The end is left out, so we write one more than the last value we want.
+
+=== while-loop
+use: عند تحميل ملف لا يعرف البرنامج عدد القطع مسبقًا، فيستمر في القراءة ما دامت هناك بيانات ¦ When a file is downloading, the program does not know how many pieces will come, so it keeps reading while there is data
+* الشرط يُفحص قبل كل دورة، فقد لا تُنفذ الحلقة أبدًا ¦ The condition is checked before every round, so the loop may never run at all
+* يجب أن يتغير داخل الحلقة ما يعتمد عليه الشرط ¦ Something the condition depends on must change inside the loop
+* `break` تخرج من الحلقة، و`continue` تنتقل إلى الدورة التالية ¦ `break` leaves the loop, and `continue` jumps to the next round
+? نبدأ بـ `n = 10`، والحلقة `while n > 0: n = n - 3`. ما قيمة `n` بعد انتهائها؟ ¦ We start with `n = 10`, and the loop is `while n > 0: n = n - 3`. What is `n` when it ends?
+- `1`
++ `-2`
+- `0`
+! القيم 10 ثم 7 ثم 4 ثم 1، وعند 1 الشرط ما زال صحيحًا فنطرح مرة أخيرة. ¦ The values are 10, 7, 4, 1, and at 1 the condition is still true, so we subtract one last time.
+? نبدأ بـ `n = 5`، والحلقة `while n != 0: n = n - 2`. ماذا يحدث؟ ¦ We start with `n = 5`, and the loop is `while n != 0: n = n - 2`. What happens?
++ لا تتوقف أبدًا ¦ It never stops
+- تتوقف عندما تصبح n تساوي 0 ¦ It stops when n becomes 0
+- تتوقف عندما تصبح n تساوي 1 ¦ It stops when n becomes 1
+! ينتقل `n` من 1 إلى سالب 1 دون أن يمر بالصفر. الشرط `n > 0` أكثر أمانًا. ¦ `n` jumps from 1 to minus 1 without ever being 0. The condition `n > 0` is safer.
+? نبدأ بـ `i = 0`. داخل `while True`: أولًا `i = i + 1`، ثم `if i == 4: break`. ماذا يطبع `print(i)` بعد الحلقة؟ ¦ We start with `i = 0`. Inside `while True`: first `i = i + 1`, then `if i == 4: break`. What does `print(i)` show after the loop?
+- 3
+- 5
++ 4
+! الزيادة تحدث قبل الفحص، فنخرج و`i` تساوي 4. ¦ The increase happens before the check, so we leave with `i` equal to 4.
+? نبدأ بـ `i = 0`. داخل `while i < 5`: أولًا `if i == 2: continue`، ثم `i = i + 1`. ماذا يحدث؟ ¦ We start with `i = 0`. Inside `while i < 5`: first `if i == 2: continue`, then `i = i + 1`. What happens?
+- تتجاوز 2 وتنتهي عند 5 ¦ It skips 2 and ends at 5
++ تعلق عند 2 إلى الأبد ¦ It gets stuck at 2 forever
+- تخرج من الحلقة عند 2 ¦ It leaves the loop at 2
+! `continue` ترجع إلى الشرط قبل زيادة `i`، فتبقى 2 في كل دورة. ¦ `continue` goes back to the condition before `i` is increased, so it stays 2 every round.
+
+=== lists
+use: قائمة التشغيل في تطبيق الموسيقى قائمة أغانٍ مرتبة، وزر «التالي» ينتقل إلى المكان الذي بعد الحالي ¦ A playlist in a music app is an ordered list of songs, and the Next button moves to the position after the current one
+* أول مكان 0، وآخر مكان `len(nums) - 1` ¦ The first position is 0 and the last is `len(nums) - 1`
+* `b = a` اسم ثانٍ للقائمة نفسها، و`a.copy()` قائمة جديدة ¦ `b = a` is a second name for the same list, while `a.copy()` is a new list
+* لإيجاد الأكبر ابدأ بأول عنصر، لا بالصفر ¦ To find the largest value, start from the first item, not from zero
+? نفّذنا `a = [1, 2, 3]` ثم `b = a.copy()` ثم `b.append(4)`. ما قيمة `len(a)`؟ ¦ We run `a = [1, 2, 3]`, then `b = a.copy()`, then `b.append(4)`. What is `len(a)`?
+- 4
++ 3
+- 7
+! `copy` صنعت قائمة مستقلة، فالإضافة إلى `b` لا تصل إلى `a`. ¦ `copy` made a separate list, so adding to `b` does not reach `a`.
+? نفّذنا `nums = [4, 8, 6]` ثم `x = nums.pop()` ثم `nums.append(x + 1)`. ما محتوى `nums`؟ ¦ We run `nums = [4, 8, 6]`, then `x = nums.pop()`, then `nums.append(x + 1)`. What is in `nums`?
++ `[4, 8, 7]`
+- `[4, 8, 6, 7]`
+- `[8, 6, 5]`
+! `pop` حذفت الأخير 6 وأرجعته، ثم أضفنا 7 مكانه. ¦ `pop` removed the last item, 6, and returned it, then we added 7 in its place.
+? دالة تبحث عن أكبر عدد وتبدأ بـ `best = 0`. مع أي قائمة تعطي جوابًا خاطئًا؟ ¦ A function looks for the largest number and starts with `best = 0`. For which list is its answer wrong?
+- `[5, 0, 2]`
+- `[0, 0]`
++ `[-3, -1, -7]`
+! كل الأعداد أصغر من صفر، فيبقى الجواب 0 وهو ليس في القائمة أصلًا. ¦ Every number is below zero, so the answer stays 0, which is not even in the list.
+? عندنا `nums = [3, 5, 7]` و`total = 0`، ثم `for i, x in enumerate(nums): total += i * x`. ما قيمة `total`؟ ¦ We have `nums = [3, 5, 7]` and `total = 0`, then `for i, x in enumerate(nums): total += i * x`. What is `total`?
+- 34
++ 19
+- 15
+! الأماكن تبدأ من صفر: 0 × 3 + 1 × 5 + 2 × 7 = 19. ¦ Positions start at zero: 0 × 3 + 1 × 5 + 2 × 7 = 19.
+
+=== dicts
+use: معظم خدمات الويب، مثل خدمات الطقس، ترسل البيانات بصيغة JSON، وPython يحوّلها إلى قاموس تقرأ منه بالمفتاح ¦ Most web services, such as weather services, send data as JSON, and Python turns it into a dictionary that you read by key
+* المفتاح لا يتكرر: التخزين في مفتاح موجود يستبدل قيمته ¦ A key appears only once: storing to an existing key replaces its value
+* `in` تبحث في المفاتيح، لا في القيم ¦ `in` looks through the keys, not the values
+* `get(key, 0)` تمنع `KeyError` عندما يغيب المفتاح ¦ `get(key, 0)` avoids a `KeyError` when the key is missing
+? نفّذنا `d = {"a": 1}` ثم `d["a"] = 5` ثم `d["b"] = 2`. ما قيمة `len(d)`؟ ¦ We run `d = {"a": 1}`, then `d["a"] = 5`, then `d["b"] = 2`. What is `len(d)`?
+- 3
+- 1
++ 2
+! السطر الثاني عدّل قيمة المفتاح a ولم يضف مفتاحًا جديدًا. ¦ The second line changed the value of the key a and did not add a new key.
+? نعدّ الحروف وبدأنا بـ `count = {}`. داخل الحلقة كتبنا `count[ch] = count[ch] + 1`. ماذا يحدث عند أول حرف؟ ¦ We are counting letters and start with `count = {}`. Inside the loop we wrote `count[ch] = count[ch] + 1`. What happens at the first letter?
++ يظهر `KeyError` ¦ A `KeyError` appears
+- يصبح عدده 1 ¦ Its count becomes 1
+- يصبح عدده `None` ¦ Its count becomes `None`
+! الطرف الأيمن يقرأ مفتاحًا لم يُخزن بعد. الحل `count.get(ch, 0) + 1`. ¦ The right side reads a key that has not been stored yet. The fix is `count.get(ch, 0) + 1`.
+? ما قيمة `5 in {"x": 5}`؟ ¦ What is the value of `5 in {"x": 5}`?
+- `True`
++ `False`
+- `KeyError`
+! `in` تفحص المفاتيح، والمفتاح الوحيد هو `"x"`. ¦ `in` checks the keys, and the only key is `"x"`.
+? عندنا `g = {"Ali": 70, "Mona": 90, "Omar": 80}` و`out = []`، ثم `for k, v in g.items()` وداخلها `if v >= 80: out.append(k)`. ما محتوى `out`؟ ¦ We have `g = {"Ali": 70, "Mona": 90, "Omar": 80}` and `out = []`, then `for k, v in g.items()` with `if v >= 80: out.append(k)` inside. What is in `out`?
+- `[90, 80]`
+- `["Mona"]`
++ `["Mona", "Omar"]`
+! نفحص القيمة `v` لكننا نضيف المفتاح `k`، والعدد 80 يحقق `>=`. ¦ We test the value `v` but add the key `k`, and 80 satisfies `>=`.
+
+=== functions
+use: المتجر يضع حساب الضريبة في دالة واحدة، فإذا تغيرت النسبة عدّل سطرًا واحدًا وتغيرت كل الفواتير ¦ A shop puts its tax calculation in one function, so when the rate changes they edit one line and every invoice follows
+* `def` تعرّف الدالة، والقوسان عند الاستدعاء يشغّلانها ¦ `def` defines a function, and calling it with brackets runs it
+* `return` تعطي النتيجة وتنهي الدالة فورًا، وبدونها النتيجة `None` ¦ `return` hands back the result and ends the function at once; without it the result is `None`
+* المتغير الذي تنشئه داخل الدالة لا يُرى خارجها ¦ A variable you create inside a function cannot be seen outside it
+? عرّفنا `def f(x): x = x + 1`. ماذا يطبع `print(f(3))`؟ ¦ We define `def f(x): x = x + 1`. What does `print(f(3))` print?
+- 4
++ `None`
+- 3
+! الدالة حسبت ولم تُرجع شيئًا، لأنها بلا `return`. ¦ The function calculated something but returned nothing, because it has no `return`.
+? عرّفنا `def double(x): return x * 2`. ما قيمة `double(double(3) + 1)`؟ ¦ We define `def double(x): return x * 2`. What is `double(double(3) + 1)`?
+- 13
+- 12
++ 14
+! الداخل أولًا: `double(3)` تساوي 6، نزيد 1 فتصبح 7، ثم نضاعفها. ¦ Inside first: `double(3)` is 6, adding 1 makes 7, then we double that.
+? السطر الأول `x = 10`، ثم الدالة `def change(): x = 99`. استدعينا `change()` ثم `print(x)`. ماذا يظهر؟ ¦ The first line is `x = 10`, then the function `def change(): x = 99`. We call `change()`, then `print(x)`. What appears?
++ 10
+- 99
+- `None`
+! `x` داخل الدالة متغير محلي جديد يختفي عند انتهائها. ¦ The `x` inside the function is a new local variable that disappears when it ends.
+? دالة تفحص هل n أولي. حلقتها تجرّب d من 2 إلى n − 1، وداخلها: `if n % d == 0: return False` ثم `else: return True`. مع أي عدد تخطئ؟ ¦ A function checks whether n is prime. Its loop tries d from 2 to n − 1, and inside it says `if n % d == 0: return False`, then `else: return True`. For which number is it wrong?
+- 7
++ 9
+- 6
+! تحكم من أول قاسم فقط: 9 لا يقبل القسمة على 2 فترجع `True`. يجب نقل `return True` إلى ما بعد الحلقة. ¦ It decides from the first divisor alone: 9 is not divisible by 2, so it returns `True`. The `return True` belongs after the loop.
+
+=== errors
+use: تطبيق الطقس يلتقط خطأ انقطاع الاتصال ويعرض «لا يوجد إنترنت» بدل أن يُغلق فجأة ¦ A weather app catches the lost-connection error and shows "No internet" instead of closing suddenly
+* اقرأ آخر سطر من الرسالة أولًا: نوع الخطأ ثم سببه ¦ Read the last line of the message first: the type of error, then the reason
+* عند الخطأ يقفز البرنامج من `try` إلى `except` ولا يكمل ما بقي في `try` ¦ On an error the program jumps from `try` to `except` and skips the rest of `try`
+* `except` تلتقط النوع المكتوب فيها فقط ¦ `except` catches only the type you name
+? داخل `try` ثلاثة أسطر: `print("A")` ثم `int("b")` ثم `print("B")`. وداخل `except ValueError` السطر `print("C")`، وبعدهما `print("D")`. ماذا يظهر؟ ¦ Inside `try` there are three lines: `print("A")`, `int("b")`, `print("B")`. Inside `except ValueError` there is `print("C")`, and after both, `print("D")`. What appears?
+- `A B C D`
+- `A C`
++ `A C D`
+! الخطأ يحدث بعد A فنتجاوز B، ثم يعمل `except`، ثم يكمل البرنامج. ¦ The error comes after A, so B is skipped, `except` runs, and the program carries on.
+? داخل `try` كتبنا `x = 10 / 0`، والقسم التالي هو `except ValueError`. ماذا يحدث؟ ¦ Inside `try` we wrote `x = 10 / 0`, and the next block is `except ValueError`. What happens?
+- يعمل قسم `except` ¦ The `except` block runs
++ يتوقف البرنامج مع `ZeroDivisionError` ¦ The program stops with a `ZeroDivisionError`
+- تصبح `x` صفرًا ويكمل ¦ `x` becomes zero and it continues
+! نوع الخطأ لا يطابق النوع المكتوب، فلا يلتقطه أحد. ¦ The error type does not match the one named, so nothing catches it.
+? السطر `x = nums[len(nums)]` أعطى `IndexError`، ونريد آخر عنصر. ما الإصلاح؟ ¦ The line `x = nums[len(nums)]` gave an `IndexError`, and we want the last item. What is the fix?
++ `nums[len(nums) - 1]`
+- `nums[len(nums) + 1]`
+- `len(nums[0])`
+! العد يبدأ من صفر، فآخر مكان أقل من العدد بواحد. ¦ Counting starts at zero, so the last position is one less than the length.
+? أي سطر يعطي `TypeError`؟ ¦ Which line gives a `TypeError`?
+- `int("five")`
++ `"5" + 5`
+- `[1, 2][7]`
+! لا يُجمع نص مع عدد. الأول `ValueError` والثالث `IndexError`. ¦ Text and a number cannot be added. The first is a `ValueError` and the third an `IndexError`.
+
+=== files-modules
+use: محرر VS Code يحفظ إعداداتك في ملف نصي اسمه `settings.json` ويقرؤه عند التشغيل ¦ VS Code keeps your settings in a text file called `settings.json` and reads it when it starts
+* `"w"` تمسح القديم، و`"a"` تضيف في الآخر ¦ `"w"` erases the old content, and `"a"` adds at the end
+* `write` لا تنتقل إلى سطر جديد وحدها: أضف `\n` ¦ `write` does not start a new line by itself: add `\n`
+* ما يُقرأ من ملف نص دائمًا، حتى إذا كان رقمًا ¦ What you read from a text file is always text, even when it looks like a number
+? الملف `log.txt` غير موجود. البرنامج يفتحه بالوضع `"a"` ويكتب سطرًا واحدًا. شغّلناه 3 مرات. كم سطرًا في الملف؟ ¦ The file `log.txt` does not exist. The program opens it in mode `"a"` and writes one line. We run it 3 times. How many lines are in the file?
+- 1
++ 3
+- لا شيء، لأن الملف غير موجود ¦ None, because the file does not exist
+! الوضع `"a"` ينشئ الملف أول مرة، ثم يضيف في آخره كل مرة. ¦ Mode `"a"` creates the file the first time and then adds to the end each time.
+? أول سطر في الملف هو Ali، ويليه أسطر أخرى. قرأنا السطر الأول في `line`، لكن `line == "Ali"` أعطت `False`. لماذا؟ ¦ The first line of the file is Ali, with more lines after it. We read the first line into `line`, but `line == "Ali"` gave `False`. Why?
+- لأن القراءة ترجع قائمة حروف ¦ Because reading returns a list of letters
+- لأن الملف لم يُغلق بعد ¦ Because the file is not closed yet
++ لأن `line` ينتهي بـ `\n` ¦ Because `line` ends with `\n`
+! القيمة هي `"Ali\n"`. استخدم `line.strip()` قبل المقارنة. ¦ The value is `"Ali\n"`. Use `line.strip()` before comparing.
+? كتبنا في ملف جديد `f.write("1")` ثم `f.write("2")`. ما محتوى الملف؟ ¦ In a new file we wrote `f.write("1")`, then `f.write("2")`. What does the file contain?
++ سطر واحد فيه 12 ¦ One line with 12
+- سطران: 1 ثم 2 ¦ Two lines: 1, then 2
+- سطر واحد فيه 2 ¦ One line with 2
+! الكتابة الثانية تكمل من حيث انتهت الأولى، ولا يوجد `\n` بينهما. ¦ The second write continues where the first stopped, and there is no `\n` between them.
+? عندك قاموس فيه علامات الطلاب، وتريد حفظه في ملف ثم قراءته قاموسًا كما كان. أي مكتبة تناسب؟ ¦ You have a dictionary of student grades and want to save it to a file, then read it back as a dictionary. Which module fits?
+- `math`
++ `json`
+- `random`
+! `json.dump` تكتب القاموس في الملف، و`json.load` ترجعه قاموسًا. ¦ `json.dump` writes the dictionary to the file, and `json.load` gives it back as a dictionary.

@@ -1,0 +1,181 @@
+=== sql-select
+use: Instagram يحفظ بيانات المستخدمين والصور في قاعدة بيانات PostgreSQL، ويقرؤها باستعلامات SQL ¦ Instagram stores data about users and photos in PostgreSQL databases and reads it with SQL queries
+* `SELECT` للأعمدة، و`WHERE` للصفوف، و`ORDER BY` للترتيب ¦ `SELECT` is for columns, `WHERE` for rows, and `ORDER BY` for sorting
+* `AND` تُحسب قبل `OR`، فاستعمل الأقواس ¦ `AND` is worked out before `OR`, so use brackets
+* `NULL` ليست قيمة: أي مقارنة معها لا تتحقق ¦ `NULL` is not a value: no comparison with it is ever true
+? العلامات في الجدول: 92 و74 و81 و66 و88 و59. ماذا يرجع `SELECT grade FROM students WHERE grade > 66 ORDER BY grade LIMIT 1`؟ ¦ The grades in the table are 92, 74, 81, 66, 88 and 59. What does `SELECT grade FROM students WHERE grade > 66 ORDER BY grade LIMIT 1` return?
+- 66
+- 92
++ 74
+! بدون `DESC` يكون الترتيب من الأصغر، و66 لا تحقق `> 66`. ¦ Without `DESC` the order starts from the smallest, and 66 does not satisfy `> 66`.
+? الصفوف (city, grade) هي: (Hebron, 90) و(Nablus, 50) و(Nablus, 70). كم صفًا يحقق `WHERE city = 'Hebron' OR city = 'Nablus' AND grade < 60`؟ ¦ The rows (city, grade) are (Hebron, 90), (Nablus, 50) and (Nablus, 70). How many rows satisfy `WHERE city = 'Hebron' OR city = 'Nablus' AND grade < 60`?
+- 1
++ 2
+- 3
+! `AND` أولًا: كل صفوف Hebron، ومعها صفوف Nablus التي علامتها أقل من 60. ¦ `AND` goes first: every Hebron row, plus the Nablus rows with a grade below 60.
+? في جدول 10 طلاب: 3 أرقام هواتفهم `NULL`، و2 رقمهما `'123'`. كم صفًا يرجع `WHERE phone <> '123'`؟ ¦ A table has 10 students: 3 have a `NULL` phone, and 2 have the phone `'123'`. How many rows does `WHERE phone <> '123'` return?
++ 5
+- 8
+- 3
+! المقارنة مع `NULL` ليست صحيحة، فتختفي صفوفها أيضًا: 10 − 2 − 3. ¦ A comparison with `NULL` is not true, so those rows disappear too: 10 − 2 − 3.
+? ما الخطأ في: `SELECT name FROM students ORDER BY grade WHERE grade > 80`؟ ¦ What is wrong with `SELECT name FROM students ORDER BY grade WHERE grade > 80`?
+- يجب أن تظهر `grade` في `SELECT` ¦ `grade` must appear in `SELECT`
+- تنقص `LIMIT` في الآخر ¦ `LIMIT` is missing at the end
++ يجب أن تأتي `WHERE` قبل `ORDER BY` ¦ `WHERE` must come before `ORDER BY`
+! ترتيب الأجزاء ثابت: SELECT ثم FROM ثم WHERE ثم ORDER BY. ويجوز الترتيب بعمود لا نعرضه. ¦ The parts have a fixed order: SELECT, FROM, WHERE, ORDER BY. Sorting by a column you do not show is allowed.
+
+=== sql-group
+use: تقرير مبيعات كل فرع في سلسلة متاجر هو `SUM` مع `GROUP BY` على رقم الفرع ¦ A sales report for each branch of a chain of shops is a `SUM` with `GROUP BY` on the branch number
+* `GROUP BY` تعطي صفًا واحدًا لكل قيمة مختلفة ¦ `GROUP BY` gives one row for each different value
+* `WHERE` قبل التجميع، و`HAVING` بعده ¦ `WHERE` works before grouping, `HAVING` after it
+* `AVG` و`SUM` و`COUNT(column)` تتجاهل القيم `NULL` ¦ `AVG`, `SUM` and `COUNT(column)` skip `NULL` values
+? صفوف `orders` (name, price): (A, 10) و(A, 20) و(B, 50) و(C, 5). ماذا يظهر مع `GROUP BY name HAVING SUM(price) >= 30`؟ ¦ The rows of `orders` (name, price) are (A, 10), (A, 20), (B, 50) and (C, 5). Which names appear with `GROUP BY name HAVING SUM(price) >= 30`?
+- B فقط ¦ Only B
++ A وB ¦ A and B
+- A وB وC ¦ A, B and C
+! المجاميع 30 و50 و5، و`HAVING` تفحص مجموع المجموعة لا كل صف. ¦ The sums are 30, 50 and 5, and `HAVING` checks the group's sum, not each row.
+? على الصفوف نفسها: `SELECT name, SUM(price) FROM orders WHERE price > 10 GROUP BY name`. ما مجموع A؟ ¦ On the same rows: `SELECT name, SUM(price) FROM orders WHERE price > 10 GROUP BY name`. What is the sum for A?
++ 20
+- 30
+- 10
+! `WHERE` حذفت الصف (A, 10) قبل التجميع، لأن 10 ليست أكبر من 10. ¦ `WHERE` removed the row (A, 10) before grouping, because 10 is not greater than 10.
+? العلامات هي 80 و100 و`NULL`. ما ناتج `AVG(grade)`؟ ¦ The grades are 80, 100 and `NULL`. What is `AVG(grade)`?
+- 60
+- `NULL`
++ 90
+! القيمة الفارغة لا تدخل في المجموع ولا في العدد: 180 / 2. ¦ The empty value counts neither in the sum nor in the number of values: 180 / 2.
+? ما المشكلة في: `SELECT city, name, COUNT(*) FROM students GROUP BY city`؟ ¦ What is the problem with `SELECT city, name, COUNT(*) FROM students GROUP BY city`?
+- `COUNT(*)` يجب أن تأتي أولًا ¦ `COUNT(*)` must come first
++ `name` ليس في `GROUP BY` ولا داخل دالة تجميع ¦ `name` is neither in `GROUP BY` nor inside an aggregate function
+- لا يمكن استخدام `GROUP BY` دون `HAVING` ¦ `GROUP BY` cannot be used without `HAVING`
+! في المدينة الواحدة عدة أسماء، فأيها نعرض؟ معظم قواعد البيانات ترفض الاستعلام، وSQLite تعرض اسمًا من المجموعة دون ضمان أيها. ¦ One city has several names, so which should be shown? Most databases refuse the query, and SQLite shows one of the names with no promise about which.
+
+=== sql-join
+use: صفحة «طلباتي» في متجر إلكتروني تربط جدول الطلبات بجدول المنتجات لتعرض اسم المنتج وصورته ¦ The "My orders" page of an online store joins the orders table with the products table to show each product's name and picture
+* اربط المفتاح الأجنبي في جدول بالمفتاح الأساسي في الآخر ¦ Match the foreign key in one table with the primary key in the other
+* `JOIN` للمتطابقين فقط، و`LEFT JOIN` تبقي كل صفوف الجدول الأول ¦ `JOIN` keeps only matches, while `LEFT JOIN` keeps every row of the first table
+* الصف الذي له عدة مطابقات يتكرر في النتيجة ¦ A row with several matches is repeated in the result
+? أرقام الطلاب 1 و2 و3. في جدول الطلبات 3 صفوف، و`student_id` فيها: 1 و1 و3. كم صفًا يرجع `students LEFT JOIN orders`؟ ¦ The student ids are 1, 2 and 3. The orders table has 3 rows with `student_id` 1, 1 and 3. How many rows does `students LEFT JOIN orders` return?
+- 3
+- 6
++ 4
+! الطالب 1 يظهر مرتين، و3 مرة، و2 مرة مع قيم `NULL`. ¦ Student 1 appears twice, 3 once, and 2 once with `NULL` values.
+? كتبنا `SELECT * FROM students, orders` دون أي شرط ربط. في كل جدول 6 صفوف. كم صفًا يظهر؟ ¦ We wrote `SELECT * FROM students, orders` with no matching condition. Each table has 6 rows. How many rows appear?
++ 36
+- 12
+- 6
+! كل طالب يُربط بكل طلب: 6 × 6، وأغلب الصفوف بلا معنى. ¦ Every student is paired with every order: 6 × 6, and most of the rows are meaningless.
+? أردنا كل الطلاب مع طلباتهم فاستخدمنا `LEFT JOIN orders o`، ثم أضفنا `WHERE o.price > 10`. لماذا اختفى الطلاب الذين لا طلبات لهم؟ ¦ We wanted every student with their orders, so we used `LEFT JOIN orders o`, then added `WHERE o.price > 10`. Why did students with no orders disappear?
+- لأن `LEFT JOIN` لا تعمل مع `WHERE` ¦ Because `LEFT JOIN` does not work with `WHERE`
++ لأن `o.price` عندهم `NULL` فلا يتحقق الشرط ¦ Because their `o.price` is `NULL`, so the condition is not true
+- لأن الجدول الأول يجب أن يكون `orders` ¦ Because `orders` should be the first table
+! `WHERE` تعمل بعد الربط. لإبقائهم ننقل الشرط إلى `ON`. ¦ `WHERE` runs after the join. To keep them, move the condition into `ON`.
+? كل طالب يأخذ عدة مواد، وكل مادة فيها عدة طلاب. كيف نحفظ التسجيل؟ ¦ Each student takes several courses, and each course has several students. How do we store who takes what?
+- عمود `courses` في جدول الطلاب فيه أسماء المواد مفصولة بفواصل ¦ A `courses` column in the students table with names separated by commas
+- عمود `student_id` واحد في جدول المواد ¦ One `student_id` column in the courses table
++ جدول ثالث كل صف فيه `student_id` و`course_id` ¦ A third table where each row holds a `student_id` and a `course_id`
+! هذه علاقة متعدد إلى متعدد، وكل تسجيل يصبح صفًا نستطيع ربطه بالجدولين. ¦ This is a many-to-many relationship, and each enrolment becomes a row we can join to both tables.
+
+=== git-basics
+use: نواة Linux يطورها آلاف المبرمجين عبر Git، وقد كُتب Git أصلًا لأجلها سنة 2005 ¦ Thousands of programmers develop the Linux kernel with Git, which was originally written for that project in 2005
+* `add` تختار ما يدخل اللقطة، و`commit` تحفظها ¦ `add` chooses what goes into the snapshot, and `commit` saves it
+* اللقطة تحفظ ما جهّزته، لا كل ما في المجلد ¦ A commit saves what you staged, not everything in the folder
+* ما حُفظ في لقطة يبقى في التاريخ حتى إذا حذفته لاحقًا ¦ What went into a commit stays in the history even if you delete it later
+? عدّلت `app.py` ونفّذت `git add app.py`، ثم عدّلته مرة ثانية، ثم `git commit -m "Fix"`. ماذا في اللقطة؟ ¦ You edit `app.py` and run `git add app.py`, then edit it again, then run `git commit -m "Fix"`. What is in the commit?
++ التعديل الأول فقط ¦ Only the first edit
+- التعديلان معًا ¦ Both edits
+- التعديل الثاني فقط ¦ Only the second edit
+! `add` تنسخ حالة الملف لحظة تنفيذها. التعديل الثاني يحتاج `add` جديدة. ¦ `add` copies the file as it is at that moment. The second edit needs another `add`.
+? عدّلت `a.py` و`b.py`، ثم `git add a.py` ثم `git commit -m "Update"`. ما حال تعديل `b.py`؟ ¦ You edit `a.py` and `b.py`, then run `git add a.py` and `git commit -m "Update"`. What happened to the edit in `b.py`?
+- ضاع عند عمل اللقطة ¦ It was lost when the commit was made
+- دخل اللقطة تلقائيًا ¦ It went into the commit automatically
++ ما زال في مجلد العمل دون حفظ في Git ¦ It is still in the working folder, not saved in Git
+! `git status` ستعرضه كملف معدّل ينتظر `add`. ¦ `git status` will show it as a modified file waiting for `add`.
+? حفظت كلمة سر في `config.py` بلقطة ورفعتها إلى GitHub، ثم حذفتها بلقطة جديدة. هل أصبحت آمنة؟ ¦ You committed a password in `config.py` and pushed it to GitHub, then removed it in a new commit. Is it safe now?
+- نعم، لأن آخر لقطة لا تحتويها ¦ Yes, because the latest commit does not contain it
++ لا، ما زالت في اللقطة القديمة ويجب تغييرها ¦ No, it is still in the old commit and must be changed
+- نعم، بعد يوم من الحذف ¦ Yes, one day after it was removed
+! من يفتح تاريخ المشروع يرى كل نسخة سابقة. ¦ Anyone who opens the project's history can see every earlier version.
+? أي ملف يجب أن تكتب اسمه في `.gitignore`؟ ¦ Which file should you list in `.gitignore`?
+- `README.md` وفيه شرح المشروع ¦ `README.md`, which explains the project
+- `app.py` وفيه الكود ¦ `app.py`, which holds the code
++ `.env` وفيه مفاتيح سرية ¦ `.env`, which holds secret keys
+! `.gitignore` للملفات التي لا يجب أن تدخل المستودع، مثل الأسرار والملفات المولّدة. ¦ `.gitignore` is for files that must not enter the repository, such as secrets and generated files.
+
+=== git-branches
+use: على GitHub يعمل كل مبرمج على فرع، ثم يفتح طلب دمج (pull request) ليراجعه زميل قبل دخوله إلى `main` ¦ On GitHub each developer works on a branch, then opens a pull request so a teammate can review it before it goes into `main`
+* الفرع اسم يشير إلى لقطة، وليس نسخة من المجلد ¦ A branch is a name pointing to a commit, not a copy of the folder
+* `merge` تغيّر الفرع الذي تقف عليه ¦ `merge` changes the branch you are standing on
+* التعارض طبيعي: اختر النص الصحيح، ثم `add` و`commit` ¦ Conflicts are normal: choose the right text, then `add` and `commit`
+? على `main` لقطة واحدة. أنشأت `feature` وعملت عليه لقطتين، ولم يتغير `main`. ماذا يفعل `git merge feature` من `main`؟ ¦ `main` has one commit. You created `feature` and made two commits on it, and `main` did not change. What does `git merge feature` do from `main`?
+- ينشئ لقطة دمج لها أبوان ¦ It creates a merge commit with two parents
++ ينقل `main` إلى آخر لقطة في `feature` ¦ It moves `main` to the last commit of `feature`
+- يحذف الفرع `feature` ¦ It deletes the `feature` branch
+! لم يتفرع الخطان، فيكفي تقديم الاسم. هذا اسمه fast-forward. ¦ The lines never split, so moving the name is enough. This is called a fast-forward.
+? أنشأت `new.py` وحفظته بلقطة على `feature`، ثم نفّذت `git switch main` فاختفى الملف من المجلد. ماذا حدث؟ ¦ You created `new.py` and committed it on `feature`, then ran `git switch main` and the file vanished from the folder. What happened?
++ المجلد يعرض محتوى `main`، والملف محفوظ على `feature` ¦ The folder shows the content of `main`, and the file is safe on `feature`
+- حذفه Git نهائيًا عند الانتقال ¦ Git deleted it for good when you switched
+- انتقل الملف إلى منطقة التجهيز ¦ The file moved to the staging area
+! يعود الملف فور تنفيذ `git switch feature`. ¦ The file comes back as soon as you run `git switch feature`.
+? أثناء الدمج في `main` ظهر في الملف `<<<<<<< HEAD` ثم نص ثم `=======` ثم نص ثم `>>>>>>> feature`. ما الجزء الأول؟ ¦ While merging into `main`, a file shows `<<<<<<< HEAD`, some text, `=======`, more text, then `>>>>>>> feature`. What is the first part?
+- النسخة القادمة من `feature` ¦ The version coming from `feature`
+- النسخة التي سيختارها Git ¦ The version Git is going to choose
++ النسخة الموجودة على `main` ¦ The version that is on `main`
+! `HEAD` هو الفرع الحالي. اترك النص الصحيح واحذف العلامات الثلاث. ¦ `HEAD` is the current branch. Keep the right text and delete the three markers.
+? رفض `git push` لأن زميلك رفع لقطات قبلك إلى الفرع نفسه. ما التصرف الصحيح؟ ¦ `git push` was rejected because a teammate pushed commits to the same branch before you. What is the right move?
+- `git push --force`
++ `git pull` ثم `git push` ¦ `git pull`, then `git push`
+- `git init` من جديد ¦ `git init` again
+! نجلب عمل الزميل وندمجه أولًا. أما `--force` فقد تمحو لقطاته من الخادم. ¦ Fetch and merge your teammate's work first. `--force` could wipe their commits from the server.
+
+=== web-page
+use: Gmail في المتصفح صفحة من هذه الطبقات الثلاث، وJavaScript هي التي تضيف الرسالة الجديدة دون إعادة تحميل الصفحة ¦ Gmail in the browser is a page made of these three layers, and JavaScript is what adds a new message without reloading
+* HTML للمحتوى، وCSS للشكل، وJavaScript للسلوك ¦ HTML is for content, CSS for appearance and JavaScript for behaviour
+* تغيير المتغير لا يغيّر الشاشة وحده: حدّث `textContent` ¦ Changing a variable does not change the screen by itself: update `textContent`
+* `onclick` تأخذ دالة تعمل لاحقًا، لا نتيجة دالة ¦ `onclick` takes a function to run later, not the result of a function
+? في الدالة التي تعمل عند الضغط بقي `n = n + 1` وحذفنا السطر `count.textContent = n`. ضغطنا 3 مرات. ماذا يحدث؟ ¦ In the click function we kept `n = n + 1` and removed the line `count.textContent = n`. We click 3 times. What happens?
+- تعرض الشاشة 3 ¦ The screen shows 3
+- تبقى `n` صفرًا وتعرض الشاشة 0 ¦ `n` stays zero and the screen shows 0
++ تصبح `n` ثلاثة، والشاشة ما زالت تعرض 0 ¦ `n` becomes three, and the screen still shows 0
+! المتغير والصفحة شيئان منفصلان، والكود هو الذي ينقل القيمة بينهما. ¦ The variable and the page are separate things, and your code carries the value between them.
+? عندنا `function add() { n = n + 1; }` وكتبنا `button.onclick = add();`. ما المشكلة؟ ¦ We have `function add() { n = n + 1; }` and wrote `button.onclick = add();`. What is the problem?
++ تعمل الدالة مرة عند تحميل الصفحة، ولا تعمل عند الضغط ¦ The function runs once when the page loads, and not on clicks
+- تعمل الدالة مرتين عند كل ضغطة ¦ The function runs twice on every click
+- لا مشكلة، فالقوسان ضروريان ¦ There is no problem, the brackets are required
+! القوسان يستدعيانها فورًا فتُحفظ النتيجة `undefined`. الصحيح `button.onclick = add;`. ¦ The brackets call it at once, so the result, `undefined`, is stored. Write `button.onclick = add;`.
+? النص المعروض في `count` هو 5. ما ناتج `count.textContent + 1` في JavaScript؟ ¦ The text shown in `count` is 5. What does `count.textContent + 1` give in JavaScript?
+- 6
++ `"51"`
+- رسالة خطأ ¦ An error message
+! `textContent` نص دائمًا، و`+` مع نص تلصق. استخدم `Number(count.textContent) + 1`. ¦ `textContent` is always text, and `+` with text joins. Use `Number(count.textContent) + 1`.
+? في CSS القاعدة `#count { color: blue; }` وبعدها `p { color: red; }`. ما لون `<p id="count">`؟ ¦ The CSS has `#count { color: blue; }` followed by `p { color: red; }`. What colour is `<p id="count">`?
+- أحمر، لأن قاعدته جاءت أخيرًا ¦ Red, because its rule comes last
+- بنفسجي، لأن اللونين يمتزجان ¦ Purple, because the colours mix
++ أزرق، لأن اختيار `id` أقوى من اسم الوسم ¦ Blue, because an `id` selector is stronger than a tag name
+! الترتيب يحسم فقط عندما تتساوى قوة القاعدتين. ¦ Order only decides when the two rules are equally strong.
+
+=== project
+use: منصة التعليم Moodle فيها دفتر علامات يحسب معدلات الطلاب ويعرضها، وهو نسخة كبيرة من هذا المشروع ¦ The Moodle learning platform has a gradebook that calculates and shows students' averages, a bigger version of this project
+* ابنِ أصغر جزء يعمل وافحصه قبل أن تضيف التالي ¦ Build the smallest part that works and test it before adding the next
+* افحص القيم على الحدود: 0 و100 و101 وقائمة فارغة ¦ Test the values at the edges: 0, 100, 101 and an empty list
+* للترتيب بمعيارين استخدم tuple: `(-average, name)` ¦ To sort by two criteria, use a tuple: `(-average, name)`
+? على `book = GradeBook()` نفّذنا: `book.add("Ali", 80)` ثم `book.add("Ali", 100)` ثم `book.add("Ali", 120)`. ما معدل Ali؟ ¦ On `book = GradeBook()` we run `book.add("Ali", 80)`, `book.add("Ali", 100)`, `book.add("Ali", 120)`. What is Ali's average?
+- 100.0
++ 90.0
+- 93.3
+! العلامة 120 مرفوضة ولا تُحفظ، فالمعدل (80 + 100) / 2. ¦ The score 120 is refused and not saved, so the average is (80 + 100) / 2.
+? في الدفتر 3 طلاب فقط، واستدعينا `book.top(5)` المكتوبة بـ `names[:k]`. ماذا ترجع؟ ¦ The book has only 3 students, and we call `book.top(5)`, written with `names[:k]`. What does it return?
++ الأسماء الثلاثة ¦ The three names
+- يظهر `IndexError` ¦ An `IndexError` appears
+- ثلاثة أسماء وبعدها قيمتا `None` ¦ Three names followed by two `None` values
+! القص لا يعطي خطأ عندما تتجاوز النهاية طول القائمة، بل يأخذ الموجود. ¦ Slicing gives no error when the end is past the length of the list; it takes what is there.
+? ما أول اسم بعد ترتيب `[(-90, "Omar"), (-90, "Ali"), (-95, "Zain")]` بـ `sort()`؟ ¦ Which name comes first after sorting `[(-90, "Omar"), (-90, "Ali"), (-95, "Zain")]` with `sort()`?
+- Ali
+- Omar
++ Zain
+! سالب 95 أصغر من سالب 90، فصاحب أعلى معدل أولًا. ثم Ali قبل Omar لأن المعدل متساوٍ. ¦ Minus 95 is less than minus 90, so the highest average comes first. Ali then beats Omar because their averages are equal.
+? كتب طالب الشرط `0 < score < 100` بدل `0 <= score <= 100`. أي فحص يكشف الخطأ؟ ¦ A student wrote the condition `0 < score < 100` instead of `0 <= score <= 100`. Which test reveals the bug?
+- `book.add("Ali", 50)`
++ `book.add("Ali", 100)`
+- `book.add("Ali", 150)`
+! الشرطان يتفقان على 50 و150، ويختلفان فقط عند 0 و100. لهذا نفحص الحدود دائمًا. ¦ Both conditions agree on 50 and 150 and differ only at 0 and 100. That is why we always test the edges.

@@ -1,0 +1,749 @@
+=== comprehensions/2 | 2 | ناجح أو راسب | Pass or fail
+kind: py
+--- ar
+`grades` قاموس من اسم الطالب إلى علامته. اكتب `solve(grades)` ترجع **قاموسًا** جديدًا من الاسم إلى `"pass"` إذا كانت العلامة 50 أو أكثر، وإلا `"fail"`. استخدم تعبيرًا بنائيًا للقاموس.
+--- en
+`grades` is a dictionary from a student's name to a grade. Write `solve(grades)` that returns a new **dictionary** from the name to `"pass"` when the grade is 50 or more, and `"fail"` otherwise. Use a dictionary comprehension.
+--- hint-ar
+الاختيار بين قيمتين يُكتب في البداية: `"pass" if g >= 50 else "fail"`. أما `if` في النهاية فتحذف عناصر. ومرّ على `grades.items()`.
+--- hint-en
+A choice between two values goes at the front: `"pass" if g >= 50 else "fail"`. An `if` at the end would drop items. Loop over `grades.items()`.
+--- starter
+def solve(grades):
+    return {name: g for name, g in grades.items()}
+--- tests
+solve({"Ali": 90, "Mona": 40}) => {"Ali": "pass", "Mona": "fail"}
+solve({"Omar": 50}) => {"Omar": "pass"}
+solve({"Omar": 49}) => {"Omar": "fail"}
+solve({}) => {}
+--- solution
+def solve(grades):
+    return {name: "pass" if g >= 50 else "fail" for name, g in grades.items()}
+
+=== comprehensions/3 | 3 | اقلب الجدول | Flip the table
+kind: py
+--- ar
+`grid` قائمة صفوف متساوية الطول. اكتب `solve(grid)` ترجع الجدول بعد تحويل كل عمود إلى صف: `[[1, 2, 3], [4, 5, 6]]` تصبح `[[1, 4], [2, 5], [3, 6]]`. إذا كان الجدول فارغًا فأرجع `[]`.
+--- en
+`grid` is a list of rows of equal length. Write `solve(grid)` that returns the table with every column turned into a row: `[[1, 2, 3], [4, 5, 6]]` becomes `[[1, 4], [2, 5], [3, 6]]`. For an empty table return `[]`.
+--- hint-ar
+الصف الجديد رقم c هو `[row[c] for row in grid]`. ضع هذا التعبير داخل تعبير آخر يمر على أرقام الأعمدة.
+--- hint-en
+New row number c is `[row[c] for row in grid]`. Put that comprehension inside another one that goes through the column numbers.
+--- starter
+def solve(grid):
+    return [row for row in grid]
+--- tests
+solve([[1, 2, 3], [4, 5, 6]]) => [[1, 4], [2, 5], [3, 6]]
+solve([[7, 8]]) => [[7], [8]]
+solve([[1], [2], [3]]) => [[1, 2, 3]]
+solve([]) => []
+solve([["a", "b"], ["c", "d"]]) => [["a", "c"], ["b", "d"]]
+--- solution
+def solve(grid):
+    if not grid:
+        return []
+    return [[row[c] for row in grid] for c in range(len(grid[0]))]
+
+=== generators/2 | 2 | المجموع حتى الآن | Total so far
+kind: py
+--- ar
+اكتب المولّد `solve(values)`: لكل قيمة ينتج مجموع كل ما وصل **حتى الآن**. القيم `[1, 2, 3]` تنتج 1 ثم 3 ثم 6. لا تحوّل `values` إلى قائمة، فقد تكون بلا نهاية.
+--- en
+Write the generator `solve(values)`: for each value it produces the sum of everything that has arrived **so far**. The values `[1, 2, 3]` produce 1, then 3, then 6. Do not turn `values` into a list, because it may be endless.
+--- hint-ar
+احتفظ بمتغير `total` قبل الحلقة. داخل الحلقة أضف القيمة ثم `yield total`.
+--- hint-en
+Keep a variable `total` before the loop. Inside the loop, add the value and then `yield total`.
+--- starter
+def solve(values):
+    yield sum(values)
+--- tests
+list(solve([1, 2, 3])) => [1, 3, 6]
+list(solve([])) => []
+list(solve([5, -5, 2])) => [5, 0, 2]
+next(solve(x for x in [4, None])) => 4
+--- solution
+def solve(values):
+    total = 0
+    for v in values:
+        total += v
+        yield total
+
+=== generators/3 | 3 | حزم من بيانات لا تنتهي | Batches from an endless source
+kind: py
+--- ar
+عند إرسال بيانات كثيرة نرسلها على شكل حزم. اكتب المولّد `solve(items, size)` الذي ينتج قوائم طول كل واحدة `size`. الحزمة الأخيرة قد تكون أقصر، ولا تنتج حزمة فارغة أبدًا. قد تكون `items` بلا نهاية، فلا تستخدم `len` أو `list(items)`.
+--- en
+When we send a lot of data we send it in batches. Write the generator `solve(items, size)` that produces lists of length `size`. The last batch may be shorter, and you must never produce an empty one. `items` may be endless, so do not use `len` or `list(items)`.
+--- hint-ar
+اجمع العناصر في قائمة `batch`. عندما يصل طولها إلى `size` أنتجها وابدأ قائمة **جديدة**. وبعد الحلقة أنتج ما بقي إن وُجد.
+--- hint-en
+Collect items in a list `batch`. When its length reaches `size`, yield it and start a **new** list. After the loop, yield whatever is left, if anything.
+--- starter
+def solve(items, size):
+    batch = []
+    for x in items:
+        batch.append(x)
+    yield batch
+--- tests
+list(solve([1, 2, 3, 4, 5], 2)) => [[1, 2], [3, 4], [5]]
+list(solve([1, 2, 3, 4], 2)) => [[1, 2], [3, 4]]
+list(solve([], 3)) => []
+list(solve("abc", 5)) => [["a", "b", "c"]]
+next(solve((n for n in [7, 8, 9] + [0] * 5), 3)) => [7, 8, 9]
+--- solution
+def solve(items, size):
+    batch = []
+    for x in items:
+        batch.append(x)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+=== decorators/2 | 2 | عدّ الاستدعاءات | Count the calls
+kind: py
+--- ar
+أكمل المزخرف `counted`: كلما استُدعيت الدالة زاد `wrapper.calls` بواحد، ثم تعمل الدالة الأصلية كالمعتاد وترجع نتيجتها. يجب أن يقبل الغلاف أي عدد من القيم.
+--- en
+Complete the decorator `counted`: every call adds one to `wrapper.calls`, then the original function runs as usual and its result is returned. The wrapper must accept any number of arguments.
+--- hint-ar
+الدالة كائن، فتستطيع وضع صفة عليها: `wrapper.calls = 0`. واكتب `def wrapper(*args):` ثم `func(*args)`.
+--- hint-en
+A function is an object, so you can put an attribute on it: `wrapper.calls = 0`. Write `def wrapper(*args):` and then `func(*args)`.
+--- starter
+def counted(func):
+    def wrapper(*args):
+        ...
+    wrapper.calls = 0
+    return wrapper
+
+@counted
+def add(a, b):
+    return a + b
+
+def solve(pairs):
+    add.calls = 0
+    results = [add(a, b) for a, b in pairs]
+    return [results, add.calls]
+--- tests
+solve([(1, 2), (3, 4)]) => [[3, 7], 2]
+solve([]) => [[], 0]
+solve([("a", "b")]) => [["ab"], 1]
+counted(max)(3, 9, 4) => 9
+--- solution
+def counted(func):
+    def wrapper(*args):
+        wrapper.calls += 1
+        return func(*args)
+    wrapper.calls = 0
+    return wrapper
+
+@counted
+def add(a, b):
+    return a + b
+
+def solve(pairs):
+    add.calls = 0
+    results = [add(a, b) for a, b in pairs]
+    return [results, add.calls]
+
+=== decorators/3 | 3 | حاول مرة أخرى | Try again
+kind: py
+--- ar
+الشبكة تفشل أحيانًا، والحل أن نعيد المحاولة. اكتب المزخرف `retry(times)` الذي يستدعي الدالة حتى تنجح، بحد أقصى `times` محاولات. إذا رمت الدالة `ValueError` أعد المحاولة، وإذا فشلت كل المحاولات اترك الخطأ الأخير يخرج. لاحظ أن `retry` تأخذ رقمًا، لذلك تحتاج ثلاث دوال متداخلة. الدالة `solve` جاهزة وتحاكي خدمة تفشل `fails` مرات ثم تعمل.
+--- en
+Networks fail sometimes, and the cure is to try again. Write the decorator `retry(times)` that calls the function until it succeeds, at most `times` times. If the function raises `ValueError`, try again, and if every attempt fails, let the last error out. Notice that `retry` takes a number, so you need three nested functions. The function `solve` is ready: it simulates a service that fails `fails` times and then works.
+--- hint-ar
+الترتيب: `retry(times)` ترجع `decorator(func)`، وهي ترجع `wrapper(*args)`. داخل الغلاف حلقة فيها `try`، وفي المحاولة الأخيرة استخدم `raise`.
+--- hint-en
+The order is: `retry(times)` returns `decorator(func)`, which returns `wrapper(*args)`. Inside the wrapper, loop with a `try`, and on the last attempt use `raise`.
+--- starter
+def retry(times):
+    def decorator(func):
+        return func
+    return decorator
+
+def solve(fails, times):
+    left = [fails]
+
+    @retry(times)
+    def load():
+        if left[0] > 0:
+            left[0] -= 1
+            raise ValueError("busy")
+        return "ok"
+
+    try:
+        return load()
+    except ValueError:
+        return "gave up"
+--- tests
+solve(0, 1) => "ok"
+solve(2, 3) => "ok"
+solve(3, 3) => "gave up"
+solve(1, 1) => "gave up"
+solve(1, 5) => "ok"
+--- solution
+def retry(times):
+    def decorator(func):
+        def wrapper(*args):
+            for attempt in range(times):
+                try:
+                    return func(*args)
+                except ValueError:
+                    if attempt == times - 1:
+                        raise
+        return wrapper
+    return decorator
+
+def solve(fails, times):
+    left = [fails]
+
+    @retry(times)
+    def load():
+        if left[0] > 0:
+            left[0] -= 1
+            raise ValueError("busy")
+        return "ok"
+
+    try:
+        return load()
+    except ValueError:
+        return "gave up"
+
+=== regex/2 | 2 | فحص رمز المنتج | Check a product code
+kind: py
+--- ar
+رمز المنتج الصحيح: 3 حروف إنجليزية كبيرة، ثم `-`، ثم 4 أرقام، ولا شيء قبلها أو بعدها. اكتب `solve(code)` ترجع `True` أو `False`.
+--- en
+A valid product code is 3 capital letters, then `-`, then 4 digits, with nothing before or after. Write `solve(code)` that returns `True` or `False`.
+--- hint-ar
+`[A-Z]{3}` ثلاثة حروف كبيرة. استخدم `re.fullmatch` ليفحص النص كله، وقارن النتيجة بـ `None`.
+--- hint-en
+`[A-Z]{3}` is three capital letters. Use `re.fullmatch` so that the whole text is checked, and compare the result with `None`.
+--- starter
+import re
+
+def solve(code):
+    return re.search(r"\w+-\d+", code) is not None
+--- tests
+solve("ABC-1234") => True
+solve("abc-1234") => False
+solve("ABC-12345") => False
+solve("XABC-1234") => False
+solve("ABC1234") => False
+solve("") => False
+--- solution
+import re
+
+def solve(code):
+    return re.fullmatch(r"[A-Z]{3}-[0-9]{4}", code) is not None
+
+=== regex/3 | 3 | تغيير شكل التاريخ | Rewrite the dates
+kind: py
+--- ar
+في النص تواريخ بالشكل `2026-01-05`. اكتب `solve(text)` ترجع النص نفسه بعد تحويل كل تاريخ إلى الشكل `05/01/2026`. لا تغيّر أرقامًا أطول من ذلك، مثل `12026-01-05`.
+--- en
+The text contains dates written as `2026-01-05`. Write `solve(text)` that returns the same text with every date rewritten as `05/01/2026`. Do not touch longer numbers such as `12026-01-05`.
+--- hint-ar
+ضع كل جزء في مجموعة `( )`، ثم استخدمها في `re.sub` بأرقامها: `r"\3/\2/\1"`. والرمز `\b` يعني حدود الكلمة.
+--- hint-en
+Put each part in a group `( )`, then use the groups by number in `re.sub`: `r"\3/\2/\1"`. The symbol `\b` means the edge of a word.
+--- starter
+import re
+
+def solve(text):
+    return text.replace("-", "/")
+--- tests
+solve("due 2026-01-05") => "due 05/01/2026"
+solve("2025-12-31 to 2026-01-01") => "31/12/2025 to 01/01/2026"
+solve("call 0599-123") => "call 0599-123"
+solve("id 12026-01-05") => "id 12026-01-05"
+solve("") => ""
+--- solution
+import re
+
+def solve(text):
+    return re.sub(r"\b(\d{4})-(\d{2})-(\d{2})\b", r"\3/\2/\1", text)
+
+=== java-oop/2 | 2 | كل حيوان بصوته | Every animal in its own voice
+kind: output
+lang: java
+--- ar
+في الواجهة دالة جاهزة تبدأ بـ `default`: يحصل عليها كل كلاس، ويستطيع أن يكتب نسخته بدلًا منها. وانتبه إلى أن `add(0, x)` تضع العنصر في أول القائمة. ماذا يطبع البرنامج؟
+--- en
+The interface has a ready-made method that starts with `default`: every class receives it, and may write its own version instead. Notice that `add(0, x)` puts the item at the front of the list. What does the program print?
+--- show
+import java.util.*;
+
+interface Animal {
+    String sound();
+    default String twice() { return sound() + sound(); }
+}
+
+class Cat implements Animal {
+    public String sound() { return "meow"; }
+}
+
+class Duck implements Animal {
+    public String sound() { return "quack"; }
+    public String twice() { return "QUACK"; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<Animal> all = new ArrayList<>();
+        all.add(new Duck());
+        all.add(0, new Cat());
+        for (Animal a : all) {
+            System.out.println(a.twice());
+        }
+        System.out.println(all.get(1).sound());
+        System.out.println(all.size());
+    }
+}
+--- answer
+meowmeow
+QUACK
+quack
+2
+
+=== java-oop/3 | 3 | تجميع الكلمات حسب الطول | Group words by length
+kind: order
+lang: java
+--- ar
+رتّب أسطر دالة تجمع الكلمات في `HashMap`: المفتاح طول الكلمة، والقيمة `ArrayList` فيها كل الكلمات بهذا الطول. يجب أن تكون القائمة موجودة قبل أن نضيف إليها.
+--- en
+Put in order the lines of a method that groups words in a `HashMap`: the key is the length of the word, and the value is an `ArrayList` of all the words of that length. The list must exist before we add to it.
+--- order
+static Map<Integer, List<String>> byLength(List<String> words) {
+    Map<Integer, List<String>> groups = new HashMap<>();
+    for (String w : words) {
+        int key = w.length();
+        groups.putIfAbsent(key, new ArrayList<>());
+        groups.get(key).add(w);
+    }
+    return groups;
+}
+
+=== cpp-stl/2 | 2 | نسخة أم أصل؟ | Copy or original?
+kind: output
+lang: cpp
+--- ar
+في C++ السطر `std::vector<int> w = v;` ينسخ كل العناصر، بخلاف Python. و`stock["cup"]` تنشئ المفتاح بقيمة 0 إذا لم يكن موجودًا. ماذا يطبع البرنامج؟
+--- en
+In C++ the line `std::vector<int> w = v;` copies every element, unlike Python. And `stock["cup"]` creates the key with the value 0 if it does not exist. What does the program print?
+--- show
+#include <algorithm>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<int> v = {4, 1, 3};
+    v.push_back(2);
+    std::vector<int> w = v;
+    std::sort(v.begin(), v.end());
+    w.pop_back();
+    std::cout << v[0] << " " << w[0] << "\n";
+    std::cout << v.size() << " " << w.size() << "\n";
+
+    std::map<std::string, int> stock;
+    stock["pen"] = 3;
+    stock["bag"] = 1;
+    if (stock["cup"] == 0) {
+        std::cout << "no cup\n";
+    }
+    for (const auto& [name, n] : stock) {
+        std::cout << name << " " << n << "\n";
+    }
+}
+--- answer
+1 4
+4 3
+no cup
+bag 1
+cup 0
+pen 3
+
+=== cpp-stl/3 | 3 | الكلمة الأكثر تكرارًا | The most common word
+kind: order
+lang: cpp
+--- ar
+رتّب أسطر دالة تعدّ الكلمات في `map`، ثم تمر على الـ `map` لتجد أكبر عدد، ثم ترجع الكلمة. المتغير `it` يشير إلى عنصر في الـ `map`: مفتاحه `it->first` وقيمته `it->second`. والقائمة فيها كلمة واحدة على الأقل.
+--- en
+Put in order the lines of a function that counts words in a `map`, then goes through the `map` to find the largest count, then returns the word. The variable `it` points to an element of the `map`: its key is `it->first` and its value is `it->second`. The list has at least one word.
+--- order
+std::string most_common(const std::vector<std::string>& words) {
+    std::map<std::string, int> count;
+    for (const auto& w : words) count[w]++;
+    auto best = count.begin();
+    for (auto it = count.begin(); it != count.end(); ++it) {
+        if (it->second > best->second) best = it;
+    }
+    return best->first;
+}
+
+=== c-start/2 | 2 | كم مرة ظهر الحرف؟ | How often does the letter appear?
+kind: order
+lang: c
+--- ar
+رتّب أسطر دالة تعدّ كم مرة ظهر الحرف `target` في النص `s`. الحلقة تمشي حتى تصل إلى `\0`.
+--- en
+Put in order the lines of a function that counts how many times the letter `target` appears in the string `s`. The loop walks until it reaches `\0`.
+--- order
+int count_char(const char *s, char target) {
+    int count = 0;
+    for (int i = 0; s[i] != '\0'; i++) {
+        if (s[i] == target) {
+            count++;
+        }
+    }
+    return count;
+}
+
+=== c-start/3 | 3 | نص مقطوع | A string cut short
+kind: output
+lang: c
+--- ar
+يعدّل البرنامج حروف النص في مكانها. تذكّر أن `printf` و`strlen` تتوقفان عند أول `\0`، لكن الخانات التي بعده ما زالت موجودة. والحرف في C عدد، فتستطيع أن تجمع عليه. ماذا يطبع البرنامج؟
+--- en
+The program changes the letters of the string in place. Remember that `printf` and `strlen` stop at the first `\0`, but the places after it still exist. And a letter in C is a number, so you can add to it. What does the program print?
+--- show
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char s[] = "hello";
+    s[0] = s[4];
+    s[3] = '\0';
+    printf("%s\n", s);
+    printf("%d\n", (int) strlen(s));
+    printf("%c\n", s[4]);
+    printf("%c\n", 'a' + 2);
+    printf("%d\n", (int) sizeof(s));
+    return 0;
+}
+--- answer
+oel
+3
+o
+c
+6
+
+=== c-memory/2 | 2 | مؤشران ومكان واحد | Two pointers, one place
+kind: output
+lang: c
+--- ar
+المؤشران `a` و`b` يحملان العنوان نفسه. والدالة تستقبل **نسخة** مما تمرره: نسخة من العدد، أو نسخة من العنوان. ماذا يطبع البرنامج؟
+--- en
+The pointers `a` and `b` hold the same address. And a function receives a **copy** of what you pass: a copy of the number, or a copy of the address. What does the program print?
+--- show
+#include <stdio.h>
+#include <stdlib.h>
+
+void reset(int *p) { *p = 0; }
+void change(int x) { x = 99; }
+
+int main(void) {
+    int n = 5;
+    int *a = malloc(2 * sizeof(int));
+    if (a == NULL) return 1;
+    a[0] = 7;
+    a[1] = 8;
+    int *b = a;
+    b[1] = 20;
+    reset(a);
+    change(n);
+    printf("%d %d\n", a[0], a[1]);
+    printf("%d\n", n);
+    printf("%d\n", a == b);
+    free(a);
+    return 0;
+}
+--- answer
+0 20
+5
+1
+
+=== c-memory/3 | 3 | تحرير قائمة كاملة | Free a whole list
+kind: order
+lang: c
+--- ar
+كل عقدة في القائمة المترابطة محجوزة بـ `malloc`. رتّب أسطر دالة تحررها كلها. الفخ: بعد `free(head)` لا يجوز أن تقرأ `head->next`، فاحفظ العنوان التالي أولًا.
+--- en
+Every node of the linked list was reserved with `malloc`. Put in order the lines of a function that frees them all. The trap: after `free(head)` you may not read `head->next`, so save the next address first.
+--- order
+void free_list(struct Node *head) {
+    while (head != NULL) {
+        struct Node *next = head->next;
+        free(head);
+        head = next;
+    }
+}
+
+=== js-start/2 | 2 | اجمع الأعداد فقط | Add up only the numbers
+kind: js
+--- ar
+وصلتك مصفوفة فيها أنواع مختلطة: أعداد ونصوص و`null` وغيرها. اكتب `solve(values)` ترجع مجموع القيم التي نوعها **عدد فعلًا**. النص `"5"` ليس عددًا.
+--- en
+You receive an array of mixed types: numbers, strings, `null` and others. Write `solve(values)` that returns the sum of the values whose type is **really a number**. The string `"5"` is not a number.
+--- hint-ar
+`typeof v === "number"` تفحص النوع. و`reduce((sum, v) => sum + v, 0)` تجمع، والصفر هو قيمة البداية.
+--- hint-en
+`typeof v === "number"` checks the type. `reduce((sum, v) => sum + v, 0)` adds them up, and the zero is the starting value.
+--- starter
+function solve(values) {
+    return values.reduce((sum, v) => sum + v, 0);
+}
+--- tests
+solve([1, "2", 3]) => 4
+solve(["5"]) => 0
+solve([]) => 0
+solve([true, 2.5, null]) => 2.5
+solve([-1, 1, "a"]) => 0
+--- solution
+function solve(values) {
+    return values.filter(v => typeof v === "number").reduce((sum, v) => sum + v, 0);
+}
+
+=== js-start/3 | 3 | مجموعات حسب الحرف الأول | Group by first letter
+kind: js
+--- ar
+اكتب `solve(words)` ترجع **كائنًا**: المفتاح أول حرف من الكلمة بحرف صغير، والقيمة مصفوفة الكلمات التي تبدأ به بنفس الترتيب. `"Apple"` و`"ant"` في المجموعة `a` نفسها.
+--- en
+Write `solve(words)` that returns an **object**: the key is the first letter of the word in lower case, and the value is an array of the words that start with it, in the same order. `"Apple"` and `"ant"` both go into the group `a`.
+--- hint-ar
+`const groups = {};` ثم `for (const w of words)`. المفتاح `w[0].toLowerCase()`. إذا لم يوجد المفتاح في الكائن فابدأه بمصفوفة فارغة ثم استخدم `push`.
+--- hint-en
+`const groups = {};` then `for (const w of words)`. The key is `w[0].toLowerCase()`. If the key is not in the object yet, start it with an empty array and then `push`.
+--- starter
+function solve(words) {
+    const groups = {};
+    for (const w of words) {
+        groups[w[0]] = w;
+    }
+    return groups;
+}
+--- tests
+solve(["Apple", "bus", "ant"]) => { a: ["Apple", "ant"], b: ["bus"] }
+solve(["x"]) => { x: ["x"] }
+solve([]) => {}
+solve(["Tea", "tea", "Tea"]) => { t: ["Tea", "tea", "Tea"] }
+--- solution
+function solve(words) {
+    const groups = {};
+    for (const w of words) {
+        const key = w[0].toLowerCase();
+        if (!(key in groups)) {
+            groups[key] = [];
+        }
+        groups[key].push(w);
+    }
+    return groups;
+}
+
+=== js-async/2 | 2 | من يطبع أولًا؟ | Who prints first?
+kind: output
+lang: js
+--- ar
+توقّع ترتيب الطباعة. طبّق القاعدة: الكود العادي أولًا، ثم **كل** المهام الصغيرة حسب وصولها إلى الصف، ثم المؤقتات. وكل `then` لا تدخل الصف إلا بعد انتهاء التي قبلها.
+--- en
+Predict the order of printing. Apply the rule: ordinary code first, then **all** the microtasks in the order they joined the queue, then the timers. And each `then` joins the queue only after the one before it has finished.
+--- show
+console.log("1");
+setTimeout(() => console.log("2"), 0);
+Promise.resolve()
+    .then(() => console.log("3"))
+    .then(() => console.log("4"));
+queueMicrotask(() => console.log("5"));
+console.log("6");
+--- answer
+1
+6
+3
+5
+4
+2
+
+=== js-async/3 | 3 | حمّل الجميع معًا | Load everyone together
+kind: js
+--- ar
+`fetchUser(id)` ترجع وعدًا باسم المستخدم، وتفشل إذا كان الرقم صفرًا أو سالبًا. اكتب `solve(ids)` ترجع مصفوفة الأسماء بنفس الترتيب، وتضع `null` مكان كل طلب فشل. شغّل الطلبات **معًا**، لا واحدًا بعد الآخر. المتغير `peak` يسجل أكبر عدد طلبات عملت في وقت واحد، والفحص ينظر إليه.
+--- en
+`fetchUser(id)` returns a promise for a user's name, and it fails when the number is zero or negative. Write `solve(ids)` that returns the names in the same order, with `null` in place of each request that failed. Run the requests **together**, not one after another. The variable `peak` records the largest number of requests that ran at the same time, and the tests look at it.
+--- hint-ar
+`Promise.all(ids.map(...))` تنتظر الجميع، لكنها تفشل كلها إذا فشل واحد. لذلك عالج الفشل لكل وعد وحده: `fetchUser(id).catch(() => null)`.
+--- hint-en
+`Promise.all(ids.map(...))` waits for all of them, but fails as a whole if one fails. So handle the failure on each promise: `fetchUser(id).catch(() => null)`.
+--- starter
+let running = 0;
+let peak = 0;
+
+const fetchUser = id => new Promise((resolve, reject) => {
+    running++;
+    peak = Math.max(peak, running);
+    setTimeout(() => {
+        running--;
+        if (id > 0) resolve("user" + id);
+        else reject(new Error("bad id"));
+    }, 5);
+});
+
+async function solve(ids) {
+    return [];
+}
+--- tests
+await solve([1, 2]) => ["user1", "user2"]
+await solve([1, -1, 3]) => ["user1", null, "user3"]
+await solve([]) => []
+await solve([0]) => [null]
+[(await solve([5, 6, 7, 8])).length, peak] => [4, 4]
+--- solution
+let running = 0;
+let peak = 0;
+
+const fetchUser = id => new Promise((resolve, reject) => {
+    running++;
+    peak = Math.max(peak, running);
+    setTimeout(() => {
+        running--;
+        if (id > 0) resolve("user" + id);
+        else reject(new Error("bad id"));
+    }, 5);
+});
+
+async function solve(ids) {
+    return Promise.all(ids.map(id => fetchUser(id).catch(() => null)));
+}
+
+=== sql-tables/2 | 2 | طالبة جديدة وطلبها | A new student and their order
+kind: sql
+verify: SELECT s.id, s.name, s.city, s.grade, o.id, o.item, o.price FROM students s JOIN orders o ON o.student_id = s.id WHERE s.id > 6 OR o.id > 6 ORDER BY s.id, o.id
+--- ar
+سجّلت طالبة جديدة: رقمها 7، واسمها `Huda`، ومدينتها `Jenin`، وعلامتها 90. ثم طلبت `Lamp` بسعر 15، ورقم الطلب 7. أضف الصفين إلى `students` و`orders`، واربط الطلب بالطالبة.
+--- en
+A new student has registered: number 7, named `Huda`, from the city `Jenin`, with a grade of 90. They then ordered a `Lamp` for 15, as order number 7. Add the two rows to `students` and `orders`, and link the order to the student.
+--- hint-ar
+أضف الطالبة أولًا حتى يشير الطلب إلى صف موجود. أعمدة الطلب: `(id, student_id, item, price)`.
+--- hint-en
+Add the student first, so that the order points to a row that exists. The order columns are `(id, student_id, item, price)`.
+--- starter
+INSERT INTO students (id, name) VALUES (7, 'Huda');
+--- solution
+INSERT INTO students (id, name, city, grade) VALUES (7, 'Huda', 'Jenin', 90);
+INSERT INTO orders (id, student_id, item, price) VALUES (7, 7, 'Lamp', 15);
+
+=== sql-tables/3 | 3 | جدول يربط جدولين | A table that joins two tables
+kind: sql
+verify: SELECT s.name, e.course, (SELECT COUNT(*) FROM pragma_table_info('enrollments') WHERE pk > 0) AS pk_columns, (SELECT COUNT(*) FROM pragma_foreign_key_list('enrollments')) AS links FROM enrollments e JOIN students s ON s.id = e.student_id ORDER BY s.name, e.course
+--- ar
+الطالب يدرس عدة مواد، والمادة فيها عدة طلاب، فنحتاج جدولًا وسيطًا. أنشئ `enrollments` وفيه `student_id` مفتاح أجنبي إلى `students(id)`، و`course` نص. لا يجوز أن يتكرر **الزوج** نفسه، فاجعل المفتاح الأساسي من العمودين معًا. ثم سجّل كل طلاب مدينة `Nablus` في مادة `SQL` بأمر واحد.
+--- en
+A student takes several courses and a course has several students, so we need a table in between. Create `enrollments` with `student_id`, a foreign key to `students(id)`, and `course`, which is text. The same **pair** must not repeat, so make the primary key out of both columns. Then enrol every student from `Nablus` in the course `SQL` with a single command.
+--- hint-ar
+المفتاح المركب يُكتب في سطر وحده آخر الجدول: `PRIMARY KEY (student_id, course)`. وللإضافة من جدول آخر: `INSERT INTO ... SELECT id, 'SQL' FROM students WHERE ...`.
+--- hint-en
+A key made of two columns goes on its own line at the end of the table: `PRIMARY KEY (student_id, course)`. To add rows from another table: `INSERT INTO ... SELECT id, 'SQL' FROM students WHERE ...`.
+--- starter
+CREATE TABLE enrollments (
+    student_id INTEGER,
+    course TEXT
+);
+--- solution
+CREATE TABLE enrollments (
+    student_id INTEGER REFERENCES students(id),
+    course TEXT,
+    PRIMARY KEY (student_id, course)
+);
+INSERT INTO enrollments (student_id, course)
+SELECT id, 'SQL' FROM students WHERE city = 'Nablus';
+
+=== sql-change/2 | 2 | احذف دون أن تترك يتامى | Delete without leaving orphans
+kind: sql
+verify: SELECT 'student' AS kind, id FROM students UNION ALL SELECT 'order', id FROM orders ORDER BY kind, id
+--- ar
+الطالب `Omar` ألغى حسابه. احذفه من `students`، واحذف طلباته من `orders` أيضًا، حتى لا يبقى طلب يشير إلى طالب غير موجود. لا تكتب رقمه بنفسك، بل اجعل الاستعلام يجده من الاسم. ونفّذ كل ذلك في معاملة واحدة.
+--- en
+The student `Omar` has closed the account. Delete that row from `students`, and delete the matching orders from `orders` too, so that no order points to a student who does not exist. Do not type the student's number yourself: let the query find it from the name. Do it all in one transaction.
+--- hint-ar
+احذف الطلبات **أولًا**، لأنك تحتاج صف الطالب لتعرف رقمه: `WHERE student_id = (SELECT id FROM students WHERE name = 'Omar')`.
+--- hint-en
+Delete the orders **first**, because you need the student's row to find the number: `WHERE student_id = (SELECT id FROM students WHERE name = 'Omar')`.
+--- starter
+BEGIN;
+DELETE FROM students WHERE name = 'Omar';
+COMMIT;
+--- solution
+BEGIN;
+DELETE FROM orders
+WHERE student_id = (SELECT id FROM students WHERE name = 'Omar');
+DELETE FROM students WHERE name = 'Omar';
+COMMIT;
+
+=== sql-change/3 | 3 | مكافأة لأفضل الزبائن | A bonus for the best customers
+kind: sql
+verify: SELECT id, grade FROM students ORDER BY id
+--- ar
+يعطي المتجر مكافأة: كل طالب **مجموع** طلباته أكثر من 20 تزيد علامته 10، لكن العلامة لا تتجاوز 100 أبدًا. نفّذ ذلك بأمر `UPDATE` واحد.
+--- en
+The shop gives a bonus: every student whose orders add up to a **total** of more than 20 gains 10 points, but no grade may ever go above 100. Do it with a single `UPDATE`.
+--- hint-ar
+استعلام داخلي يعطيك الأرقام: `WHERE id IN (SELECT student_id FROM orders GROUP BY ... HAVING ...)`. وفي SQLite تعطي `MIN(100, grade + 10)` الأصغر من القيمتين.
+--- hint-en
+An inner query gives you the numbers: `WHERE id IN (SELECT student_id FROM orders GROUP BY ... HAVING ...)`. In SQLite, `MIN(100, grade + 10)` gives the smaller of the two values.
+--- starter
+UPDATE students
+SET grade = grade + 10
+WHERE id IN (SELECT student_id FROM orders WHERE price > 20);
+--- solution
+UPDATE students
+SET grade = MIN(100, grade + 10)
+WHERE id IN (
+    SELECT student_id
+    FROM orders
+    GROUP BY student_id
+    HAVING SUM(price) > 20
+);
+
+=== git-remote/2 | 2 | زميلك سبقك | Your teammate was faster
+kind: git
+check: remote-team
+--- ar
+انضممت إلى فريق. انسخ المشروع من `https://github.com/team/site.git`، واعمل لقطة، ثم ارفعها. أثناء عملك سيرفع زميلك لقطة أيضًا، فيُرفض رفعك. اجلب عمله وادمجه مع عملك، ثم ارفع من جديد دون أن تضيع أي لقطة.
+--- en
+You have joined a team. Clone the project from `https://github.com/team/site.git`, make a commit and push it. While you work, a teammate pushes a commit too, so your push is rejected. Bring in their work, merge it with yours, and push again without losing any commit.
+--- hint-ar
+ابدأ بـ `git clone` والعنوان. عند الرفض نفّذ `git pull --no-rebase`: الخيار يقول لـ Git أن يدمج العملين بلقطة دمج. ثم `git push`.
+--- hint-en
+Start with `git clone` and the address. When the push is rejected, run `git pull --no-rebase`: the option tells Git to join the two lines of work with a merge commit. Then `git push`.
+--- solution
+git clone https://github.com/team/site.git
+git commit -m "Add footer"
+git push
+git pull --no-rebase
+git push
+
+=== git-remote/3 | 3 | من الفرع إلى طلب السحب | From a branch to a pull request
+kind: git
+check: remote-pr
+--- ar
+اعمل كما تعمل الفرق: أنشئ الفرع `feature` واعمل عليه لقطة، وارفع **الفرع** وليس `main`. ثم افتح طلب سحب بالأمر `gh pr create`، وادمجه بالأمر `gh pr merge --merge`. الأداة `gh` هي برنامج GitHub الرسمي في الطرفية، وتعمل في الموقع ما تعمله الأزرار. في النهاية ارجع إلى `main` واجلب النتيجة إلى جهازك.
+--- en
+Work the way teams do: create the branch `feature`, commit on it, and push the **branch**, not `main`. Then open a pull request with `gh pr create` and merge it with `gh pr merge --merge`. The tool `gh` is GitHub's official program for the terminal, and it does what the buttons on the website do. At the end, go back to `main` and bring the result to your computer.
+--- hint-ar
+الفرع الجديد لا يعرف مكانه على الخادم، فأول رفع يحتاج `git push -u origin feature`. وبعد الدمج في الموقع لا يتغير `main` على جهازك حتى تكتب `git pull` وأنت عليه.
+--- hint-en
+A new branch does not know its place on the server, so the first push needs `git push -u origin feature`. After the merge on the website, `main` on your computer does not change until you run `git pull` while you are on it.
+--- solution
+git switch -c feature
+git commit -m "Add dark mode"
+git push -u origin feature
+gh pr create
+gh pr merge --merge
+git switch main
+git pull

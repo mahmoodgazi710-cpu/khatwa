@@ -1,0 +1,259 @@
+=== red-black
+use: كلاس `TreeMap` في Java مبني على شجرة حمراء سوداء، وكذلك `std::map` في أغلب مكتبات C++ ¦ Java's `TreeMap` is built on a red-black tree, and so is `std::map` in most C++ libraries
+* لا أحمر تحت أحمر، وعدد الأسود متساوٍ على كل الطرق. من القاعدتين يأتي ضمان `O(log n)`. ¦ No red below red, and equal black counts on every path. Those two rules give the `O(log n)` guarantee.
+* العقدة الجديدة حمراء. إذا كان الأب أحمر فلون العم يقرر: أحمر يعني تغيير ألوان، وأسود يعني دورانًا. ¦ A new node is red. If the parent is red, the uncle's colour decides: red means recolour, black means rotate.
+* كل إضافة تحتاج دورانين على الأكثر، بينما تغيير الألوان قد يصعد حتى الجذر. ¦ An insertion needs at most two rotations, while recolouring may climb all the way to the root.
+? أضفنا 1 ثم 2 ثم 3 في شجرة حمراء سوداء فارغة. ما الناتج؟ ¦ We insert 1, 2, 3 into an empty red-black tree. What is the result?
+- 1 في الجذر، والبقية خط إلى اليمين ¦ 1 at the root, the rest in a line to the right
+- 2 في الجذر أحمر، وابناه أسودان ¦ 2 at the root in red, with two black children
++ 2 في الجذر أسود، وابناه أحمران ¦ 2 at the root in black, with two red children
+! العم فارغ، فنحتاج دورانًا يرفع 2 مع تبديل اللونين. ¦ The uncle is missing, so one rotation lifts 2 and the colours swap.
+? ثم أضفنا 4 بعد 1 و2 و3. ماذا يحدث؟ ¦ Then we insert 4 after 1, 2 and 3. What happens?
++ تغيير ألوان فقط: 1 و3 يصبحان أسودين ¦ Recolouring only: 1 and 3 turn black
+- دوران واحد حول 2 ¦ One rotation around 2
+- لا شيء، لأن أبا 4 أسود ¦ Nothing, because the parent of 4 is black
+! الأب 3 أحمر والعم 1 أحمر، والجد 2 هو الجذر فيعود أسود. ¦ Parent 3 is red and uncle 1 is red. The grandparent 2 is the root, so it goes back to black.
+? متى تفضّل الشجرة الحمراء السوداء على AVL؟ ¦ When would you prefer a red-black tree to AVL?
+- عندما يكون البحث أكثر بكثير من التعديل ¦ When searches far outnumber changes
++ عندما تكون الإضافة والحذف كثيرين ¦ When there are many insertions and deletions
+- عندما لا نحتاج القيم مرتبة ¦ When the values do not need to be ordered
+! توازنها أقل دقة، فتحتاج دورانات أقل عند التعديل. ¦ Its balance is looser, so changes need fewer rotations.
+? شجرة فيها طريق عليه عقدتان سوداوان وطريق آخر عليه ثلاث. ما الحكم؟ ¦ One path in a tree has two black nodes and another has three. What do you conclude?
+- سليمة، لأن الفرق 1 فقط ¦ It is valid, because the difference is only 1
+- سليمة إذا كان الجذر أسود ¦ It is valid if the root is black
++ غير سليمة، فالعدد يجب أن يتساوى تمامًا ¦ It is not valid, the counts must be exactly equal
+! الفرق المسموح هو في العقد الحمراء فقط. ¦ Paths may only differ in their red nodes.
+
+=== trie
+use: اقتراح الكلمات وأنت تكتب، وأجهزة التوجيه التي تختار أطول بداية مطابقة لعنوان IP ¦ Word suggestions while you type, and routers that pick the longest matching prefix of an IP address
+* كل خطوة إلى الأسفل حرف، والبدايات المتشابهة تُخزن مرة واحدة. ¦ Each step down is one letter, and shared beginnings are stored once.
+* البحث يعتمد على طول الكلمة فقط، لا على عدد الكلمات. ¦ Searching depends only on the length of the word, not on how many words there are.
+* علامة `end` تفرّق بين كلمة محفوظة وبداية كلمة. ¦ The `end` mark separates a stored word from the mere start of one.
+? كم عقدة، دون الجذر، بعد إضافة `to` و`tea` و`ten`؟ ¦ How many nodes, not counting the root, after inserting `to`, `tea` and `ten`?
+- 8
++ 5
+- 6
+! t مشتركة، ثم o، ثم e مشتركة وتحتها a وn. ¦ t is shared, then o, then a shared e with a and n below it.
+? نحتاج فقط معرفة هل كلمة كاملة موجودة، ولا تهمنا البدايات. ما الأبسط؟ ¦ We only need to know whether a full word exists, and prefixes do not matter. What is simplest?
++ `set` عادية ¦ A plain `set`
+- شجرة بادئات ¦ A trie
+- قائمة مرتبة ¦ A sorted list
+! المجموعة تكفي وتستهلك ذاكرة أقل. ¦ A set does the job and uses less memory.
+? نسي مبرمج السطر `node.end = True` في الإضافة. ماذا يحدث؟ ¦ A programmer forgot the line `node.end = True` when inserting. What happens?
+- يفشل البحث عن البدايات أيضًا ¦ Prefix searches fail too
+- تظهر رسالة خطأ عند الإضافة ¦ Inserting raises an error
++ `contains` ترجع False دائمًا، والبدايات تعمل ¦ `contains` always returns False, while prefixes still work
+! الطرق تُبنى سليمة، لكن لا توجد عقدة عليها علامة نهاية. ¦ The paths are built correctly, but no node carries an end mark.
+? كيف نحصل على الكلمات مرتبة أبجديًا من الشجرة؟ ¦ How do we get the words from the tree in alphabetical order?
+- نمر على العقد مستوى بعد مستوى ¦ Visit the nodes level by level
++ ننزل بالعمق، ونزور الحروف بالترتيب ¦ Go depth first, visiting letters in order
+- نقرأ الأوراق من اليمين ¦ Read the leaves from the right
+! النزول بالعمق ينهي كل ما يبدأ بـ a قبل أن يبدأ بـ b. ¦ Depth first finishes everything that starts with a before starting b.
+
+=== union-find
+use: تلوين المناطق المتصلة في برامج معالجة الصور، وفحص الدورات داخل خوارزمية Kruskal ¦ Labelling connected regions in image processing, and checking for cycles inside Kruskal's algorithm
+* عنصران في مجموعة واحدة إذا كان لهما الجذر نفسه. ¦ Two items are in one set when they have the same root.
+* اربط الجذرين دائمًا، والأصغر تحت الأكبر. ¦ Always link the two roots, with the smaller set under the larger.
+* ضغط المسار يجعل كل بحث يسهّل البحث الذي بعده. ¦ Path compression makes every search easier for the next one.
+? `parent = [0, 0, 1, 3]`. كم مجموعة هنا؟ ¦ `parent = [0, 0, 1, 3]`. How many sets are there?
+- 1
+- 3
++ 2
+! الجذور هي من يشير إلى نفسه: 0 و3. ¦ The roots are the items that point to themselves: 0 and 3.
+? `parent = [0, 0, 1, 2]`. ماذا تصبح بعد `find(3)` مع ضغط المسار؟ ¦ `parent = [0, 0, 1, 2]`. What does it become after `find(3)` with path compression?
++ [0, 0, 0, 0]
+- [0, 0, 1, 0]
+- [3, 0, 1, 2]
+! مررنا بـ 3 ثم 2 ثم 1، وكلها تشير الآن إلى 0. ¦ We passed 3, 2 and 1, and all of them now point to 0.
+? أي عملية لا يدعمها هذا الهيكل بسهولة؟ ¦ Which operation is not easy for this structure?
+- دمج مجموعتين ¦ Merging two sets
++ فصل مجموعة إلى اثنتين ¦ Splitting a set in two
+- عدّ عناصر المجموعة ¦ Counting the items of a set
+! بعد الدمج وضغط المسار لا نعرف أي حافة ربطت من. ¦ After merging and compressing we no longer know which edge joined whom.
+? نضيف حافة بين a وb، ووجدنا `find(a) == find(b)`. ماذا يعني ذلك؟ ¦ We add an edge between a and b and see that `find(a) == find(b)`. What does it mean?
+- a وb جاران مباشران ¦ a and b are direct neighbours
+- يوجد خطأ في البيانات ¦ There is an error in the data
++ الحافة تغلق دورة ¦ The edge closes a cycle
+! يوجد طريق بينهما من قبل، فالحافة الجديدة طريق ثانٍ. ¦ A path between them already exists, so the new edge is a second one.
+
+=== heap-sort
+use: نواة Linux ترتّب بهذه الخوارزمية، لأنها لا تحتاج ذاكرة إضافية ولا أسوأ حالة بطيئة ¦ The Linux kernel sorts with this algorithm, because it needs no extra memory and has no slow worst case
+* الأكبر في القمة دائمًا، فنبدّله مع آخر عنصر ونصغّر الكومة. ¦ The largest is always on top, so swap it with the last item and shrink the heap.
+* `O(n log n)` في كل الحالات، وذاكرة إضافية `O(1)`. ¦ `O(n log n)` in every case, with `O(1)` extra memory.
+* غير مستقر: التبديل البعيد قد يغيّر ترتيب المتساوين. ¦ Not stable: long-distance swaps can change the order of equal items.
+? الكومة `[9, 7, 8, 5]`. كيف تصبح بعد أول سحب كامل، بالتبديل ثم الإنزال؟ ¦ The heap is `[9, 7, 8, 5]`. What is it after the first full step, the swap and then the sift?
+- [7, 8, 5, 9]
++ [8, 7, 5, 9]
+- [5, 7, 8, 9]
+! التبديل يعطي 5, 7, 8, 9، ثم ينزل 5 مكان أكبر ابنيه وهو 8. ¦ The swap gives 5, 7, 8, 9, then 5 goes down in place of its larger child, 8.
+? الذاكرة ضيقة جدًا، ولا نقبل أي حالة بطيئة. ماذا تختار؟ ¦ Memory is very tight and no slow case is acceptable. What do you choose?
+- ترتيب الدمج ¦ Merge sort
+- الترتيب السريع بمحور من الطرف ¦ Quick sort with a pivot from the end
++ الترتيب بالكومة ¦ Heap sort
+! الدمج يحتاج ذاكرة، والسريع قد يصل إلى n². ¦ Merge sort needs memory, and quick sort can reach n².
+? ما مكان أول ابن للعنصر في المكان 3؟ ¦ At which place is the first child of the item at place 3?
++ 7
+- 4
+- 6
+! 2 × 3 + 1 = 7.
+? كتب مبرمج `sift_down(a, 0, len(a))` داخل حلقة السحب. ما النتيجة؟ ¦ A programmer wrote `sift_down(a, 0, len(a))` inside the loop that takes items out. What is the result?
+- ترتيب صحيح لكنه أبطأ ¦ Correct order, only slower
++ يعود الأكبر إلى القمة ويفسد الترتيب ¦ The largest climbs back to the top and the order is spoiled
+- خطأ `IndexError` ¦ An `IndexError`
+! الإنزال يجب أن يتوقف قبل الجزء المرتب. ¦ Sifting must stop before the sorted part.
+
+=== counting-sort
+use: ترتيب ملايين النتائج الصغيرة المدى، مثل الأعمار أو الدرجات أو قيم ألوان الصور من 0 إلى 255 ¦ Sorting millions of values with a small range, such as ages, marks or image colour values from 0 to 255
+* لا مقارنة بين العناصر: القيمة نفسها تدل على مكانها. ¦ Items are never compared: the value itself tells you its place.
+* الزمن والذاكرة يعتمدان على مدى القيم k، فاستعمله عندما يكون k صغيرًا. ¦ Time and memory depend on the range k, so use it when k is small.
+* المجموع التراكمي والمرور من الآخر يحفظان ترتيب المتساوين. ¦ Prefix sums and going from the end keep equal items in order.
+? ما `count` بعد خطوة العدّ فقط للقائمة `[1, 0, 1, 3]` مع k = 4؟ ¦ What is `count` after the counting step alone, for `[1, 0, 1, 3]` with k = 4?
++ [1, 2, 0, 1]
+- [1, 3, 3, 4]
+- [1, 0, 1, 3]
+! صفر واحد، وواحدان، ولا يوجد 2، وثلاثة واحدة. ¦ One 0, two 1s, no 2, and one 3.
+? وبعد المجموع التراكمي؟ ¦ And after the prefix sums?
+- [1, 2, 2, 3]
++ [1, 3, 3, 4]
+- [4, 3, 3, 1]
+! كل خانة تجمع ما قبلها، والأخيرة تساوي عدد العناصر. ¦ Each cell adds everything before it, and the last one equals the number of items.
+? أي قائمة تناسب ترتيب العدّ؟ ¦ Which list suits counting sort?
+- 50 رقم هاتف ¦ 50 phone numbers
+- 1000 وزن بأرقام عشرية ¦ 1000 weights with decimals
++ مليون عمر من 0 إلى 120 ¦ A million ages from 0 to 120
+! المدى 121 فقط، بينما عدد العناصر ضخم. ¦ The range is only 121, while the number of items is huge.
+? لماذا قد يكون `O(n + k)` أبطأ من `O(n log n)`؟ ¦ Why can `O(n + k)` be slower than `O(n log n)`?
+- لأن الجمع أبطأ من الضرب ¦ Because adding is slower than multiplying
+- لأنه يحتاج مقارنات أكثر ¦ Because it needs more comparisons
++ لأن k قد يكون أكبر بكثير من n ¦ Because k may be far larger than n
+! 100 عنصر بمدى مليار تعني مليار خطوة. ¦ 100 items with a range of a billion means a billion steps.
+
+=== radix-sort
+use: آلات فرز البطاقات المثقبة عملت بهذه الطريقة، واليوم ترتّب بها كروت الشاشة ملايين الأعداد الصحيحة ¦ Punched-card sorting machines worked this way, and today graphics cards use it to sort millions of whole numbers
+* نرتب خانة واحدة كل مرة، من الآحاد إلى أكبر خانة. ¦ Sort one digit at a time, from the ones up to the highest.
+* كل مرور يجب أن يكون مستقرًا، وإلا ضاع عمل المرور السابق. ¦ Every pass must be stable, or the previous pass is wasted.
+* عدد المرات يساوي عدد خانات أكبر عدد، لا عدد العناصر. ¦ The number of passes equals the digits of the largest number, not the number of items.
+? كيف تصبح `[31, 12, 21]` بعد مرور الآحاد؟ ¦ What does `[31, 12, 21]` become after the ones pass?
+- [12, 21, 31]
+- [21, 31, 12]
++ [31, 21, 12]
+! 31 و21 آحادهما 1 فيبقيان بترتيبهما، ثم 12. ¦ 31 and 21 both end in 1 and keep their order, then comes 12.
+? في القائمة ألف عدد، وأكبرها 99. كم مرورًا نحتاج؟ ¦ The list has a thousand numbers and the largest is 99. How many passes?
++ 2
+- 1000
+- 10
+! خانتان فقط، مهما كان عدد العناصر. ¦ Only two digits, however many items there are.
+? ماذا لو بدأنا من العشرات ثم الآحاد؟ ¦ What if we sort by tens first and then by ones?
+- النتيجة نفسها ¦ The same result
++ تصبح مرتبة حسب الآحاد أولًا، وهذا خطأ ¦ It ends up ordered by ones first, which is wrong
+- تنعكس القائمة ¦ The list is reversed
+! آخر مرور هو الأقوى، فيجب أن يكون لأكبر خانة. ¦ The last pass decides most, so it must be the highest digit.
+? عدد في القائمة أكبر من البقية بكثير: 8 خانات والبقية خانتان. ما الأثر؟ ¦ One number is much larger than the rest: 8 digits while the others have two. What is the effect?
+- لا أثر له ¦ No effect
+- يخرج عن حدود السلال ¦ It falls outside the buckets
++ ثمانية مرورات للقائمة كلها بسببه ¦ Eight passes over the whole list because of it
+! عدد المرات يحدده أكبر عدد وحده. ¦ The largest number alone sets the number of passes.
+
+=== floyd-warshall
+use: حساب جدول المسافات بين كل محطات شبكة مواصلات صغيرة مرة واحدة، ثم الإجابة فورًا عن أي سؤال ¦ Computing the distance table for all stations of a small transport network once, then answering any question at once
+* السؤال في كل خطوة: هل يقصر الطريق إذا مررنا عبر k؟ ¦ The question at every step: does the route get shorter through k?
+* `k` في الحلقة الخارجية دائمًا. ¦ `k` is always the outer loop.
+* الزمن `O(V³)`، ويقبل الأوزان السالبة دون دورات سالبة. ¦ Time is `O(V³)`, and negative weights are fine without negative cycles.
+? طرق باتجاه واحد: A إلى B بوزن 2، وB إلى C بوزن 3، وA إلى C بوزن 10. ما `dist[A][C]` في النهاية؟ ¦ One-way roads: A to B weighs 2, B to C weighs 3, A to C weighs 10. What is `dist[A][C]` at the end?
+- 10
++ 5
+- 15
+! عندما نسمح بالمرور عبر B يصبح 2 + 3 = 5. ¦ Once stops at B are allowed, it becomes 2 + 3 = 5.
+? والسؤال نفسه عن `dist[C][A]`؟ ¦ And `dist[C][A]` in the same graph?
+- 5
+- 0
++ ∞
+! لا يوجد أي طريق يخرج من C. ¦ No road leaves C.
+? تضاعف عدد المدن. كم مرة تقريبًا يزيد الزمن؟ ¦ The number of cities doubles. About how many times longer does it take?
++ 8
+- 2
+- 4
+! 2³ = 8.
+? نريد المسافات من مدينة واحدة فقط، في خريطة كبيرة وأوزان موجبة. ماذا تختار؟ ¦ We need distances from one city only, on a large map with positive weights. What do you choose?
+- Floyd-Warshall
++ Dijkstra
+- BFS
+! لا داعي لحساب كل الأزواج، وBFS يتجاهل الأوزان. ¦ There is no need for all pairs, and BFS ignores weights.
+
+=== prim
+use: تخطيط شبكات الكهرباء والألياف بأقل طول كابلات، وتوليد متاهات الألعاب ¦ Planning power and fibre networks with the least cable, and generating mazes for games
+* الشجرة قطعة واحدة تكبر، وكل مرة نأخذ أرخص حافة تخرج منها. ¦ The tree is one piece that grows, and each time we take the cheapest edge leaving it.
+* الكومة تحمل وزن الحافة وحدها، وهذا هو الفرق عن Dijkstra. ¦ The heap holds the weight of the edge alone, and that is the difference from Dijkstra.
+* الكلفة النهائية لا تتغير بتغيير نقطة البداية. ¦ The final cost does not change with the starting point.
+? الحواف: A-B 3، وA-C 1، وB-C 1. نبدأ من A. ما كلفة الشجرة؟ ¦ Edges: A-B 3, A-C 1, B-C 1. We start at A. What does the tree cost?
+- 4
+- 5
++ 2
+! نأخذ A-C ثم C-B، ونترك A-B. ¦ We take A-C, then C-B, and leave A-B.
+? سحبنا من الكومة عقدة موجودة في الشجرة. ماذا نفعل؟ ¦ We pop a node that is already in the tree. What do we do?
++ نتجاهلها ونسحب التالية ¦ Ignore it and pop the next one
+- نحدّث وزنها ¦ Update its weight
+- نوقف الخوارزمية ¦ Stop the algorithm
+! دخلت من قبل بحافة أرخص أو مساوية. ¦ It joined earlier through an edge that was cheaper or equal.
+? كتب مبرمج `heappush(heap, (w + weight, next_node))`. ماذا صارت الخوارزمية؟ ¦ A programmer wrote `heappush(heap, (w + weight, next_node))`. What did the algorithm turn into?
+- Kruskal
++ ترتيب Dijkstra، فالكلفة قد تكون خطأ ¦ Dijkstra's order, so the cost may be wrong
+- لا فرق ¦ No difference
+! صرنا نقارن المسافة من البداية بدل وزن الحافة. ¦ We now compare the distance from the start instead of the edge weight.
+? رسم متصل فيه 10 عقد. كم حافة تأخذ Prim؟ ¦ A connected graph has 10 nodes. How many edges does Prim take?
+- 10
+- 45
++ 9
+! كل عقدة تدخل بحافة واحدة، ما عدا البداية. ¦ Every node joins through one edge, except the start.
+
+=== lcs
+use: أدوات مقارنة الملفات مثل `git diff`، ومقارنة تسلسلات DNA ¦ File comparison tools such as `git diff`, and comparing DNA sequences
+* التسلسل المشترك يحافظ على الترتيب، ولا يشترط أن تتجاور الحروف. ¦ A common subsequence keeps the order, but its letters need not be neighbours.
+* حرفان متساويان: الخانة المائلة + 1. مختلفان: الأكبر من الأعلى واليسار. ¦ Equal letters: the diagonal cell + 1. Different letters: the larger of above and left.
+* الجدول يعطي الطول، والرجوع من آخر خانة يعطي الحروف. ¦ The table gives the length, and walking back from the last cell gives the letters.
+? ما طول أطول تسلسل مشترك بين `abc` و`cba`؟ ¦ How long is the longest common subsequence of `abc` and `cba`?
+- 3
++ 1
+- 2
+! أي حرفين مشتركين ترتيبهما معكوس في الثاني. ¦ Any two shared letters come in the opposite order in the second text.
+? النص الأول طوله 1000 والثاني 2000. كم خانة تقريبًا في الجدول؟ ¦ One text has 1000 letters and the other 2000. About how many cells does the table have?
++ مليونان ¦ Two million
+- 3000
+- ألفان ¦ Two thousand
+! 1000 × 2000 = 2,000,000.
+? الحرفان متساويان، والخانة المائلة 4 والأعلى 5 واليسار 4. ماذا نكتب؟ ¦ The letters are equal. The diagonal is 4, above is 5 and left is 4. What do we write?
+- 6
+- 4
++ 5
+! المائلة + 1 = 5، ولا نجمع على الأعلى. ¦ The diagonal + 1 = 5. We never add to the cell above.
+? لماذا لا نأخذ أول حرف مشترك نجده دائمًا ونكمل بعده؟ ¦ Why not always take the first shared letter we find and carry on from there?
+- لأن ذلك أبطأ من الجدول ¦ Because that is slower than the table
++ لأن هذا الاختيار قد يقفز فوق جواب أطول ¦ Because that choice may skip over a longer answer
+- لأن الحروف قد تتكرر في الجواب ¦ Because letters may repeat in the answer
+! في `xabc` و`abcx` أخذ x أولًا يترك جوابًا طوله 1 بدل 3. ¦ With `xabc` and `abcx`, taking x first leaves an answer of length 1 instead of 3.
+
+=== edit-distance
+use: المدقق الإملائي يقترح أقرب الكلمات، وبرامج دمج البيانات تكتشف الأسماء المكتوبة بخطأ بسيط ¦ Spell checkers suggest the closest words, and data tools spot names that were typed with a small mistake
+* ثلاث عمليات: إضافة من اليسار، وحذف من الأعلى، واستبدال من الخانة المائلة. ¦ Three operations: insert from the left, delete from above, replace from the diagonal.
+* إذا تساوى الحرفان ننسخ الخانة المائلة دون كلفة. ¦ When the letters are equal, copy the diagonal cell at no cost.
+* السطر الأول والعمود الأول هما كلفة البدء من كلمة فارغة أو الوصول إليها. ¦ The first row and column are the cost of starting from an empty word or reaching one.
+? ما مسافة التعديل بين `book` و`back`؟ ¦ What is the edit distance between `book` and `back`?
+- 1
+- 3
++ 2
+! o تصبح a، وo الثانية تصبح c. ¦ The first o becomes a and the second o becomes c.
+? الحرفان مختلفان، والأعلى 3 واليسار 2 والمائلة 4. ماذا نكتب؟ ¦ The letters differ. Above is 3, left is 2, the diagonal is 4. What do we write?
++ 3
+- 2
+- 5
+! أقل الثلاثة 2، ومعه تعديل واحد. ¦ The least of the three is 2, plus one edit.
+? هل المسافة من a إلى b تساوي المسافة من b إلى a؟ ¦ Is the distance from a to b the same as from b to a?
+- لا، الحذف أغلى من الإضافة ¦ No, deleting costs more than inserting
++ نعم، كل حذف يصبح إضافة بالعكس ¦ Yes, every deletion becomes an insertion the other way
+- فقط إذا تساوى الطولان ¦ Only if the lengths are equal
+! كل العمليات كلفتها 1، ويمكن عكسها. ¦ Every operation costs 1 and can be undone.
+? كلمة طولها 3 وأخرى طولها 8. ما أقل مسافة ممكنة بينهما؟ ¦ One word has 3 letters and another has 8. What is the smallest possible distance?
+- 3
+- 0
++ 5
+! يجب إضافة 5 حروف على الأقل ليتساوى الطول. ¦ At least 5 letters must be inserted to match the length.

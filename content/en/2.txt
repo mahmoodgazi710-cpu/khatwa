@@ -1,0 +1,174 @@
+=== classes | Classes and objects
+goal: Design a new type that brings data and actions together.
+--- idea
+If we tried to represent bank accounts with separate variables, we would soon lose track of which belongs to which. A **class** is a blueprint that says: every account has an owner and a balance, and you can deposit money into it.
+An **object** is a real thing made from that blueprint. From one house plan you can build many houses, and each house has its own residents.
+- `__init__` runs automatically when an object is created, and sets up its data.
+- `self` means: this very object. So `self.balance` is the balance of this particular account.
+- **Attributes** are the data, and **methods** are the actions.
+--- tip
+If you forget `self` as the first parameter, you get a `TypeError` about the number of arguments, because Python passes the object automatically.
+--- task
+Write a class `Counter` that starts at zero. Its method `add()` increases the count by one, and `value()` returns it. The `solve` function is already there for the tests.
+--- hint
+In `__init__`, write `self.count = 0`, and in `add`, increase `self.count`.
+--- quiz
+? How are a class and an object related?
++ The class is a blueprint, and the object is made from it
+- They are the same thing
+- An object contains several classes
+! We can create any number of objects from a single class.
+? We deposited into a. Why did b's balance not change?
++ Because each object has its own data
+- Because b was not printed
+- Because `deposit` does not work on b
+! `self.balance` belongs to the object the method was called on.
+
+=== encapsulation | Encapsulation
+goal: Protect an object's data from invalid values.
+--- idea
+On a coffee machine you press a button and never touch the wires. **Encapsulation** is the same idea: we hide the details and allow changes only through methods that check them first.
+If the balance were exposed, anyone could write `acc.balance = -999`. By going through `withdraw`, we can refuse to take out more than there is.
+- A name that starts with `_` is an agreement between programmers: this is internal, don't touch it from outside.
+- `@property` makes reading look like using an ordinary attribute, without allowing anyone to write to it.
+Java and C++ have `private`, and there the compiler itself stops you.
+--- tip
+The goal is not hiding for its own sake. It is making sure the object never ends up in an invalid state.
+--- task
+Complete the class `Thermostat`: the method `set(t)` accepts only temperatures from 10 to 30 and returns `True`. For anything else it returns `False` and changes nothing. The starting temperature is 20.
+--- hint
+Write `if 10 <= t <= 30:`, store the value, then return `True`.
+--- quiz
+? What is the main benefit of encapsulation?
++ It keeps the object out of invalid states
+- It makes the program faster
+- It uses less memory
+! Every change goes through a method that checks it.
+? What does the underscore in `_balance` mean in Python?
++ An agreement that it is internal
+- Python blocks all access to it
+- It is a constant that never changes
+! It is a convention between programmers, not a real lock.
+
+=== inheritance | Inheritance
+goal: Build a new type on top of an existing one without repeating code.
+--- idea
+A student is a person, and a teacher is a person. Instead of writing the name and the greeting twice, we put what they share in a **parent** class called `Person`, and the child classes take it from there. This is **inheritance**.
+`class Student(Person)` means: a student has everything a person has, and we add more.
+- `super()` reaches the parent's version, and we use it most often in `__init__`.
+- If the child defines a method with the same name as one in the parent, the child's version is used. This is called an **override**.
+When you call a method, Python looks in the object itself, then in its class, then in the parent.
+One question settles it: can we say that the child **is a** parent? A student is a person: yes. A car is an engine: no, a car **has an** engine.
+--- tip
+If the child has its own `__init__` and you forget `super().__init__(...)`, the parent's attributes are never set up, and you will get an `AttributeError` when you use them.
+--- task
+Write a class `Dog` that inherits from `Animal`. It has a name in the same way, but `sound()` returns `"Woof"`.
+--- starter
+class Animal:
+    def __init__(self, name):
+        self.name = name
+    def sound(self):
+        return "..."
+    def intro(self):
+        return self.name + ": " + self.sound()
+
+# write Dog here
+--- hint
+All you need is `class Dog(Animal):` with `sound` inside it. The rest is inherited.
+--- quiz
+? Which relationship suits inheritance?
++ A square is a shape
+- A house has a door
+- A student has a book
+! Inheritance is for "is a". For "has a", we store the thing as an attribute inside the object.
+? A method exists in both the parent and the child, and we call it on a child object. Which one runs?
++ The child's version
+- The parent's version
+- Both
+! The search starts from the object's own class.
+
+=== polymorphism | Polymorphism
+goal: Write one piece of code that works with different types.
+--- idea
+There is a power button on the TV, the washing machine and the computer, and each one responds to it in its own way. **Polymorphism** means: the same name, carried out differently depending on the type of object.
+Here is why it helps. The loop that adds up the areas never asks "are you a circle or a square?". It just says `shape.area()`, and each shape knows how to work out its own area.
+If we add a new shape tomorrow, we won't touch the loop at all. This is what lets large programs keep growing.
+--- tip
+If you find a long chain of `if type == ...`, polymorphism is usually the cleaner solution.
+--- task
+Write `Car` and `Bike`, each with a method `wheels()` that returns 4 for a car and 2 for a bike. Then write `solve(items)` so it returns the total number of wheels without any `if`.
+--- hint
+Use `total += item.wheels()` inside a loop.
+--- quiz
+? What decides which version of `area` runs?
++ The type of the object while the program runs
+- The order in which the classes are defined
+- The name of the variable
+! Every object carries its type with it.
+? What do we change in the loop when we add a class `Triangle` that has `area`?
++ Nothing
+- We add a new `if`
+- We rewrite the loop
+! It is enough for the object to have the same method.
+
+=== java-start | Java for Python programmers
+goal: Read and write a Java program, and understand why it needs a compile step.
+--- idea
+The ideas you have learned stay the same. What changes is the look of the code and one important rule: in Java, **every variable has a fixed type**, and you normally write it yourself.
+- `int age = 18;` puts the type first, and the line ends with a semicolon.
+- Blocks go between `{ }` instead of being marked by indentation, and a condition always goes in parentheses.
+- Code lives inside a class, and the program starts at `main`.
+- Printing is `System.out.println(...)`.
+With Python you just run your file. Java code first goes through the **compiler**, `javac`, which checks the types before anything runs, like an inspector checking a machine before it is switched on. Then the **JVM** runs the result on any system.
+The benefit: you catch many mistakes before the program even starts.
+--- tip
+In Java, compare strings with `a.equals(b)` and not `==`, because `==` checks whether they are the same object in memory.
+--- task
+Put the lines in order to form a Java class with a `private` balance and a deposit method that refuses negative amounts.
+--- quiz
+? What happens when you write `int x = "hi";` in Java?
++ An error before the program runs
+- It works, and x becomes text
+- x becomes zero
+! The compiler checks the types and rejects the line.
+? What does the JVM do?
++ It runs the compiled file on any system
+- It writes the code for you
+- It corrects spelling mistakes
+! That is why the same class file works on both Windows and Linux.
+? How do you compare the contents of two strings in Java?
+- `a == b`
++ `a.equals(b)`
+- `a = b`
+! `==` compares the references, not the contents.
+
+=== cpp-start | C++ and pointers
+goal: Understand memory and pointers, and read a C++ program.
+--- idea
+C++ gives you direct control over memory, which is why it is used in games and operating systems. It looks a lot like Java: types, `{ }` and semicolons.
+Think of memory as a long street of houses, where every house has an **address**. A variable is a house with a value inside.
+A **pointer** is a variable whose value is the **address** of another variable.
+- `&x` is the address of x.
+- `int* p = &x;` makes the pointer p point to x.
+- `*p` means: go to that address and read what is there. And `*p = 9` changes x itself.
+The ready-made list is called `vector`, and it manages its own memory. Use it instead of `new` and `delete` whenever you can.
+--- tip
+A pointer that was never given a valid address is dangerous: reading through it can crash the program or give a random value. Start it as `nullptr` and check it before you use it.
+--- task
+Put the lines in order to form a C++ function that swaps the values of two variables using pointers.
+--- quiz
+? What is the value of x after `int x = 5; int* p = &x; *p = 9;`?
+- 5
++ 9
+- An address in memory
+! `*p` is x itself, so changing it changes x.
+? What does a pointer store?
+- A copy of the value
++ An address in memory
+- The name of the variable
+! That is why we use `*` to reach the value.
+? What is the safer alternative to managing an array by hand in C++?
++ `std::vector`
+- `void`
+- `goto`
+! A `vector` grows and frees its memory automatically.

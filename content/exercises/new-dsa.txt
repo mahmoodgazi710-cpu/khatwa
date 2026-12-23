@@ -1,0 +1,895 @@
+=== red-black/2 | 2 | عدّ الأسود | Count the black nodes
+--- ar
+الشجرة tuple بالشكل `(color, left, value, right)`. **ارتفاع الأسود** هو عدد العقد السوداء على الطريق من الجذر إلى مكان فارغ.
+اكتب `solve(t)` ترجع هذا العدد إذا كان متساويًا على **كل** الطرق، وإلا ترجع `-1`. الشجرة الفارغة ارتفاعها 0.
+--- en
+The tree is a tuple `(color, left, value, right)`. The **black height** is the number of black nodes on a path from the root to an empty place.
+Write `solve(t)` that returns this number if it is the same on **every** path, and `-1` otherwise. An empty tree has height 0.
+--- hint-ar
+احسب ارتفاع الأسود للجهتين باستدعاء ذاتي. إذا اختلفا أو كان أحدهما `-1` فأرجع `-1`. وإلا أضف 1 إذا كانت العقدة سوداء.
+--- hint-en
+Get the black height of both sides with recursion. If they differ, or one of them is `-1`, return `-1`. Otherwise add 1 when the node is black.
+--- starter
+def solve(t):
+    if t is None:
+        return 0
+    color, left, value, right = t
+    ...
+--- tests
+solve(None) => 0
+solve(("B", None, 5, None)) => 1
+solve(("B", ("R", None, 1, None), 2, ("R", None, 3, None))) => 1
+solve(("B", ("B", None, 1, None), 2, None)) => -1
+solve(("B", ("B", None, 1, None), 2, ("R", ("B", None, 3, None), 4, ("B", None, 5, None)))) => 2
+solve(("B", ("B", ("B", None, 0, None), 1, None), 2, ("B", None, 3, None))) => -1
+--- solution
+def solve(t):
+    if t is None:
+        return 0
+    color, left, value, right = t
+    a = solve(left)
+    b = solve(right)
+    if a != b or a == -1:
+        return -1
+    return a + (color == "B")
+
+=== red-black/3 | 3 | أصلح الأحمرين | Repair two reds
+--- ar
+عندنا جد أسود، وتحته أحمر ابنه أحمر أيضًا، والعم أسود أو فارغ. توجد أربعة أشكال: يسار-يسار، يسار-يمين، يمين-يسار، يمين-يمين.
+اكتب `solve(t)` ترجع الشجرة بعد الإصلاح: القيمة **الوسطى** من الثلاث تصبح في الأعلى باللون الأسود، والأخريان ابنين أحمرين. إذا لم يوجد أحمران متتاليان بهذا الشكل فأرجع `t` كما هي. الشجرة بالشكل `(color, left, value, right)`.
+--- en
+We have a black grandparent with a red child that has a red child of its own, and the uncle is black or missing. There are four shapes: left-left, left-right, right-left, right-right.
+Write `solve(t)` that returns the repaired tree: the **middle** value of the three goes on top in black, and the other two become its red children. If there are no two reds in a row in this shape, return `t` unchanged. A tree looks like `(color, left, value, right)`.
+--- hint-ar
+سمّ القيم الثلاث مرتبة x ثم y ثم z، والأجزاء الأربعة تحتها a وb وc وd من اليسار إلى اليمين. الناتج واحد في كل الحالات: `("B", ("R", a, x, b), y, ("R", c, z, d))`. الفرق فقط أين تجد كل جزء.
+--- hint-en
+Call the three values x, y, z in order, and the four parts below them a, b, c, d from left to right. The result is the same in every case: `("B", ("R", a, x, b), y, ("R", c, z, d))`. Only where you find each part differs.
+--- starter
+def is_red(t):
+    return t is not None and t[0] == "R"
+
+def solve(t):
+    color, left, value, right = t
+    ...
+    return t
+--- tests
+solve(("B", ("R", ("R", None, 1, None), 2, None), 3, None)) => ("B", ("R", None, 1, None), 2, ("R", None, 3, None))
+solve(("B", ("R", None, 1, ("R", None, 2, None)), 3, None)) => ("B", ("R", None, 1, None), 2, ("R", None, 3, None))
+solve(("B", None, 1, ("R", ("R", None, 2, None), 3, None))) => ("B", ("R", None, 1, None), 2, ("R", None, 3, None))
+solve(("B", None, 1, ("R", None, 2, ("R", None, 3, None)))) => ("B", ("R", None, 1, None), 2, ("R", None, 3, None))
+solve(("B", ("R", None, 1, None), 2, None)) => ("B", ("R", None, 1, None), 2, None)
+solve(("B", ("R", ("B", None, 1, None), 2, ("R", ("B", None, 3, None), 4, ("B", None, 5, None))), 6, ("B", None, 7, None))) => ("B", ("R", ("B", None, 1, None), 2, ("B", None, 3, None)), 4, ("R", ("B", None, 5, None), 6, ("B", None, 7, None)))
+--- solution
+def is_red(t):
+    return t is not None and t[0] == "R"
+
+def solve(t):
+    color, left, value, right = t
+    if is_red(left) and is_red(left[1]):
+        _, (_, a, x, b), y, c = left
+        z, d = value, right
+    elif is_red(left) and is_red(left[3]):
+        _, a, x, (_, b, y, c) = left
+        z, d = value, right
+    elif is_red(right) and is_red(right[1]):
+        a, x = left, value
+        _, (_, b, y, c), z, d = right
+    elif is_red(right) and is_red(right[3]):
+        a, x = left, value
+        _, b, y, (_, c, z, d) = right
+    else:
+        return t
+    return ("B", ("R", a, x, b), y, ("R", c, z, d))
+
+=== trie/2 | 2 | الإكمال التلقائي | Autocomplete
+--- ar
+اكتب `solve(words, prefix)` ترجع كل الكلمات التي تبدأ بـ `prefix`، مرتبة أبجديًا. انزل أولًا إلى عقدة البداية، ثم اجمع كل كلمة تحتها.
+مثال: مع `["dog", "car", "cat"]` و`"ca"` الناتج `["car", "cat"]`.
+--- en
+Write `solve(words, prefix)` that returns every word starting with `prefix`, in alphabetical order. First walk down to the node of the prefix, then collect every word below it.
+Example: with `["dog", "car", "cat"]` and `"ca"` the result is `["car", "cat"]`.
+--- hint-ar
+اكتب دالة `collect(node, text)`: إذا كان `node.end` فأضف `text` إلى الناتج، ثم كرر على `sorted(node.next)` مع `text + ch`.
+--- hint-en
+Write a function `collect(node, text)`: if `node.end`, add `text` to the result, then go through `sorted(node.next)` with `text + ch`.
+--- starter
+class Node:
+    def __init__(self):
+        self.next = {}
+        self.end = False
+
+def insert(root, word):
+    node = root
+    for ch in word:
+        if ch not in node.next:
+            node.next[ch] = Node()
+        node = node.next[ch]
+    node.end = True
+
+def solve(words, prefix):
+    root = Node()
+    for w in words:
+        insert(root, w)
+    result = []
+    ...
+    return result
+--- tests
+solve(["dog", "car", "cat"], "ca") => ["car", "cat"]
+solve(["do", "dog", "done", "day"], "do") => ["do", "dog", "done"]
+solve(["car"], "x") => []
+solve(["b", "a", "ab"], "") => ["a", "ab", "b"]
+solve(["car"], "cars") => []
+--- solution
+class Node:
+    def __init__(self):
+        self.next = {}
+        self.end = False
+
+def insert(root, word):
+    node = root
+    for ch in word:
+        if ch not in node.next:
+            node.next[ch] = Node()
+        node = node.next[ch]
+    node.end = True
+
+def solve(words, prefix):
+    root = Node()
+    for w in words:
+        insert(root, w)
+    result = []
+    node = root
+    for ch in prefix:
+        if ch not in node.next:
+            return []
+        node = node.next[ch]
+
+    def collect(node, text):
+        if node.end:
+            result.append(text)
+        for ch in sorted(node.next):
+            collect(node.next[ch], text + ch)
+
+    collect(node, prefix)
+    return result
+
+=== trie/3 | 3 | أقصر اختصار مميز | The shortest unique shortcut
+--- ar
+برنامج أوامر يسمح بكتابة أول حروف الأمر فقط، بشرط ألا تصلح لأمر آخر. اكتب `solve(words)` ترجع لكل كلمة أقصر بداية لا تشاركها فيها كلمة أخرى. إذا كانت الكلمة كلها بداية لكلمة أخرى فأرجعها كاملة.
+مثال: `["dog", "dot", "cat"]` تعطي `["dog", "dot", "c"]`. الكلمات غير مكررة.
+--- en
+A command-line tool lets you type only the first letters of a command, as long as they do not fit another one. Write `solve(words)` that returns, for each word, the shortest start that no other word shares. If the whole word is the start of another word, return it in full.
+Example: `["dog", "dot", "cat"]` gives `["dog", "dot", "c"]`. No word is repeated.
+--- hint-ar
+أضف إلى كل عقدة عدّادًا `count`: كم كلمة مرت من هنا. ثم انزل مع كل كلمة وتوقف عند أول عقدة عدّادها 1.
+--- hint-en
+Give every node a `count`: how many words passed through it. Then walk down with each word and stop at the first node whose count is 1.
+--- starter
+class Node:
+    def __init__(self):
+        self.next = {}
+        self.count = 0
+
+def solve(words):
+    root = Node()
+    ...
+--- tests
+solve(["dog", "dot", "cat"]) => ["dog", "dot", "c"]
+solve(["do", "dog"]) => ["do", "dog"]
+solve(["status", "stash", "commit", "clone"]) => ["stat", "stas", "co", "cl"]
+solve(["a"]) => ["a"]
+solve([]) => []
+--- solution
+class Node:
+    def __init__(self):
+        self.next = {}
+        self.count = 0
+
+def solve(words):
+    root = Node()
+    for word in words:
+        node = root
+        for ch in word:
+            node = node.next.setdefault(ch, Node())
+            node.count += 1
+    result = []
+    for word in words:
+        node = root
+        short = ""
+        for ch in word:
+            node = node.next[ch]
+            short += ch
+            if node.count == 1:
+                break
+        result.append(short)
+    return result
+
+=== union-find/2 | 2 | أكبر مجموعة أصدقاء | The largest group of friends
+--- ar
+في الصف n طالبًا أرقامهم من 0 إلى n-1، وكل زوج في `pairs` صديقان. صديق الصديق في المجموعة نفسها. اكتب `solve(n, pairs)` ترجع **حجم أكبر مجموعة**.
+احذر أن تجمع الحجم مرتين إذا كان الاثنان معًا من قبل.
+--- en
+A class has n students numbered 0 to n-1, and each pair in `pairs` are friends. A friend of a friend belongs to the same group. Write `solve(n, pairs)` that returns the **size of the largest group**.
+Be careful not to add sizes twice when the two are already together.
+--- hint-ar
+احفظ `size` لكل جذر. عند الدمج أضف حجم الجذر الصغير إلى الكبير، وحدّث أكبر قيمة رأيتها.
+--- hint-en
+Keep a `size` for every root. When merging, add the size of the smaller root to the larger one, and update the largest value seen.
+--- starter
+def solve(n, pairs):
+    parent = list(range(n))
+    size = [1] * n
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    ...
+--- tests
+solve(5, [(0, 1), (1, 2), (3, 4)]) => 3
+solve(3, []) => 1
+solve(4, [(0, 1), (1, 0), (0, 1)]) => 2
+solve(6, [(0, 1), (2, 3), (4, 5), (1, 2), (3, 5)]) => 6
+solve(1, []) => 1
+--- solution
+def solve(n, pairs):
+    parent = list(range(n))
+    size = [1] * n
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    best = 1
+    for a, b in pairs:
+        a, b = find(a), find(b)
+        if a == b:
+            continue
+        if size[a] < size[b]:
+            a, b = b, a
+        parent[b] = a
+        size[a] += size[b]
+        best = max(best, size[a])
+    return best
+
+=== union-find/3 | 3 | متى اتصل الجميع؟ | When was everyone connected?
+--- ar
+كل عنصر في `events` بالشكل `(time, a, b)`: في هذه الدقيقة وُصل كابل بين الجهازين a وb. الأحداث ليست مرتبة. الأجهزة من 0 إلى n-1.
+اكتب `solve(n, events)` ترجع **أول وقت** صارت فيه كل الأجهزة شبكة واحدة، أو `-1` إذا لم يحدث ذلك. جهاز واحد متصل منذ الوقت 0.
+--- en
+Each item in `events` looks like `(time, a, b)`: at that minute a cable joined computers a and b. The events are not in order. The computers are numbered 0 to n-1.
+Write `solve(n, events)` that returns the **first time** at which all computers form one network, or `-1` if that never happens. A single computer is connected from time 0.
+--- hint-ar
+رتّب الأحداث حسب الوقت، وابدأ بعدد مجموعات يساوي n. كل دمج حقيقي ينقصه 1. عندما يصل إلى 1 أرجع الوقت.
+--- hint-en
+Sort the events by time and start with n groups. Every real merge lowers that by 1. When it reaches 1, return the time.
+--- starter
+def solve(n, events):
+    parent = list(range(n))
+    ...
+    return -1
+--- tests
+solve(3, [(5, 0, 1), (9, 1, 2)]) => 9
+solve(3, [(9, 0, 1), (2, 1, 2), (4, 0, 2)]) => 4
+solve(4, [(1, 0, 1), (2, 2, 3)]) => -1
+solve(1, []) => 0
+solve(4, [(1, 0, 1), (3, 1, 0), (6, 2, 3), (7, 0, 1), (8, 3, 0)]) => 8
+--- solution
+def solve(n, events):
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    groups = n
+    if groups == 1:
+        return 0
+    for time, a, b in sorted(events):
+        a, b = find(a), find(b)
+        if a != b:
+            parent[a] = b
+            groups -= 1
+            if groups == 1:
+                return time
+    return -1
+
+=== heap-sort/2 | 2 | أعلى النتائج | The top scores
+--- ar
+لعبة فيها آلاف النتائج، ونريد أعلى `k` منها فقط. ترتيب القائمة كلها عمل زائد: ابنِ max-heap، ثم اسحب القمة `k` مرة وتوقف.
+اكتب `solve(a, k)` ترجع أعلى k نتائج من الأكبر إلى الأصغر. لا تستعمل `sort` أو `sorted`. الدالة `sift_down` جاهزة.
+--- en
+A game has thousands of scores and we only want the top `k`. Sorting the whole list is wasted work: build a max-heap, then take the top off `k` times and stop.
+Write `solve(a, k)` that returns the top k scores from largest to smallest. Do not use `sort` or `sorted`. The function `sift_down` is ready.
+--- hint-ar
+بعد البناء كرر k مرة: أضف `a[0]` إلى الناتج، ضع آخر عنصر مكانه، أنقص الحجم، ثم `sift_down(a, 0, size)`.
+--- hint-en
+After building, repeat k times: add `a[0]` to the result, put the last item in its place, lower the size, then call `sift_down(a, 0, size)`.
+--- starter
+def sift_down(a, i, size):
+    while 2 * i + 1 < size:
+        child = 2 * i + 1
+        if child + 1 < size and a[child + 1] > a[child]:
+            child += 1
+        if a[i] >= a[child]:
+            break
+        a[i], a[child] = a[child], a[i]
+        i = child
+
+def solve(a, k):
+    a = a.copy()
+    size = len(a)
+    top = []
+    ...
+    return top
+--- tests
+solve([40, 10, 90, 70, 20], 2) => [90, 70]
+solve([5, 5, 1], 2) => [5, 5]
+solve([3, 1, 2], 3) => [3, 2, 1]
+solve([7], 1) => [7]
+solve([4, 2], 0) => []
+--- solution
+def sift_down(a, i, size):
+    while 2 * i + 1 < size:
+        child = 2 * i + 1
+        if child + 1 < size and a[child + 1] > a[child]:
+            child += 1
+        if a[i] >= a[child]:
+            break
+        a[i], a[child] = a[child], a[i]
+        i = child
+
+def solve(a, k):
+    a = a.copy()
+    size = len(a)
+    top = []
+    for i in range(size // 2 - 1, -1, -1):
+        sift_down(a, i, size)
+    for _ in range(k):
+        top.append(a[0])
+        size -= 1
+        a[0] = a[size]
+        sift_down(a, 0, size)
+    return top
+
+=== heap-sort/3 | 3 | قائمة شبه مرتبة | An almost sorted list
+--- ar
+رسائل وصلت عبر الشبكة بترتيب مضطرب قليلًا: كل عنصر يبعد عن مكانه الصحيح `k` خانات **على الأكثر**. إذن أصغر عنصر موجود حتمًا بين أول `k + 1` عنصر.
+اكتب `solve(a, k)` ترجع القائمة مرتبة باستعمال كومة من `heapq` لا يزيد حجمها عن `k + 1`، دون `sort` أو `sorted`. الزمن يصبح `O(n log k)`.
+--- en
+Messages came over the network slightly out of order: each item is **at most** `k` places away from where it belongs. So the smallest item must be among the first `k + 1`.
+Write `solve(a, k)` that returns the sorted list, using a `heapq` heap that never holds more than `k + 1` items, without `sort` or `sorted`. The time becomes `O(n log k)`.
+--- hint-ar
+أدخل كل عنصر إلى الكومة. إذا صار حجمها أكبر من `k` فاسحب الأصغر إلى الناتج. في النهاية أفرغ ما بقي.
+--- hint-en
+Push each item. Whenever the heap holds more than `k` items, pop the smallest into the result. At the end, empty what is left.
+--- starter
+import heapq
+
+def solve(a, k):
+    heap = []
+    result = []
+    ...
+    return result
+--- tests
+solve([2, 1, 4, 3, 5], 1) => [1, 2, 3, 4, 5]
+solve([3, 2, 1, 6, 5, 4], 2) => [1, 2, 3, 4, 5, 6]
+solve([1, 2, 3], 0) => [1, 2, 3]
+solve([], 3) => []
+solve([9, 4], 5) => [4, 9]
+--- solution
+import heapq
+
+def solve(a, k):
+    heap = []
+    result = []
+    for x in a:
+        heapq.heappush(heap, x)
+        if len(heap) > k:
+            result.append(heapq.heappop(heap))
+    while heap:
+        result.append(heapq.heappop(heap))
+    return result
+
+=== counting-sort/2 | 2 | طلاب بدرجات متساوية | Students with equal marks
+--- ar
+كل طالب بالشكل `(name, mark)`، والدرجة من 0 إلى 10. اكتب `solve(students)` ترجع القائمة مرتبة من أقل درجة إلى أعلاها، ومن تساوت درجاتهم يبقون **بترتيبهم الأصلي**.
+هذه المرة لا يكفي أن تكرر القيمة، لأن مع كل درجة اسمًا. استعمل المجموع التراكمي، دون `sort` أو `sorted`.
+--- en
+Each student looks like `(name, mark)`, with a mark from 0 to 10. Write `solve(students)` that returns the list from the lowest mark to the highest, where students with equal marks keep their **original order**.
+This time repeating the value is not enough, because each mark comes with a name. Use prefix sums, without `sort` or `sorted`.
+--- hint-ar
+11 عدّادًا. بعد المجموع التراكمي مرّ من الآخر: أنقص `count[mark]`، ثم ضع الطالب كله في `out[count[mark]]`.
+--- hint-en
+Use 11 counters. After the prefix sums go from the end: lower `count[mark]`, then put the whole student in `out[count[mark]]`.
+--- starter
+def solve(students):
+    count = [0] * 11
+    out = [None] * len(students)
+    ...
+    return out
+--- tests
+solve([("Sara", 9), ("Omar", 7), ("Lina", 9), ("Adam", 7)]) => [("Omar", 7), ("Adam", 7), ("Sara", 9), ("Lina", 9)]
+solve([("Zed", 5), ("Amy", 5), ("Bob", 5)]) => [("Zed", 5), ("Amy", 5), ("Bob", 5)]
+solve([("Max", 10), ("Ida", 0)]) => [("Ida", 0), ("Max", 10)]
+solve([]) => []
+--- solution
+def solve(students):
+    count = [0] * 11
+    out = [None] * len(students)
+    for name, mark in students:
+        count[mark] += 1
+    for v in range(1, 11):
+        count[v] += count[v - 1]
+    for name, mark in reversed(students):
+        count[mark] -= 1
+        out[count[mark]] = (name, mark)
+    return out
+
+=== counting-sort/3 | 3 | كم عددًا بين حدّين؟ | How many between two limits?
+--- ar
+عندك أعمار آلاف الأشخاص، وكلها من 0 إلى `k - 1`، وتصلك أسئلة كثيرة: كم شخصًا عمره من lo إلى hi، والحدّان داخلان؟
+جهّز العدّادات ومجموعها التراكمي **مرة واحدة**، ثم أجب عن كل سؤال بعملية طرح واحدة. اكتب `solve(ages, k, queries)` ترجع قائمة الأجوبة. في كل سؤال lo لا يزيد عن hi، وكلاهما أصغر من k.
+--- en
+You have the ages of thousands of people, all from 0 to `k - 1`, and many questions arrive: how many people are aged from lo to hi, both included?
+Prepare the counters and their prefix sums **once**, then answer each question with a single subtraction. Write `solve(ages, k, queries)` that returns the list of answers. In every question lo is not greater than hi, and both are less than k.
+--- hint-ar
+بعد المجموع التراكمي `count[hi]` هو عدد من أعمارهم hi أو أقل. اطرح منه من أعمارهم أقل من lo، أي `count[lo - 1]`. وانتبه عندما lo = 0.
+--- hint-en
+After the prefix sums, `count[hi]` is the number of people aged hi or less. Subtract those younger than lo, which is `count[lo - 1]`. Take care when lo = 0.
+--- starter
+def solve(ages, k, queries):
+    count = [0] * k
+    ...
+--- tests
+solve([5, 3, 5, 0, 2], 6, [(0, 5), (3, 5), (1, 1)]) => [5, 3, 0]
+solve([5, 3, 5, 0, 2], 6, [(0, 0), (5, 5)]) => [1, 2]
+solve([], 3, [(0, 2)]) => [0]
+solve([1, 1, 1], 2, []) => []
+solve([20, 35, 35, 60], 100, [(18, 40), (36, 59), (60, 99)]) => [3, 0, 1]
+--- solution
+def solve(ages, k, queries):
+    count = [0] * k
+    for x in ages:
+        count[x] += 1
+    for v in range(1, k):
+        count[v] += count[v - 1]
+    result = []
+    for lo, hi in queries:
+        before = count[lo - 1] if lo > 0 else 0
+        result.append(count[hi] - before)
+    return result
+
+=== radix-sort/2 | 2 | ترتيب رموز بالحروف | Sorting codes made of letters
+--- ar
+الفكرة نفسها تعمل على الحروف: السلال 26 بدل 10، والمرور يبدأ من **آخر** حرف. اكتب `solve(codes)` ترتّب رموزًا من حروف إنجليزية صغيرة، وكلها بالطول نفسه، دون `sort` أو `sorted`.
+مثال: `["cb", "ab", "ca"]` تعطي `["ab", "ca", "cb"]`.
+--- en
+The same idea works on letters: 26 buckets instead of 10, and the passes start from the **last** letter. Write `solve(codes)` that sorts codes made of small English letters, all of the same length, without `sort` or `sorted`.
+Example: `["cb", "ab", "ca"]` gives `["ab", "ca", "cb"]`.
+--- hint-ar
+`for pos in range(length - 1, -1, -1)`، ورقم السلة `ord(code[pos]) - ord("a")`. اجمع السلال بعد كل مرور. وانتبه للقائمة الفارغة.
+--- hint-en
+Use `for pos in range(length - 1, -1, -1)`, and the bucket number is `ord(code[pos]) - ord("a")`. Collect the buckets after every pass. Take care with an empty list.
+--- starter
+def solve(codes):
+    if not codes:
+        return []
+    length = len(codes[0])
+    ...
+--- tests
+solve(["cb", "ab", "ca"]) => ["ab", "ca", "cb"]
+solve(["dog", "cat", "cow", "ant"]) => ["ant", "cat", "cow", "dog"]
+solve(["b", "a", "b"]) => ["a", "b", "b"]
+solve([]) => []
+solve(["zaa", "aza", "aaz"]) => ["aaz", "aza", "zaa"]
+--- solution
+def solve(codes):
+    if not codes:
+        return []
+    length = len(codes[0])
+    for pos in range(length - 1, -1, -1):
+        buckets = [[] for _ in range(26)]
+        for code in codes:
+            buckets[ord(code[pos]) - ord("a")].append(code)
+        codes = [code for bucket in buckets for code in bucket]
+    return codes
+
+=== radix-sort/3 | 3 | درجات حرارة سالبة | Temperatures below zero
+--- ar
+الترتيب بالخانات في الدرس يعمل على الأعداد غير السالبة فقط. اكتب `solve(a)` ترتّب أعدادًا صحيحة فيها السالب والموجب والصفر، دون `sort` أو `sorted`.
+فكّر: بين -9 و-2، أيهما أصغر؟ وماذا يحدث للترتيب إذا رتّبت 9 و2 ثم أعدت علامة السالب؟
+--- en
+The radix sort in the lesson works only on numbers that are not negative. Write `solve(a)` that sorts whole numbers including negative, positive and zero, without `sort` or `sorted`.
+Think: which is smaller, -9 or -2? And what happens to the order if you sort 9 and 2 and then put the minus sign back?
+--- hint-ar
+افصل القائمة إلى قسمين. رتّب `-x` للأعداد السالبة بالدالة نفسها، ثم اعكس الناتج وأعد علامة السالب، وضعه قبل القسم الآخر.
+--- hint-en
+Split the list in two. Sort `-x` for the negative numbers with the same function, then reverse the result, put the minus sign back, and place it before the other part.
+--- starter
+def radix_sort(a):
+    place = 1
+    while a and max(a) // place > 0:
+        buckets = [[] for _ in range(10)]
+        for x in a:
+            buckets[x // place % 10].append(x)
+        a = [x for bucket in buckets for x in bucket]
+        place *= 10
+    return a
+
+def solve(a):
+    ...
+--- tests
+solve([3, -9, 0, -2, 15]) => [-9, -2, 0, 3, 15]
+solve([-1, -10, -100]) => [-100, -10, -1]
+solve([20, 3, 100]) => [3, 20, 100]
+solve([]) => []
+solve([-5, 5, -5, 0]) => [-5, -5, 0, 5]
+--- solution
+def radix_sort(a):
+    place = 1
+    while a and max(a) // place > 0:
+        buckets = [[] for _ in range(10)]
+        for x in a:
+            buckets[x // place % 10].append(x)
+        a = [x for bucket in buckets for x in bucket]
+        place *= 10
+    return a
+
+def solve(a):
+    small = radix_sort([-x for x in a if x < 0])
+    large = radix_sort([x for x in a if x >= 0])
+    return [-x for x in reversed(small)] + large
+
+=== floyd-warshall/2 | 2 | أين نبني المستشفى؟ | Where should the hospital go?
+--- ar
+في المنطقة n مدينة أرقامها من 0 إلى n-1، وكل طريق `(a, b, w)` يعمل **بالاتجاهين**. نريد بناء مستشفى في المدينة التي تكون **أبعد** مدينة عنها أقرب ما يمكن.
+اكتب `solve(n, roads)` ترجع رقم هذه المدينة، وعند التساوي أصغر رقم. يمكن الوصول بين كل المدن.
+--- en
+A region has n cities numbered 0 to n-1, and each road `(a, b, w)` works **both ways**. We want to build a hospital in the city whose **farthest** city is as near as possible.
+Write `solve(n, roads)` that returns the number of that city, and the smallest number in a tie. Every city can be reached from every other.
+--- hint-ar
+ابنِ جدولًا من ∞ وقطره أصفار، وضع كل طريق في الخانتين. بعد الحلقات الثلاث أكبر قيمة في السطر i هي بُعد أبعد مدينة عن i.
+--- hint-en
+Build a table of ∞ with zeros on the diagonal, and write each road in both cells. After the three loops, the largest value in row i is the distance from i to its farthest city.
+--- starter
+def solve(n, roads):
+    INF = float("inf")
+    dist = [[INF] * n for _ in range(n)]
+    ...
+--- tests
+solve(3, [(0, 1, 4), (1, 2, 5)]) => 1
+solve(4, [(0, 1, 1), (1, 2, 1), (2, 3, 1)]) => 1
+solve(4, [(0, 1, 10), (0, 2, 2), (2, 1, 3), (1, 3, 1)]) => 2
+solve(1, []) => 0
+solve(5, [(0, 4, 2), (1, 4, 3), (2, 4, 2), (3, 4, 6)]) => 4
+--- solution
+def solve(n, roads):
+    INF = float("inf")
+    dist = [[INF] * n for _ in range(n)]
+    for i in range(n):
+        dist[i][i] = 0
+    for a, b, w in roads:
+        dist[a][b] = min(dist[a][b], w)
+        dist[b][a] = min(dist[b][a], w)
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])
+    return min(range(n), key=lambda i: max(dist[i]))
+
+=== floyd-warshall/3 | 3 | الطريق نفسه، لا طوله | The route itself, not its length
+--- ar
+الجدول يعطي المسافة، لكن السائق يريد أسماء المحطات. احفظ جدولًا ثانيًا `step[i][j]`: أول محطة بعد i في الطريق إلى j. وعندما يتحسن الطريق عبر k، تصبح أول خطوة نحو j هي أول خطوة نحو k.
+اكتب `solve(n, roads, a, b)` ترجع قائمة العقد من a إلى b على أقصر طريق، أو `[]` إذا لم يوجد. الطرق `(a, b, w)` باتجاه **واحد**، وأقصر طريق في الفحوص وحيد.
+--- en
+The table gives distances, but a driver wants the names of the stops. Keep a second table `step[i][j]`: the first stop after i on the way to j. When a route improves through k, the first step towards j becomes the first step towards k.
+Write `solve(n, roads, a, b)` that returns the list of nodes from a to b on the shortest route, or `[]` if there is none. Roads `(a, b, w)` go **one way**, and in the tests the shortest route is unique.
+--- hint-ar
+عند كل طريق مباشر `step[a][b] = b`. وعند التحسين `step[i][j] = step[i][k]`. ثم ابدأ من a، وكرر `a = step[a][b]` حتى تصل إلى b.
+--- hint-en
+For every direct road set `step[a][b] = b`. When improving, set `step[i][j] = step[i][k]`. Then start at a and repeat `a = step[a][b]` until you reach b.
+--- starter
+def solve(n, roads, a, b):
+    INF = float("inf")
+    dist = [[INF] * n for _ in range(n)]
+    step = [[None] * n for _ in range(n)]
+    ...
+--- tests
+solve(4, [(0, 1, 3), (1, 2, 2), (2, 3, 1), (0, 2, 9)], 0, 3) => [0, 1, 2, 3]
+solve(3, [(0, 1, 5), (1, 2, 5), (0, 2, 7)], 0, 2) => [0, 2]
+solve(3, [(0, 1, 5)], 1, 0) => []
+solve(2, [(0, 1, 5)], 1, 1) => [1]
+solve(5, [(0, 3, 1), (3, 2, 1), (2, 4, 1), (4, 1, 1), (0, 1, 9)], 0, 1) => [0, 3, 2, 4, 1]
+--- solution
+def solve(n, roads, a, b):
+    INF = float("inf")
+    dist = [[INF] * n for _ in range(n)]
+    step = [[None] * n for _ in range(n)]
+    for i in range(n):
+        dist[i][i] = 0
+    for x, y, w in roads:
+        dist[x][y] = w
+        step[x][y] = y
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                through = dist[i][k] + dist[k][j]
+                if through < dist[i][j]:
+                    dist[i][j] = through
+                    step[i][j] = step[i][k]
+    if dist[a][b] == INF:
+        return []
+    path = [a]
+    while a != b:
+        a = step[a][b]
+        path.append(a)
+    return path
+
+=== prim/2 | 2 | هل وصلت الشبكة إلى الجميع؟ | Did the network reach everyone?
+--- ar
+كود الدرس يجمع الكلفة حتى لو كان الرسم مقطوعًا، فيعطي رقمًا مضللًا. اكتب `solve(graph, start)` ترجع كلفة أصغر شجرة ربط، أو `None` إذا بقيت عقدة لا يمكن الوصول إليها.
+الرسم بالشكل `{"A": [("B", 4)]}`، وكل عقدة موجودة كمفتاح.
+--- en
+The code in the lesson adds up a cost even when the graph is in separate pieces, so the number is misleading. Write `solve(graph, start)` that returns the cost of the minimum spanning tree, or `None` if some node cannot be reached.
+The graph looks like `{"A": [("B", 4)]}`, and every node appears as a key.
+--- hint-ar
+بعد أن تفرغ الكومة قارن `len(visited)` مع `len(graph)`.
+--- hint-en
+Once the heap is empty, compare `len(visited)` with `len(graph)`.
+--- starter
+import heapq
+
+def solve(graph, start):
+    visited = set()
+    heap = [(0, start)]
+    total = 0
+    ...
+--- tests
+solve({"A": [("B", 4), ("C", 1)], "B": [("A", 4), ("C", 2)], "C": [("A", 1), ("B", 2)]}, "A") => 3
+solve({"A": [("B", 5)], "B": [("A", 5)], "C": []}, "A") => None
+solve({"A": []}, "A") => 0
+solve({"A": [("B", 1), ("C", 1), ("D", 1)], "B": [("A", 1)], "C": [("A", 1)], "D": [("A", 1)]}, "B") => 3
+--- solution
+import heapq
+
+def solve(graph, start):
+    visited = set()
+    heap = [(0, start)]
+    total = 0
+    while heap:
+        w, node = heapq.heappop(heap)
+        if node in visited:
+            continue
+        visited.add(node)
+        total += w
+        for next_node, weight in graph[node]:
+            if next_node not in visited:
+                heapq.heappush(heap, (weight, next_node))
+    if len(visited) < len(graph):
+        return None
+    return total
+
+=== prim/3 | 3 | كابلات بين المباني | Cables between buildings
+--- ar
+هنا لا توجد حواف جاهزة: كل مبنى نقطة `(x, y)`، ويمكن وصل أي مبنيين. كلفة الكابل بينهما `|x1 - x2| + |y1 - y2|` لأنه يمشي مع الشوارع.
+اكتب `solve(points)` ترجع أقل كلفة لربط كل المباني.
+--- en
+There are no ready-made edges here: each building is a point `(x, y)`, and any two can be joined. A cable between them costs `|x1 - x2| + |y1 - y2|`, because it follows the streets.
+Write `solve(points)` that returns the lowest cost to connect all the buildings.
+--- hint-ar
+الجيران هم كل النقاط التي لم تدخل بعد. احسب كلفة كل واحدة عند إضافة النقطة، وادفعها إلى الكومة برقمها. يمكنك أيضًا حفظ أرخص كلفة لكل نقطة في قائمة بدل الكومة.
+--- hint-en
+The neighbours are all the points that have not joined yet. When you add a point, compute the cost to each of them and push it with its index. You can also keep the cheapest cost of every point in a list instead of a heap.
+--- starter
+import heapq
+
+def solve(points):
+    ...
+--- tests
+solve([(0, 0), (2, 2), (3, 10), (5, 2), (7, 0)]) => 20
+solve([(0, 0), (0, 5)]) => 5
+solve([(4, 4)]) => 0
+solve([]) => 0
+solve([(0, 0), (1, 0), (0, 1), (1, 1)]) => 3
+solve([(-3, 0), (3, 0), (0, 0)]) => 6
+--- solution
+import heapq
+
+def solve(points):
+    if not points:
+        return 0
+    visited = set()
+    heap = [(0, 0)]
+    total = 0
+    while len(visited) < len(points):
+        w, i = heapq.heappop(heap)
+        if i in visited:
+            continue
+        visited.add(i)
+        total += w
+        x, y = points[i]
+        for j, (x2, y2) in enumerate(points):
+            if j not in visited:
+                heapq.heappush(heap, (abs(x - x2) + abs(y - y2), j))
+    return total
+
+=== lcs/2 | 2 | قطعة متصلة فقط | One unbroken piece only
+--- ar
+الآن نريد أطول جزء مشترك **متصل**، أي حروف متجاورة في النصين. بين `planet` و`plane` الجواب 5، وبين `bird` و`bread` الجواب 1.
+اكتب `solve(a, b)` ترجع الطول. غيّر معنى الخانة: `t[i][j]` = طول الجزء المشترك الذي **ينتهي** عند هذين الحرفين بالضبط.
+--- en
+Now we want the longest shared part that is **unbroken**, meaning letters that sit next to each other in both texts. For `planet` and `plane` the answer is 5, and for `bird` and `bread` it is 1.
+Write `solve(a, b)` that returns the length. Change the meaning of a cell: `t[i][j]` = the length of the shared part that **ends** exactly at these two letters.
+--- hint-ar
+إذا اختلف الحرفان ينقطع الجزء، فتكون الخانة 0 وليس الأكبر من الجارين. والجواب أكبر قيمة في الجدول كله، لا آخر خانة.
+--- hint-en
+When the letters differ the piece is broken, so the cell is 0, not the larger neighbour. The answer is the largest value in the whole table, not the last cell.
+--- starter
+def solve(a, b):
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    best = 0
+    ...
+    return best
+--- tests
+solve("planet", "plane") => 5
+solve("bird", "bread") => 1
+solve("xabcy", "zabcw") => 3
+solve("abc", "") => 0
+solve("abab", "baba") => 3
+--- solution
+def solve(a, b):
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    best = 0
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if a[i - 1] == b[j - 1]:
+                t[i][j] = t[i - 1][j - 1] + 1
+                best = max(best, t[i][j])
+    return best
+
+=== lcs/3 | 3 | ابنِ أداة diff | Build a diff tool
+--- ar
+قارن نسختين من ملف كما يفعل Git. اكتب `solve(old, new)`، وكل نسخة قائمة أسطر، ترجع قائمة نصوص:
+- `"  line"` لسطر بقي (فراغان في البداية).
+- `"- line"` لسطر حُذف.
+- `"+ line"` لسطر أُضيف.
+إذا اجتمع حذف وإضافة في المكان نفسه فاكتب الحذف أولًا.
+--- en
+Compare two versions of a file the way Git does. Write `solve(old, new)`, where each version is a list of lines, and return a list of strings:
+- `"  line"` for a line that stayed (two spaces in front).
+- `"- line"` for a line that was deleted.
+- `"+ line"` for a line that was added.
+When a deletion and an addition meet at the same place, write the deletion first.
+--- hint-ar
+ابنِ جدول LCS، ثم ارجع من آخر خانة. لأنك تجمع الناتج معكوسًا، خذ الإضافة أولًا عند التساوي: `t[i][j - 1] >= t[i - 1][j]`. واستمر حتى ينتهي **النصان**، لا أحدهما فقط.
+--- hint-en
+Build the LCS table, then walk back from the last cell. You collect the result in reverse, so in a tie take the addition first: `t[i][j - 1] >= t[i - 1][j]`. Keep going until **both** versions are used up, not just one.
+--- starter
+def solve(old, new):
+    n, m = len(old), len(new)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    result = []
+    ...
+    return result[::-1]
+--- tests
+solve(["a", "b", "c"], ["a", "c", "d"]) => ["  a", "- b", "  c", "+ d"]
+solve(["x = 1"], ["x = 2"]) => ["- x = 1", "+ x = 2"]
+solve([], ["new"]) => ["+ new"]
+solve(["one", "two"], ["one", "two"]) => ["  one", "  two"]
+solve(["a", "b"], []) => ["- a", "- b"]
+--- solution
+def solve(old, new):
+    n, m = len(old), len(new)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    result = []
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if old[i - 1] == new[j - 1]:
+                t[i][j] = t[i - 1][j - 1] + 1
+            else:
+                t[i][j] = max(t[i - 1][j], t[i][j - 1])
+    i, j = n, m
+    while i > 0 or j > 0:
+        if i > 0 and j > 0 and old[i - 1] == new[j - 1]:
+            result.append("  " + old[i - 1])
+            i -= 1
+            j -= 1
+        elif j > 0 and (i == 0 or t[i][j - 1] >= t[i - 1][j]):
+            result.append("+ " + new[j - 1])
+            j -= 1
+        else:
+            result.append("- " + old[i - 1])
+            i -= 1
+    return result[::-1]
+
+=== edit-distance/2 | 2 | لكل تعديل ثمن | Every edit has a price
+--- ar
+في لوحة مفاتيح الهاتف استبدال حرف أسهل من نسيانه، فلنعط كل عملية كلفتها. اكتب `solve(a, b, insert, delete, replace)` ترجع أقل **كلفة** لتحويل a إلى b.
+انتبه: الأعلى حذف واليسار إضافة. الخلط بينهما لا يظهر عندما تكون الكلفتان متساويتين.
+--- en
+On a phone keyboard, hitting the wrong letter happens more easily than skipping one, so let us give each operation its own cost. Write `solve(a, b, insert, delete, replace)` that returns the lowest **cost** of turning a into b.
+Careful: above means delete, left means insert. Mixing them up stays hidden when the two costs are equal.
+--- hint-ar
+العمود الأول `i * delete` والسطر الأول `j * insert`. وفي الداخل أضف إلى كل خانة كلفة عمليتها **قبل** أخذ الأصغر.
+--- hint-en
+The first column is `i * delete` and the first row is `j * insert`. Inside, add to each cell the cost of its own operation **before** taking the minimum.
+--- starter
+def solve(a, b, insert, delete, replace):
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    ...
+    return t[n][m]
+--- tests
+solve("tour", "store", 1, 1, 1) => 3
+solve("cat", "cut", 1, 1, 5) => 2
+solve("", "abc", 2, 9, 1) => 6
+solve("abc", "", 2, 9, 1) => 27
+solve("ab", "ab", 3, 3, 3) => 0
+solve("cat", "cart", 4, 1, 1) => 4
+--- solution
+def solve(a, b, insert, delete, replace):
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n + 1):
+        t[i][0] = i * delete
+    for j in range(m + 1):
+        t[0][j] = j * insert
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if a[i - 1] == b[j - 1]:
+                t[i][j] = t[i - 1][j - 1]
+            else:
+                t[i][j] = min(t[i - 1][j] + delete, t[i][j - 1] + insert, t[i - 1][j - 1] + replace)
+    return t[n][m]
+
+=== edit-distance/3 | 3 | حرفان بالعكس | Two letters swapped
+--- ar
+أشهر خطأ في الكتابة السريعة تبديل حرفين متجاورين: `form` بدل `from`. المسافة العادية تحسبه تعديلين، ونريده تعديلًا **واحدًا**.
+أضف عملية رابعة: إذا كان آخر حرفين من a هما آخر حرفين من b بالعكس، يمكن القفز من الخانة التي تبعد سطرين وعمودين بكلفة 1. اكتب `solve(a, b)` ترجع المسافة الجديدة.
+--- en
+The most common slip in fast typing is swapping two neighbouring letters: `form` instead of `from`. The ordinary distance counts that as two edits, and we want it to be **one**.
+Add a fourth operation: if the last two letters of a are the last two letters of b in reverse, you may jump from the cell two rows up and two columns left at a cost of 1. Write `solve(a, b)` that returns the new distance.
+--- hint-ar
+بعد حساب الخانة كالمعتاد: إذا كان `i > 1 and j > 1` و`a[i - 1] == b[j - 2]` و`a[i - 2] == b[j - 1]` فخذ الأصغر بينها وبين `t[i - 2][j - 2] + 1`.
+--- hint-en
+After computing the cell as usual: if `i > 1 and j > 1`, `a[i - 1] == b[j - 2]` and `a[i - 2] == b[j - 1]`, take the smaller of it and `t[i - 2][j - 2] + 1`.
+--- starter
+def solve(a, b):
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    ...
+    return t[n][m]
+--- tests
+solve("form", "from") => 1
+solve("teh", "the") => 1
+solve("cat", "cut") => 1
+solve("abcd", "badc") => 2
+solve("tour", "store") => 3
+solve("", "ab") => 2
+solve("aa", "aa") => 0
+--- solution
+def solve(a, b):
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n + 1):
+        t[i][0] = i
+    for j in range(m + 1):
+        t[0][j] = j
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if a[i - 1] == b[j - 1]:
+                t[i][j] = t[i - 1][j - 1]
+            else:
+                t[i][j] = 1 + min(t[i - 1][j], t[i][j - 1], t[i - 1][j - 1])
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                t[i][j] = min(t[i][j], t[i - 2][j - 2] + 1)
+    return t[n][m]

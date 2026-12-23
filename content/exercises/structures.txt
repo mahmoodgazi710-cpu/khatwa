@@ -1,0 +1,957 @@
+=== big-o/2 | 2 | المشترك بين قائمتين | What two lists share
+--- ar
+اكتب `solve(a, b)` ترجع العناصر الموجودة في القائمتين معًا، بترتيب ظهورها في `a` ودون تكرار.
+آخر فحص فيه 40 ألف عنصر في كل قائمة. كتابة `x in b` داخل الحلقة تمر على `b` كلها كل مرة، فيصبح الزمن `O(n²)`. المطلوب `O(n)`.
+--- en
+Write `solve(a, b)` that returns the elements found in both lists, in the order they appear in `a` and without repeats.
+The last test has 40 thousand elements in each list. Writing `x in b` inside the loop walks through all of `b` every time, which makes it `O(n²)`. Aim for `O(n)`.
+--- hint-ar
+حوّل `b` إلى `set` مرة واحدة قبل الحلقة، فيصبح فحص الوجود `O(1)`. ولمنع التكرار استعمل `set` ثانية لما أضفته.
+--- hint-en
+Turn `b` into a `set` once, before the loop, and membership checks become `O(1)`. Use a second `set` for what you already added, to avoid repeats.
+--- starter
+def solve(a, b):
+    result = []
+    ...
+    return result
+--- tests
+solve([1, 2, 3, 4], [4, 2, 9]) => [2, 4]
+solve([5, 5, 1, 5], [5, 1]) => [5, 1]
+solve([1, 2], []) => []
+solve([], [1]) => []
+len(solve(list(range(40000)), list(range(20000, 60000)))) => 20000
+--- solution
+def solve(a, b):
+    in_b = set(b)
+    added = set()
+    result = []
+    for x in a:
+        if x in in_b and x not in added:
+            added.add(x)
+            result.append(x)
+    return result
+
+=== big-o/3 | 3 | أطول سلسلة متتالية | Longest consecutive run
+--- ar
+اكتب `solve(nums)` ترجع طول أطول سلسلة أعداد متتالية القيمة موجودة في القائمة، مهما كان ترتيبها. في `[100, 4, 200, 1, 3, 2]` السلسلة هي 1، 2، 3، 4 والجواب 4.
+الترتيب أولًا يحتاج `O(n log n)`. المطلوب `O(n)`.
+--- en
+Write `solve(nums)` that returns the length of the longest run of consecutive values present in the list, in any order. In `[100, 4, 200, 1, 3, 2]` the run is 1, 2, 3, 4, so the answer is 4.
+Sorting first costs `O(n log n)`. Aim for `O(n)`.
+--- hint-ar
+ضع الأعداد في `set`. ابدأ العد فقط من عدد هو **بداية** سلسلة، أي أن `x - 1` غير موجود. هكذا يُزار كل عدد مرتين على الأكثر، مع أن في الكود حلقتين.
+--- hint-en
+Put the numbers in a `set`. Start counting only from a number that **begins** a run, meaning `x - 1` is missing. Each number is then visited at most twice, even though the code has two loops.
+--- starter
+def solve(nums):
+    values = set(nums)
+    best = 0
+    for x in values:
+        ...
+    return best
+--- tests
+solve([100, 4, 200, 1, 3, 2]) => 4
+solve([]) => 0
+solve([7]) => 1
+solve([1, 1, 2, 2]) => 2
+solve([-1, 0, 1, 5, 6]) => 3
+solve(list(range(50000, 0, -1))) => 50000
+--- solution
+def solve(nums):
+    values = set(nums)
+    best = 0
+    for x in values:
+        if x - 1 in values:
+            continue
+        length = 1
+        while x + length in values:
+            length += 1
+        best = max(best, length)
+    return best
+
+=== array/2 | 2 | الأصفار إلى الآخر | Zeros to the end
+--- ar
+اكتب `solve(a)` تنقل كل الأصفار إلى آخر القائمة، وتُبقي بقية الأعداد بترتيبها، ثم ترجع القائمة: `[0, 3, 0, 5]` تصبح `[3, 5, 0, 0]`.
+عدّل القائمة نفسها بمرور واحد، ولا تنشئ قائمة ثانية.
+--- en
+Write `solve(a)` that moves every zero to the end of the list, keeps the other numbers in order, and returns the list: `[0, 3, 0, 5]` becomes `[3, 5, 0, 0]`.
+Change the list itself in a single pass, without building a second one.
+--- hint-ar
+احتفظ بمتغير `write`: المكان الذي سيُكتب فيه العدد التالي غير الصفري. عندما تجد عددًا غير صفر بدّله مع الموجود في `write`، ثم زد `write`.
+--- hint-en
+Keep a variable `write`: the place where the next non-zero number goes. When you meet a non-zero number, swap it with what is at `write`, then move `write` forward.
+--- starter
+def solve(a):
+    write = 0
+    for read in range(len(a)):
+        ...
+    return a
+--- tests
+solve([0, 3, 0, 5]) => [3, 5, 0, 0]
+solve([1, 2]) => [1, 2]
+solve([0, 0]) => [0, 0]
+solve([]) => []
+solve([4, 0, -1, 0, 0, 7]) => [4, -1, 7, 0, 0, 0]
+[solve(a) is a for a in [[0, 1]]] => [True]
+--- solution
+def solve(a):
+    write = 0
+    for read in range(len(a)):
+        if a[read] != 0:
+            a[write], a[read] = a[read], a[write]
+            write += 1
+    return a
+
+=== array/3 | 3 | تدوير المصفوفة في مكانها | Rotate in place
+--- ar
+اكتب `solve(a, k)` تدوّر القائمة إلى اليمين `k` خانة، فما يخرج من آخرها يعود من أولها: `[1, 2, 3, 4, 5]` مع 2 تصبح `[4, 5, 1, 2, 3]`. قد تكون `k` أكبر من طول القائمة.
+عدّل القائمة نفسها وأرجعها، ودون قائمة ثانية. إزاحة الجميع خانة واحدة `k` مرة ستكون بطيئة جدًا في الفحص الأخير.
+--- en
+Write `solve(a, k)` that rotates the list to the right by `k` places, so what falls off the end comes back at the front: `[1, 2, 3, 4, 5]` with 2 becomes `[4, 5, 1, 2, 3]`. `k` may be larger than the list.
+Change the list itself and return it, without a second list. Shifting everything by one place `k` times is far too slow for the last test.
+--- hint-ar
+اعكس القائمة كلها، ثم اعكس أول `k` عناصر وحدها، ثم اعكس الباقي وحده. اكتب دالة مساعدة `flip(a, i, j)` تعكس جزءًا بالتبديل من طرفيه. وابدأ بـ `k = k % len(a)`، وانتبه للقائمة الفارغة.
+--- hint-en
+Reverse the whole list, then reverse the first `k` elements on their own, then the rest on its own. Write a helper `flip(a, i, j)` that reverses a part by swapping from both ends. Start with `k = k % len(a)`, and mind the empty list.
+--- starter
+def flip(a, i, j):
+    ...
+
+def solve(a, k):
+    ...
+    return a
+--- tests
+solve([1, 2, 3, 4, 5], 2) => [4, 5, 1, 2, 3]
+solve([1, 2, 3], 4) => [3, 1, 2]
+solve([1, 2, 3], 3) => [1, 2, 3]
+solve([], 5) => []
+solve([9], 1) => [9]
+solve(list(range(40000)), 20000)[:2] => [20000, 20001]
+[solve(a, 1) is a for a in [[1, 2]]] => [True]
+--- solution
+def flip(a, i, j):
+    while i < j:
+        a[i], a[j] = a[j], a[i]
+        i += 1
+        j -= 1
+
+def solve(a, k):
+    if not a:
+        return a
+    k = k % len(a)
+    flip(a, 0, len(a) - 1)
+    flip(a, 0, k - 1)
+    flip(a, k, len(a) - 1)
+    return a
+
+=== linked-list/2 | 2 | العقدة الوسطى | The middle node
+--- ar
+اكتب `middle(head)` ترجع قيمة العقدة الوسطى بمرور **واحد** ودون عدّ العقد أولًا. إذا كان العدد زوجيًا أرجع الثانية من الوسطين، وللقائمة الفارغة أرجع `None`.
+استعمل مؤشرين: كلما تقدّم الأول خطوة تقدّم الثاني خطوتين.
+--- en
+Write `middle(head)` that returns the value of the middle node in **one** pass, without counting the nodes first. If the number of nodes is even, return the second of the two middles. For an empty list return `None`.
+Use two pointers: whenever the first moves one step, the second moves two.
+--- hint-ar
+عندما يصل السريع إلى النهاية يكون البطيء في المنتصف تمامًا. شرط الحلقة: `while fast and fast.next`.
+--- hint-en
+When the fast pointer reaches the end, the slow one is exactly in the middle. The loop condition is `while fast and fast.next`.
+--- starter
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(values):
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)
+    return head
+
+def middle(head):
+    slow = head
+    fast = head
+    ...
+--- tests
+middle(build([1, 2, 3])) => 2
+middle(build([1, 2, 3, 4])) => 3
+middle(build([7])) => 7
+middle(build([7, 8])) => 8
+middle(build([])) => None
+--- solution
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(values):
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)
+    return head
+
+def middle(head):
+    slow = head
+    fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow.value if slow else None
+
+=== linked-list/3 | 3 | احذف من جهة النهاية | Remove from the end
+--- ar
+اكتب `remove_from_end(head, k)` تحذف العقدة رقم `k` من **النهاية**، حيث 1 هي الأخيرة، وترجع رأس القائمة. في 1، 2، 3، 4 مع k = 2 تُحذف 3. و`k` لا تتجاوز طول القائمة.
+المطلوب مرور واحد. انتبه: قد يكون المحذوف هو الرأس نفسه.
+--- en
+Write `remove_from_end(head, k)` that removes the node number `k` from the **end**, where 1 is the last node, and returns the head of the list. In 1, 2, 3, 4 with k = 2 the node 3 goes. `k` is never larger than the list.
+Do it in one pass. Careful: the node to remove may be the head itself.
+--- hint-ar
+ضع عقدة مساعدة قبل الرأس: `start = Node(None, head)`، فيصبح حذف الرأس حالة عادية. قدّم مؤشرًا `k` خطوات، ثم حرّك المؤشرين معًا حتى يقف المتقدم على آخر عقدة. المتأخر الآن **قبل** المحذوف مباشرة.
+--- hint-en
+Place a helper node before the head: `start = Node(None, head)`, and removing the head becomes an ordinary case. Move one pointer `k` steps ahead, then move both until the front one stands on the last node. The other is now right **before** the node to remove.
+--- starter
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(values):
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)
+    return head
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.value)
+        head = head.next
+    return out
+
+def remove_from_end(head, k):
+    start = Node(None, head)
+    ...
+    return start.next
+--- tests
+to_list(remove_from_end(build([1, 2, 3, 4]), 2)) => [1, 2, 4]
+to_list(remove_from_end(build([1, 2, 3, 4]), 1)) => [1, 2, 3]
+to_list(remove_from_end(build([1, 2, 3, 4]), 4)) => [2, 3, 4]
+to_list(remove_from_end(build([9]), 1)) => []
+--- solution
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(values):
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)
+    return head
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.value)
+        head = head.next
+    return out
+
+def remove_from_end(head, k):
+    start = Node(None, head)
+    front = start
+    back = start
+    for _ in range(k):
+        front = front.next
+    while front.next:
+        front = front.next
+        back = back.next
+    back.next = back.next.next
+    return start.next
+
+=== stack/2 | 2 | الجيران المتشابهون يختفون | Equal neighbours vanish
+--- ar
+في لعبة، إذا تجاور حرفان متشابهان اختفيا معًا، فيتجاور ما حولهما وقد يختفي أيضًا. اكتب `solve(text)` ترجع ما يبقى في النهاية: `"abbaca"` تختفي منها `bb` ثم `aa` فيبقى `"ca"`.
+المطلوب مرور واحد على النص.
+--- en
+In a game, two equal letters standing side by side vanish together. Their neighbours then touch and may vanish too. Write `solve(text)` that returns what is left at the end: in `"abbaca"` first `bb` goes, then `aa`, leaving `"ca"`.
+Do it in one pass over the text.
+--- hint-ar
+المكدس يحفظ ما بقي حتى الآن. قارن كل حرف جديد بالحرف الذي في القمة: إذا تشابها فاسحب، وإلا فأضف. وفي النهاية `"".join(stack)`.
+--- hint-en
+The stack holds what has survived so far. Compare each new letter with the top: if they match, pop, otherwise push. Finish with `"".join(stack)`.
+--- starter
+def solve(text):
+    stack = []
+    for ch in text:
+        ...
+    return "".join(stack)
+--- tests
+solve("abbaca") => "ca"
+solve("abc") => "abc"
+solve("aaa") => "a"
+solve("abccba") => ""
+solve("") => ""
+--- solution
+def solve(text):
+    stack = []
+    for ch in text:
+        if stack and stack[-1] == ch:
+            stack.pop()
+        else:
+            stack.append(ch)
+    return "".join(stack)
+
+=== stack/3 | 3 | متى يأتي يوم أدفأ؟ | When does it get warmer?
+--- ar
+عندك درجات حرارة أيام متتالية. اكتب `solve(temps)` ترجع لكل يوم عدد الأيام التي ينتظرها حتى يأتي يوم **أدفأ** منه، أو 0 إذا لم يأتِ. مثلًا `[20, 18, 19, 25]` تعطي `[3, 1, 1, 0]`.
+البحث إلى الأمام من كل يوم يحتاج `O(n²)`. المطلوب `O(n)` باستخدام مكدس.
+--- en
+You have the temperatures of consecutive days. Write `solve(temps)` that returns, for each day, how many days it waits until a **warmer** day comes, or 0 if none does. For example `[20, 18, 19, 25]` gives `[3, 1, 1, 0]`.
+Searching forward from every day costs `O(n²)`. Aim for `O(n)` using a stack.
+--- hint-ar
+ضع في المكدس أرقام الأيام التي ما زالت تنتظر. عندما يصل يوم جديد، اسحب من القمة كل يوم أبرد منه: هذا هو اليوم الأدفأ الذي كان ينتظره، والفرق بين الرقمين هو الجواب.
+--- hint-en
+Keep the numbers of the days still waiting in the stack. When a new day arrives, pop every colder day from the top: this is the warmer day it was waiting for, and the difference between the two numbers is its answer.
+--- starter
+def solve(temps):
+    wait = [0] * len(temps)
+    stack = []
+    for day, temp in enumerate(temps):
+        ...
+    return wait
+--- tests
+solve([20, 18, 19, 25]) => [3, 1, 1, 0]
+solve([30, 20, 10]) => [0, 0, 0]
+solve([10, 20, 30]) => [1, 1, 0]
+solve([15, 15, 16]) => [2, 1, 0]
+solve([]) => []
+solve(list(range(30000, 0, -1)) + [99999])[0] => 30000
+--- solution
+def solve(temps):
+    wait = [0] * len(temps)
+    stack = []
+    for day, temp in enumerate(temps):
+        while stack and temps[stack[-1]] < temp:
+            old = stack.pop()
+            wait[old] = day - old
+        stack.append(day)
+    return wait
+
+=== queue/2 | 2 | الطلبات الأخيرة | Recent requests
+--- ar
+يراقب خادم ضغط الزوار. اكتب `solve(times, window)` ترجع، عند وصول كل طلب، عدد الطلبات التي وصلت خلال آخر `window` ثانية، ومنها الطلب الحالي. الأوقات مرتبة تصاعديًا.
+الطلب الذي وصل في الوقت `t` ما زال محسوبًا ما دام `now - t < window`. مثلًا `[1, 2, 6]` مع 5 تعطي `[1, 2, 2]`.
+--- en
+A server watches its traffic. Write `solve(times, window)` that returns, at the arrival of each request, how many requests came in the last `window` seconds, counting the current one. The times are in ascending order.
+A request from time `t` still counts while `now - t < window`. For example `[1, 2, 6]` with 5 gives `[1, 2, 2]`.
+--- hint-ar
+أضف الوقت الجديد في آخر الطابور، ثم أخرج من الأمام كل ما صار قديمًا. الأقدم دائمًا في الأمام، فتوقف عند أول طلب ما زال صالحًا. طول الطابور هو الجواب.
+--- hint-en
+Append the new time at the back, then remove from the front everything that is too old. The oldest is always in front, so stop at the first one that still counts. The length of the queue is the answer.
+--- starter
+from collections import deque
+
+def solve(times, window):
+    recent = deque()
+    counts = []
+    for now in times:
+        ...
+    return counts
+--- tests
+solve([1, 2, 6], 5) => [1, 2, 2]
+solve([1, 2, 3], 10) => [1, 2, 3]
+solve([1, 10, 20], 5) => [1, 1, 1]
+solve([4, 4, 4], 1) => [1, 2, 3]
+solve([], 3) => []
+--- solution
+from collections import deque
+
+def solve(times, window):
+    recent = deque()
+    counts = []
+    for now in times:
+        recent.append(now)
+        while now - recent[0] >= window:
+            recent.popleft()
+        counts.append(len(recent))
+    return counts
+
+=== queue/3 | 3 | طابور من مكدسين | A queue from two stacks
+--- ar
+ابنِ كلاس `Queue` باستخدام قائمتين تُستعملان **كمكدسين فقط**: مسموح `append` و`pop()` دون رقم، وممنوع `pop(0)` و`insert` و`deque`.
+- `push(x)` تضيف في الخلف.
+- `pop()` تُخرج من الأمام وترجع القيمة، أو `None` إذا كان الطابور فارغًا.
+- `size()` ترجع عدد العناصر.
+--- en
+Build a class `Queue` using two lists used **as stacks only**: `append` and `pop()` without a number are allowed, `pop(0)`, `insert` and `deque` are not.
+- `push(x)` adds at the back.
+- `pop()` removes from the front and returns the value, or `None` if the queue is empty.
+- `size()` returns the number of elements.
+--- hint-ar
+الإضافة دائمًا في `inbox`. عند الإخراج: إذا كان `outbox` فارغًا فانقل إليه كل ما في `inbox` واحدًا واحدًا، فينقلب الترتيب ويصبح الأقدم في القمة. لا تنقل شيئًا إذا بقي في `outbox` عناصر.
+--- hint-en
+Always push into `inbox`. When popping: if `outbox` is empty, move everything from `inbox` into it one by one, which flips the order and puts the oldest on top. Move nothing while `outbox` still has elements.
+--- starter
+class Queue:
+    def __init__(self):
+        self.inbox = []
+        self.outbox = []
+
+    def push(self, x):
+        self.inbox.append(x)
+
+    def pop(self):
+        ...
+
+    def size(self):
+        ...
+
+def solve(steps):
+    q = Queue()
+    out = []
+    for s in steps:
+        if s == "pop":
+            out.append(q.pop())
+        else:
+            q.push(s)
+    return [out, q.size()]
+--- tests
+solve([1, 2, 3, "pop", "pop"]) => [[1, 2], 1]
+solve([1, 2, "pop", 3, "pop", "pop"]) => [[1, 2, 3], 0]
+solve(["pop"]) => [[None], 0]
+solve([1, "pop", "pop", 2, "pop"]) => [[1, None, 2], 0]
+solve([5, 6, "pop", 7, 8]) => [[5], 3]
+solve(list(range(30000)) + ["pop"] * 29999)[1] => 1
+--- solution
+class Queue:
+    def __init__(self):
+        self.inbox = []
+        self.outbox = []
+
+    def push(self, x):
+        self.inbox.append(x)
+
+    def pop(self):
+        if not self.outbox:
+            while self.inbox:
+                self.outbox.append(self.inbox.pop())
+        if not self.outbox:
+            return None
+        return self.outbox.pop()
+
+    def size(self):
+        return len(self.inbox) + len(self.outbox)
+
+def solve(steps):
+    q = Queue()
+    out = []
+    for s in steps:
+        if s == "pop":
+            out.append(q.pop())
+        else:
+            q.push(s)
+    return [out, q.size()]
+
+=== hash-table/2 | 2 | كلمات من الحروف نفسها | Group the anagrams
+--- ar
+اكتب `solve(words)` تجمع الكلمات المكوّنة من الحروف نفسها في مجموعة واحدة: `["eat", "tan", "tea", "nat"]` تعطي `[["eat", "tea"], ["tan", "nat"]]`.
+رتّب المجموعات حسب أول ظهور، والكلمات داخل كل مجموعة حسب ظهورها.
+--- en
+Write `solve(words)` that puts words made of the same letters into one group: `["eat", "tan", "tea", "nat"]` gives `[["eat", "tea"], ["tan", "nat"]]`.
+Order the groups by first appearance, and keep the words inside each group in their original order.
+--- hint-ar
+تحتاج مفتاحًا يتساوى لكل كلمات المجموعة: الحروف بعد ترتيبها، `"".join(sorted(word))`. القيمة هي قائمة الكلمات، و`setdefault(key, [])` تنشئها عند أول مرة.
+--- hint-en
+You need a key that is equal for every word in a group: the letters in sorted order, `"".join(sorted(word))`. The value is the list of words, and `setdefault(key, [])` creates it the first time.
+--- starter
+def solve(words):
+    groups = {}
+    for word in words:
+        ...
+    return list(groups.values())
+--- tests
+solve(["eat", "tan", "tea", "nat"]) => [["eat", "tea"], ["tan", "nat"]]
+solve(["abc"]) => [["abc"]]
+solve([]) => []
+solve(["aab", "abb", "aba"]) => [["aab", "aba"], ["abb"]]
+solve(["", "a", ""]) => [["", ""], ["a"]]
+--- solution
+def solve(words):
+    groups = {}
+    for word in words:
+        key = "".join(sorted(word))
+        groups.setdefault(key, []).append(word)
+    return list(groups.values())
+
+=== hash-table/3 | 3 | قاموسك الخاص | Your own dict
+--- ar
+ابنِ كلاس `HashMap` مفاتيحه أعداد صحيحة، **دون** استخدام `dict`. مكان المفتاح `key % len(self.table)`، وفي كل خانة قائمة أزواج `[key, value]`.
+- `put(key, value)` تضيف، أو تعدّل القيمة إذا كان المفتاح موجودًا.
+- `get(key)` ترجع القيمة أو `None`.
+- إذا صار عدد المفاتيح **أكبر** من عدد الخانات، ضاعف عدد الخانات ووزّع كل المفاتيح من جديد. البداية 4 خانات.
+--- en
+Build a class `HashMap` with whole-number keys, **without** using `dict`. A key belongs at `key % len(self.table)`, and each slot holds a list of `[key, value]` pairs.
+- `put(key, value)` adds the pair, or updates the value if the key exists.
+- `get(key)` returns the value or `None`.
+- When the number of keys becomes **greater** than the number of slots, double the slots and place every key again. Start with 4 slots.
+--- hint-ar
+عند التوسيع لا يكفي نسخ الخانات، لأن `key % 8` ليس مثل `key % 4`. احفظ الجدول القديم في متغير، وأنشئ جدولًا فارغًا أكبر، ثم ضع كل زوج في مكانه الجديد.
+--- hint-en
+When growing, copying the slots is not enough, because `key % 8` differs from `key % 4`. Keep the old table in a variable, create a larger empty one, then place every pair in its new slot.
+--- starter
+class HashMap:
+    def __init__(self):
+        self.table = [[] for _ in range(4)]
+        self.count = 0
+
+    def put(self, key, value):
+        ...
+
+    def get(self, key):
+        ...
+
+def solve(pairs, ask):
+    m = HashMap()
+    for key, value in pairs:
+        m.put(key, value)
+    return [[m.get(k) for k in ask], m.count, len(m.table)]
+--- tests
+solve([(1, "a"), (2, "b")], [1, 2, 3]) => [["a", "b", None], 2, 4]
+solve([(1, "a"), (1, "z")], [1]) => [["z"], 1, 4]
+solve([(0, "a"), (4, "b"), (8, "c")], [8, 4, 0]) => [["c", "b", "a"], 3, 4]
+solve([(1, "a"), (2, "b"), (3, "c"), (4, "d"), (5, "e")], [1, 5]) => [["a", "e"], 5, 8]
+solve([(i, i * i) for i in range(5000)], [4999]) => [[24990001], 5000, 8192]
+--- solution
+class HashMap:
+    def __init__(self):
+        self.table = [[] for _ in range(4)]
+        self.count = 0
+
+    def put(self, key, value):
+        bucket = self.table[key % len(self.table)]
+        for pair in bucket:
+            if pair[0] == key:
+                pair[1] = value
+                return
+        bucket.append([key, value])
+        self.count += 1
+        if self.count > len(self.table):
+            self.grow()
+
+    def grow(self):
+        old = self.table
+        self.table = [[] for _ in range(2 * len(old))]
+        for bucket in old:
+            for pair in bucket:
+                self.table[pair[0] % len(self.table)].append(pair)
+
+    def get(self, key):
+        for pair in self.table[key % len(self.table)]:
+            if pair[0] == key:
+                return pair[1]
+        return None
+
+def solve(pairs, ask):
+    m = HashMap()
+    for key, value in pairs:
+        m.put(key, value)
+    return [[m.get(k) for k in ask], m.count, len(m.table)]
+
+=== bst/2 | 2 | طريق البحث | The search path
+--- ar
+اكتب `path(node, value)` ترجع قائمة القيم التي مر بها البحث عن `value` من الجذر حتى يجدها أو يصل إلى فراغ. إذا وُجدت القيمة فهي آخر عنصر في القائمة.
+لا تزر إلا عقدة واحدة في كل مستوى.
+--- en
+Write `path(node, value)` that returns the list of values visited while searching for `value`, from the root until it is found or an empty place is reached. If the value is found it is the last item of the list.
+Visit only one node on each level.
+--- hint-ar
+لا تحتاج استدعاءً ذاتيًا هنا: حلقة `while node` تضيف القيمة الحالية، وتتوقف عند التساوي، وإلا تنتقل إلى اليسار أو اليمين.
+--- hint-en
+You do not need recursion here: a `while node` loop adds the current value, stops when it is equal, and otherwise moves left or right.
+--- starter
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+def insert(node, value):
+    if node is None:
+        return Node(value)
+    if value < node.value:
+        node.left = insert(node.left, value)
+    elif value > node.value:
+        node.right = insert(node.right, value)
+    return node
+
+def build(values):
+    root = None
+    for v in values:
+        root = insert(root, v)
+    return root
+
+def path(node, value):
+    visited = []
+    ...
+    return visited
+--- tests
+path(build([5, 2, 8, 1, 3]), 3) => [5, 2, 3]
+path(build([5, 2, 8, 1, 3]), 5) => [5]
+path(build([5, 2, 8, 1, 3]), 7) => [5, 8]
+path(None, 1) => []
+path(build([1, 2, 3, 4]), 4) => [1, 2, 3, 4]
+--- solution
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+def insert(node, value):
+    if node is None:
+        return Node(value)
+    if value < node.value:
+        node.left = insert(node.left, value)
+    elif value > node.value:
+        node.right = insert(node.right, value)
+    return node
+
+def build(values):
+    root = None
+    for v in values:
+        root = insert(root, v)
+    return root
+
+def path(node, value):
+    visited = []
+    while node:
+        visited.append(node.value)
+        if value == node.value:
+            break
+        node = node.left if value < node.value else node.right
+    return visited
+
+=== bst/3 | 3 | هل هي شجرة بحث حقًا؟ | Is it really a search tree?
+--- ar
+الأشجار هنا مبنية يدويًا، فقد تكون خاطئة. اكتب `is_bst(node)` ترجع `True` إذا كانت شجرة بحث صحيحة: **كل** ما في يسار العقدة أصغر منها، و**كل** ما في يمينها أكبر منها.
+لا يكفي أن تقارن كل عقدة بولديها. في الفحص الثاني كل ولد يبدو سليمًا، لكن 6 موجودة في يمين 8.
+--- en
+The trees here are built by hand, so they may be wrong. Write `is_bst(node)` that returns `True` if it is a valid search tree: **everything** on the left of a node is smaller, and **everything** on the right is larger.
+Comparing each node with its two children is not enough. In the second test every child looks fine, but 6 sits somewhere on the right of 8.
+--- hint-ar
+مرّر مع كل عقدة حدّين `low` و`high` يجب أن تقع بينهما. عند النزول يسارًا يصبح الحد الأعلى قيمة العقدة، وعند النزول يمينًا يصبح الحد الأدنى قيمتها. و`None` تعني: لا يوجد حد.
+--- hint-en
+Pass two limits, `low` and `high`, along with each node, and require its value to lie between them. Going left, the node's value becomes the upper limit. Going right, it becomes the lower limit. `None` means there is no limit.
+--- starter
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+def is_bst(node, low=None, high=None):
+    ...
+--- tests
+is_bst(Node(8, Node(3), Node(10))) => True
+is_bst(Node(8, Node(3), Node(10, Node(6), Node(14)))) => False
+is_bst(Node(8, Node(9))) => False
+is_bst(None) => True
+is_bst(Node(5, None, Node(5))) => False
+is_bst(Node(8, Node(3, Node(1), Node(6, Node(4), Node(7))), Node(10))) => True
+is_bst(Node(8, Node(3, None, Node(9)))) => False
+--- solution
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+def is_bst(node, low=None, high=None):
+    if node is None:
+        return True
+    if low is not None and node.value <= low:
+        return False
+    if high is not None and node.value >= high:
+        return False
+    return is_bst(node.left, low, node.value) and is_bst(node.right, node.value, high)
+
+=== avl/2 | 2 | دوران واحد | A single rotation
+--- ar
+الشجرة مكتوبة كـ tuple بالشكل `(left, value, right)` والفارغ `None`. اكتب:
+- `rotate_right(t)`: يصعد الولد **الأيسر** إلى مكان الجذر، ويصبح الجذر القديم ولده الأيمن.
+- `rotate_left(t)`: العكس تمامًا.
+يجب أن تبقى الشجرة شجرة بحث. الـ tuple لا يتغير، فأرجع واحدًا جديدًا.
+--- en
+The tree is written as a tuple `(left, value, right)`, and empty is `None`. Write:
+- `rotate_right(t)`: the **left** child rises to the root, and the old root becomes its right child.
+- `rotate_left(t)`: exactly the opposite.
+The result must still be a search tree. Tuples cannot change, so return a new one.
+--- hint-ar
+فكّك الشجرة خطوتين: `left, value, right = t` ثم `a, x, b = left`. الجزء `b` يقع بين `x` و`value`، فينتقل ليصبح يسار الجذر القديم.
+--- hint-en
+Unpack in two steps: `left, value, right = t`, then `a, x, b = left`. The part `b` lies between `x` and `value`, so it moves over to become the left side of the old root.
+--- starter
+def rotate_right(t):
+    left, value, right = t
+    a, x, b = left
+    return ...
+
+def rotate_left(t):
+    ...
+--- tests
+rotate_right(((None, 1, None), 2, None)) => (None, 1, (None, 2, None))
+rotate_left((None, 1, (None, 2, None))) => ((None, 1, None), 2, None)
+rotate_right((((None, 1, None), 2, (None, 3, None)), 4, (None, 5, None))) => ((None, 1, None), 2, ((None, 3, None), 4, (None, 5, None)))
+rotate_left(rotate_right((((None, 1, None), 2, None), 3, None))) => (((None, 1, None), 2, None), 3, None)
+--- solution
+def rotate_right(t):
+    left, value, right = t
+    a, x, b = left
+    return (a, x, (b, value, right))
+
+def rotate_left(t):
+    left, value, right = t
+    b, y, c = right
+    return ((left, value, b), y, c)
+
+=== avl/3 | 3 | الحالات الأربع | The four cases
+--- ar
+اكتب `insert(t, value)` تضيف قيمة إلى شجرة AVL مكتوبة كـ tuple، وترجع شجرة جديدة متوازنة. الدوال `height` و`rotate_right` و`rotate_left` جاهزة. القيمة الموجودة لا تُضاف مرة ثانية.
+بعد الإضافة احسب الفرق بين ارتفاعي اليسار واليمين. إذا تجاوز 1 فهناك أربع حالات: يسار يسار، ويسار يمين، ويمين يمين، ويمين يسار.
+--- en
+Write `insert(t, value)` that adds a value to an AVL tree written as a tuple and returns a new balanced tree. The functions `height`, `rotate_right` and `rotate_left` are ready. A value already in the tree is not added again.
+After inserting, compare the heights of the left and right sides. If they differ by more than 1 there are four cases: left left, left right, right right and right left.
+--- hint-ar
+أضف أولًا كما في شجرة بحث عادية، ثم أصلح. إذا ثقل اليسار وكانت القيمة أكبر من قيمة الولد الأيسر (حالة يسار يمين) فدوّر الولد إلى اليسار أولًا، ثم دوّر الجذر إلى اليمين.
+--- hint-en
+Insert first as in a plain search tree, then repair. If the left side is heavy and the value is greater than the left child's value (the left right case), rotate that child left first, then rotate the root right.
+--- starter
+def height(t):
+    return 0 if t is None else 1 + max(height(t[0]), height(t[2]))
+
+def rotate_right(t):
+    (a, x, b), value, right = t
+    return (a, x, (b, value, right))
+
+def rotate_left(t):
+    left, value, (b, y, c) = t
+    return ((left, value, b), y, c)
+
+def insert(t, value):
+    if t is None:
+        return (None, value, None)
+    left, v, right = t
+    if value < v:
+        left = insert(left, value)
+    elif value > v:
+        right = insert(right, value)
+    return (left, v, right)
+
+def solve(values):
+    t = None
+    for value in values:
+        t = insert(t, value)
+    return t
+--- tests
+solve([3, 2, 1]) => ((None, 1, None), 2, (None, 3, None))
+solve([1, 2, 3]) => ((None, 1, None), 2, (None, 3, None))
+solve([3, 1, 2]) => ((None, 1, None), 2, (None, 3, None))
+solve([1, 3, 2]) => ((None, 1, None), 2, (None, 3, None))
+solve([]) => None
+solve([5, 5]) => (None, 5, None)
+height(solve(range(1, 128))) => 7
+--- solution
+def height(t):
+    return 0 if t is None else 1 + max(height(t[0]), height(t[2]))
+
+def rotate_right(t):
+    (a, x, b), value, right = t
+    return (a, x, (b, value, right))
+
+def rotate_left(t):
+    left, value, (b, y, c) = t
+    return ((left, value, b), y, c)
+
+def insert(t, value):
+    if t is None:
+        return (None, value, None)
+    left, v, right = t
+    if value < v:
+        left = insert(left, value)
+    elif value > v:
+        right = insert(right, value)
+    diff = height(left) - height(right)
+    if diff > 1:
+        if value > left[1]:
+            left = rotate_left(left)
+        return rotate_right((left, v, right))
+    if diff < -1:
+        if value < right[1]:
+            right = rotate_right(right)
+        return rotate_left((left, v, right))
+    return (left, v, right)
+
+def solve(values):
+    t = None
+    for value in values:
+        t = insert(t, value)
+    return t
+
+=== heap/2 | 2 | العدد رقم k من الأكبر | The k-th largest
+--- ar
+اكتب `solve(nums, k)` ترجع العدد رقم `k` من جهة الأكبر: في `[3, 9, 5, 9]` مع k = 2 الجواب 9، ومع k = 3 الجواب 5.
+تخيّل أن الأعداد ملايين تصل واحدًا بعد واحد. لا ترتبها، بل احتفظ بكومة فيها `k` أعداد فقط.
+--- en
+Write `solve(nums, k)` that returns the `k`-th number counting from the largest: in `[3, 9, 5, 9]` with k = 2 the answer is 9, and with k = 3 it is 5.
+Imagine millions of numbers arriving one by one. Do not sort them, keep a heap with only `k` numbers.
+--- hint-ar
+أضف كل عدد إلى كومة الأصغر، وإذا زاد حجمها عن `k` فاسحب الأصغر. في النهاية تبقى أكبر `k` أعداد، وأصغرها في القمة هو الجواب.
+--- hint-en
+Push every number onto a min-heap, and when it holds more than `k`, pop the smallest. At the end the `k` largest remain, and the smallest of them, at the top, is the answer.
+--- starter
+import heapq
+
+def solve(nums, k):
+    heap = []
+    for x in nums:
+        ...
+    return heap[0]
+--- tests
+solve([3, 9, 5, 9], 2) => 9
+solve([3, 9, 5, 9], 3) => 5
+solve([4], 1) => 4
+solve([-1, -7, -3], 3) => -7
+solve(list(range(20000)), 10) => 19990
+--- solution
+import heapq
+
+def solve(nums, k):
+    heap = []
+    for x in nums:
+        heapq.heappush(heap, x)
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return heap[0]
+
+=== heap/3 | 3 | الوسيط المتجدد | The running median
+--- ar
+**الوسيط** هو العدد الذي يقع في المنتصف بعد الترتيب، وإذا كان العدد زوجيًا فخذ هنا **الأصغر** من الاثنين الأوسطين.
+اكتب `solve(nums)` ترجع الوسيط بعد وصول كل عدد: `[5, 2, 8, 1]` تعطي `[5, 2, 5, 2]`. إعادة الترتيب كل مرة بطيئة، فاستعمل كومتين: النصف الأصغر والنصف الأكبر.
+--- en
+The **median** is the number in the middle after sorting. When the count is even, take the **smaller** of the two middle numbers here.
+Write `solve(nums)` that returns the median after each number arrives: `[5, 2, 8, 1]` gives `[5, 2, 5, 2]`. Sorting again every time is slow, so use two heaps: the smaller half and the larger half.
+--- hint-ar
+`heapq` تعطي الأصغر فقط، فخزّن أعداد النصف الأصغر بإشارة سالبة حتى يصبح أكبرها في القمة. مرّر العدد الجديد عبر `low` ثم انقل أكبرها إلى `high`، وإذا صارت `high` أطول فأعد أصغرها إلى `low`.
+--- hint-en
+`heapq` only gives the smallest, so store the smaller half with a minus sign to bring its largest to the top. Pass each new number through `low`, move the largest of `low` to `high`, and if `high` becomes longer, move its smallest back to `low`.
+--- starter
+import heapq
+
+def solve(nums):
+    low = []
+    high = []
+    medians = []
+    for x in nums:
+        ...
+        medians.append(-low[0] if low else None)
+    return medians
+--- tests
+solve([5, 2, 8, 1]) => [5, 2, 5, 2]
+solve([1, 2, 3, 4, 5]) => [1, 1, 2, 2, 3]
+solve([7]) => [7]
+solve([]) => []
+solve([3, 3, 3]) => [3, 3, 3]
+solve([-1, -5, 4]) => [-1, -5, -1]
+solve(list(range(20000)))[-1] => 9999
+--- solution
+import heapq
+
+def solve(nums):
+    low = []
+    high = []
+    medians = []
+    for x in nums:
+        heapq.heappush(low, -x)
+        heapq.heappush(high, -heapq.heappop(low))
+        if len(high) > len(low):
+            heapq.heappush(low, -heapq.heappop(high))
+        medians.append(-low[0] if low else None)
+    return medians
+
+=== graph/2 | 2 | من الذي يثق به الجميع؟ | Who does everyone trust?
+--- ar
+في قرية أشخاص أرقامهم من 1 إلى n. الزوج `(a, b)` يعني أن a يثق بـ b، وهذه حافة **موجّهة**. القاضي هو الشخص الذي يثق به كل الآخرين، وهو لا يثق بأحد.
+اكتب `solve(n, trust)` ترجع رقم القاضي، أو `-1` إذا لم يوجد. لا تتكرر الأزواج.
+--- en
+A village has people numbered 1 to n. The pair `(a, b)` means a trusts b, which is a **directed** edge. The judge is the person everyone else trusts, and who trusts nobody.
+Write `solve(n, trust)` that returns the judge's number, or `-1` if there is none. Pairs are never repeated.
+--- hint-ar
+لكل شخص عدّادان: كم حافة تدخل إليه وكم حافة تخرج منه. القاضي يدخل إليه `n - 1` ويخرج منه 0.
+--- hint-en
+Keep two counters per person: how many edges come in and how many go out. The judge has `n - 1` coming in and 0 going out.
+--- starter
+def solve(n, trust):
+    coming = [0] * (n + 1)
+    going = [0] * (n + 1)
+    ...
+    return -1
+--- tests
+solve(3, [(1, 3), (2, 3)]) => 3
+solve(3, [(1, 3), (2, 3), (3, 1)]) => -1
+solve(1, []) => 1
+solve(2, []) => -1
+solve(4, [(1, 2), (3, 2), (4, 2), (1, 3)]) => 2
+--- solution
+def solve(n, trust):
+    coming = [0] * (n + 1)
+    going = [0] * (n + 1)
+    for a, b in trust:
+        going[a] += 1
+        coming[b] += 1
+    for person in range(1, n + 1):
+        if coming[person] == n - 1 and going[person] == 0:
+            return person
+    return -1
+
+=== graph/3 | 3 | شخص قد تعرفه | People you may know
+--- ar
+تقترح شبكة اجتماعية صديقًا جديدًا: شخص **ليس** صديقك، وله معك أكبر عدد من الأصدقاء المشتركين.
+اكتب `solve(edges, person)` حيث كل حافة صداقة في الاتجاهين. أرجع اسم المقترح، وعند التعادل الأول أبجديًا، أو `None` إذا لم يوجد أحد بينكما صديق مشترك.
+--- en
+A social network suggests a new friend: someone who is **not** your friend yet and shares the most friends with you.
+Write `solve(edges, person)`, where every edge is a friendship in both directions. Return the suggested name, the alphabetically first one on a tie, or `None` if nobody shares a friend with you.
+--- hint-ar
+ابنِ قاموس الجيران أولًا. ثم مرّ على كل صديق، وعلى كل أصدقائه: من ليس أنت وليس صديقك زد عدّاده واحدًا. عدد مرات الوصول إلى الشخص هو عدد الأصدقاء المشتركين.
+--- hint-en
+Build the neighbour dict first. Then go through each friend and each of their friends: for anyone who is not you and not your friend, add one to a counter. The number of times you reach a person is the number of shared friends.
+--- starter
+def solve(edges, person):
+    graph = {}
+    for a, b in edges:
+        graph.setdefault(a, set()).add(b)
+        graph.setdefault(b, set()).add(a)
+    shared = {}
+    ...
+--- tests
+solve([("Ali", "Mona"), ("Mona", "Sara")], "Ali") => "Sara"
+solve([("Ali", "B"), ("Ali", "C"), ("B", "Y"), ("B", "Z"), ("C", "Z")], "Ali") => "Z"
+solve([("Ali", "B"), ("B", "Z"), ("B", "Y")], "Ali") => "Y"
+solve([("Ali", "Mona")], "Ali") => None
+solve([("A", "B"), ("B", "C"), ("C", "A")], "A") => None
+solve([("A", "B")], "X") => None
+--- solution
+def solve(edges, person):
+    graph = {}
+    for a, b in edges:
+        graph.setdefault(a, set()).add(b)
+        graph.setdefault(b, set()).add(a)
+    shared = {}
+    friends = graph.get(person, set())
+    for friend in friends:
+        for other in graph[friend]:
+            if other != person and other not in friends:
+                shared[other] = shared.get(other, 0) + 1
+    best = None
+    for name in sorted(shared):
+        if best is None or shared[name] > shared[best]:
+            best = name
+    return best

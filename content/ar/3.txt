@@ -1,0 +1,734 @@
+=== big-o | قياس السرعة: Big-O | 9 | 2
+goal: تقارن بين حلّين دون تشغيلهما.
+viz: bigo
+--- idea
+الثواني مقياس مضلل، لأنها تختلف من جهاز لآخر. نسأل بدلًا من ذلك: إذا **تضاعفت** البيانات، كيف يزداد عدد الخطوات؟
+- `O(1)` ثابت: قراءة عنصر من قائمة بمكانه.
+- `O(log n)` نستبعد النصف كل مرة: مليون عنصر في 20 خطوة تقريبًا.
+- `O(n)` نمر على كل عنصر مرة.
+- `O(n log n)` أفضل خوارزميات الترتيب العامة.
+- `O(n²)` حلقة داخل حلقة: 1000 عنصر تعني مليون خطوة.
+نهمل الثوابت: `3n + 5` نكتبها `O(n)`، لأن شكل النمو هو ما يهم عند الأعداد الكبيرة.
+ونحسب **الذاكرة الإضافية** بنفس الطريقة.
+--- code
+def constant(nums):
+    return nums[0]
+
+def linear(nums):
+    total = 0
+    for x in nums:
+        total += x
+    return total
+
+def quadratic(nums):
+    pairs = 0
+    for a in nums:
+        for b in nums:
+            pairs += 1
+    return pairs
+--- tip
+حلقتان **متتاليتان** تعطيان O(n)، وحلقتان **متداخلتان** تعطيان O(n²).
+--- task
+الدالة الجاهزة تفحص وجود تكرار بحلقتين متداخلتين. اكتبها بزمن `O(n)` باستخدام `set`.
+--- starter
+def solve(nums):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] == nums[j]:
+                return True
+    return False
+--- tests
+solve([1, 2, 1]) => True
+solve([1, 2, 3]) => False
+solve(list(range(60000))) => False
+--- hint
+احفظ ما رأيته في `seen = set()`. الفحص `x in seen` زمنه O(1) في المتوسط.
+--- solution
+def solve(nums):
+    seen = set()
+    for x in nums:
+        if x in seen:
+            return True
+        seen.add(x)
+    return False
+--- quiz
+? ما تعقيد حلقة من 1 إلى n بداخلها حلقة من 1 إلى n؟
+- O(n)
+- O(2n)
++ O(n²)
+! لكل دورة خارجية n دورة داخلية.
+? تضاعفت البيانات فزادت خطوات خوارزمية خطوة واحدة فقط. ما تعقيدها؟
++ O(log n)
+- O(n)
+- O(1)
+! التضاعف يضيف عملية تنصيف واحدة.
+? تعقيد 5n + 100 هو:
++ O(n)
+- O(5n + 100)
+- O(1)
+! نهمل الثوابت.
+
+=== array | المصفوفة | 7 | 2
+goal: تفهم لماذا القراءة سريعة والإضافة في الوسط بطيئة.
+viz: array-insert
+--- idea
+**المصفوفة** (array) خانات متلاصقة في الذاكرة، مثل مقاعد سينما مرقمة. لأنها متلاصقة يستطيع الحاسوب حساب مكان أي خانة مباشرة، فالقراءة `O(1)`.
+لكن لإدخال شخص في وسط الصف على كل من بعده أن يتحرك مقعدًا. لهذا الإضافة في الوسط `O(n)`.
+نبدأ الإزاحة من **الآخر**، حتى لا نكتب فوق قيمة لم ننقلها بعد.
+- الإضافة في النهاية: `O(1)` في المتوسط.
+- الإضافة أو الحذف في البداية: `O(n)`، وهو الأسوأ.
+`list` في Python مصفوفة تكبر وحدها: عندما تمتلئ تحجز مكانًا أكبر وتنقل إليه.
+--- code
+def insert(a, pos, value):
+    a.append(None)
+    i = len(a) - 1
+    while i > pos:
+        a[i] = a[i - 1]
+        i -= 1
+    a[pos] = value
+    return a
+--- tip
+`nums.insert(0, x)` داخل حلقة طويلة يحوّل برنامجك إلى O(n²) دون أن تلاحظ.
+--- task
+اكتب `solve(a, pos)` تحذف العنصر في المكان `pos` بإزاحة ما بعده لليسار، ثم `a.pop()` لحذف الأخير، وترجع القائمة. لا تستخدم `del` أو `remove`.
+--- starter
+def solve(a, pos):
+    ...
+    a.pop()
+    return a
+--- tests
+solve([1, 2, 3, 4], 1) => [1, 3, 4]
+solve([5], 0) => []
+solve([7, 8], 1) => [7]
+--- hint
+`for i in range(pos, len(a) - 1): a[i] = a[i + 1]`
+--- solution
+def solve(a, pos):
+    for i in range(pos, len(a) - 1):
+        a[i] = a[i + 1]
+    a.pop()
+    return a
+--- quiz
+? لماذا قراءة a[500] سريعة؟
++ لأن مكانها يُحسب مباشرة
+- لأنها محفوظة في قاموس
+- لأن Python يمر على 500 عنصر بسرعة
+! العنوان = البداية + 500 × حجم الخانة.
+? أي عملية هي الأبطأ على مصفوفة كبيرة؟
+- قراءة عنصر
+- الإضافة في النهاية
++ الإضافة في البداية
+! كل العناصر تتحرك.
+
+=== linked-list | القائمة المترابطة | 9 | 2
+goal: تربط العقد بمؤشرات، وتضيف وتحذف دون إزاحة.
+viz: linked-list
+--- idea
+في لعبة البحث عن الكنز كل ورقة تدلك على مكان التالية. **القائمة المترابطة** (linked list) كذلك: كل **عقدة** تحمل قيمة وسهمًا `next` إلى العقدة التي بعدها.
+العقد ليست متلاصقة، فلا يوجد إزاحة. لإضافة عقدة نغيّر سهمين فقط:
+- أولًا: العقدة الجديدة تشير إلى التالية.
+- ثانيًا: العقدة السابقة تشير إلى الجديدة.
+**الترتيب مهم**: لو غيّرت السهم الثاني أولًا لضاع الطريق إلى بقية القائمة.
+الثمن: للوصول إلى العنصر رقم 500 يجب أن تمر على كل ما قبله، `O(n)`.
+--- code
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def insert_after(head, target, value):
+    node = head
+    while node is not None and node.value != target:
+        node = node.next
+    if node is None:
+        return head
+    new = Node(value)
+    new.next = node.next
+    node.next = new
+    return head
+--- tip
+افحص `None` دائمًا قبل قراءة `.next`، وإلا ظهر `AttributeError: 'NoneType'`.
+--- task
+اكتب `reverse(head)` تعكس اتجاه الأسهم وترجع الرأس الجديد. الدالتان المساعدتان جاهزتان.
+--- starter
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(values):
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)
+    return head
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.value)
+        head = head.next
+    return out
+
+def reverse(head):
+    prev = None
+    ...
+    return prev
+--- tests
+to_list(reverse(build([1, 2, 3]))) => [3, 2, 1]
+to_list(reverse(build([]))) => []
+to_list(reverse(build([7]))) => [7]
+--- hint
+في كل دورة: احفظ التالي، اقلب السهم إلى `prev`، ثم تقدم بالاثنين.
+--- solution
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(values):
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)
+    return head
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.value)
+        head = head.next
+    return out
+
+def reverse(head):
+    prev = None
+    while head:
+        after = head.next
+        head.next = prev
+        prev = head
+        head = after
+    return prev
+--- quiz
+? ما أول سهم نضبطه عند إدخال عقدة جديدة؟
++ سهم العقدة الجديدة إلى التالية
+- سهم العقدة السابقة إلى الجديدة
+- لا يهم الترتيب
+! حتى لا نفقد بقية القائمة.
+? متى تتفوق القائمة المترابطة على المصفوفة؟
++ عند الإضافة بجانب عقدة نعرفها
+- عند القراءة بالمكان
+- عند البحث عن قيمة
+! الإضافة تغيّر سهمين فقط.
+
+=== stack | المكدس | 8 | 2
+goal: تستخدم «آخر من دخل أول من خرج» لحل مسألة الأقواس.
+viz: stack
+--- idea
+كومة صحون: تضع الصحن فوق، وتأخذ من فوق. آخر صحن وضعته هو أول ما تأخذه. هذا هو **المكدس** (stack)، وقاعدته LIFO.
+- `push` ضع في القمة، وفي Python هي `append`.
+- `pop` خذ من القمة.
+- `peek` انظر إلى القمة دون أخذها: `s[-1]`.
+وكلها `O(1)`. تجده في زر التراجع Ctrl+Z، وزر الرجوع في المتصفح، واستدعاء الدوال.
+**فحص الأقواس**: كلما رأيت قوسًا مفتوحًا ضعه في المكدس. وكلما رأيت قوسًا مغلقًا يجب أن يطابق القمة، لأن آخر قوس فُتح يجب أن يُغلق أولًا.
+--- code
+def balanced(text):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in text:
+        if ch in "([{":
+            stack.append(ch)
+        elif ch in pairs:
+            if not stack or stack[-1] != pairs[ch]:
+                return False
+            stack.pop()
+    return not stack
+--- tip
+لا تنسَ الفحص الأخير: إذا بقي شيء في المكدس فهناك قوس لم يُغلق.
+--- task
+اكتب `solve(tokens)` تحسب تعبيرًا بصيغة postfix، حيث تأتي العملية بعد العددين. مثلًا `["2", "3", "+"]` تعني 2 + 3. العمليات: `+ - *`.
+--- starter
+def solve(tokens):
+    stack = []
+    for t in tokens:
+        ...
+    return stack.pop()
+--- tests
+solve(["2", "3", "+"]) => 5
+solve(["5", "1", "-", "2", "*"]) => 8
+solve(["7"]) => 7
+--- hint
+عند العدد: push. عند العملية: اسحب b ثم a، واحسب، وأرجع الناتج إلى المكدس. انتبه لترتيب الطرح.
+--- solution
+def solve(tokens):
+    stack = []
+    for t in tokens:
+        if t in ("+", "-", "*"):
+            b = stack.pop()
+            a = stack.pop()
+            if t == "+":
+                stack.append(a + b)
+            elif t == "-":
+                stack.append(a - b)
+            else:
+                stack.append(a * b)
+        else:
+            stack.append(int(t))
+    return stack.pop()
+--- quiz
+? أدخلنا 1 ثم 2 ثم 3 في مكدس. ماذا يخرج أولًا؟
+- 1
+- 2
++ 3
+! آخر من دخل أول من خرج.
+? لماذا "(]" غير متوازن رغم أن عدد المفتوح يساوي عدد المغلق؟
++ لأن النوعين مختلفان
+- لأن الطول زوجي
+- هو متوازن فعلًا
+! القوس المغلق يجب أن يطابق نوع القمة.
+
+=== queue | الطابور | 7 | 2
+goal: تخدم العناصر بترتيب وصولها دون إزاحة.
+viz: queue
+--- idea
+طابور المخبز: من يصل أولًا يُخدم أولًا. هذا هو **الطابور** (queue)، وقاعدته FIFO.
+- `enqueue` الدخول من الخلف.
+- `dequeue` الخروج من الأمام.
+لو استعملنا `list` وحذفنا من الأمام بـ `pop(0)` لتحرك كل من في الصف: `O(n)`. لذلك نستخدم `deque` من مكتبة `collections`، والعمليتان فيه `O(1)`.
+تجده في طباعة الملفات، ورسائل الدردشة، وفي خوارزمية BFS التي ستأتي لاحقًا.
+--- code
+from collections import deque
+
+def serve(names):
+    line = deque()
+    for name in names:
+        line.append(name)
+    order = []
+    while line:
+        person = line.popleft()
+        order.append(person)
+    return order
+--- tip
+`deque` تسمح بالإضافة والحذف من الطرفين: `appendleft` و`pop` أيضًا.
+--- task
+لعبة: ينتقل الواقف في الأمام إلى الخلف `k` مرة، ثم يخرج من صار في الأمام. يتكرر ذلك حتى يبقى شخص واحد. اكتب `solve(names, k)` ترجع اسمه.
+--- starter
+from collections import deque
+
+def solve(names, k):
+    line = deque(names)
+    while len(line) > 1:
+        ...
+    return line[0]
+--- tests
+solve(["a", "b", "c"], 1) => "c"
+solve(["x"], 5) => "x"
+solve(["a", "b", "c", "d"], 0) => "d"
+--- hint
+`line.append(line.popleft())` تنقل الأول إلى الخلف. كررها k مرة، ثم `popleft()`.
+--- solution
+from collections import deque
+
+def solve(names, k):
+    line = deque(names)
+    while len(line) > 1:
+        for _ in range(k):
+            line.append(line.popleft())
+        line.popleft()
+    return line[0]
+--- quiz
+? دخل A ثم B ثم C. من يخرج أولًا؟
++ A
+- B
+- C
+! أول من دخل أول من خرج.
+? لماذا نفضّل deque على list للطابور؟
++ الحذف من الأمام O(1)
+- لأنها ترتب العناصر
+- لأنها تمنع التكرار
+! في list تتحرك كل العناصر.
+
+=== hash-table | جدول التجزئة | 9 | 2
+goal: تفهم كيف يجد القاموس المفتاح مباشرة، وماذا يحدث عند التصادم.
+viz: hash
+--- idea
+تخيّل خزائن مرقمة، ومعادلة تحوّل الاسم إلى رقم خزانة. لتجد أغراض «سارة» تحسب المعادلة وتذهب مباشرة. هذه فكرة **جدول التجزئة** (hash table)، وهو ما يعمل داخل `dict` و`set`.
+**دالة التجزئة** تحول المفتاح إلى عدد، ثم نأخذ الباقي على عدد الخانات: `key % size`.
+قد يحصل مفتاحان على نفس الخانة، وهذا **تصادم** (collision). الحل هنا: كل خانة تحمل سلسلة صغيرة، ونقارن المفاتيح داخلها.
+إذا امتلأ الجدول طالت السلاسل وبطؤ البحث، لذلك يُكبَّر الجدول ويُعاد توزيع المفاتيح.
+- المتوسط: `O(1)`.
+- أسوأ حالة، إذا اجتمع الكل في خانة واحدة: `O(n)`.
+--- code
+def put(table, key):
+    index = key % len(table)
+    bucket = table[index]
+    if key in bucket:
+        return index
+    bucket.append(key)
+    return index
+
+def build(keys, size=5):
+    table = [[] for _ in range(size)]
+    for key in keys:
+        put(table, key)
+    return table
+--- tip
+المفتاح يجب أن يكون ثابتًا لا يتغير: نص، عدد، أو tuple. القائمة لا تصلح مفتاحًا.
+--- task
+اكتب `solve(nums, target)` ترجع `[i, j]` لمكاني عددين مجموعهما `target`، حيث i أصغر من j، أو `[]` إذا لم يوجد. المطلوب مرور واحد فقط.
+--- starter
+def solve(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        ...
+    return []
+--- tests
+solve([2, 7, 11], 9) => [0, 1]
+solve([3, 3], 6) => [0, 1]
+solve([1, 2], 10) => []
+--- hint
+اسأل: هل رأيت `target - x` من قبل؟ إذا لا، احفظ `seen[x] = i`.
+--- solution
+def solve(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        need = target - x
+        if need in seen:
+            return [seen[need], i]
+        seen[x] = i
+    return []
+--- quiz
+? حجم الجدول 5. في أي خانة المفتاح 17؟
+- 3
++ 2
+- 5
+! 17 % 5 = 2.
+? ما هو التصادم؟
++ مفتاحان مختلفان في نفس الخانة
+- حذف مفتاح
+- امتلاء الذاكرة
+! المفتاحان يبقيان معًا داخل سلسلة الخانة.
+
+=== bst | شجرة البحث الثنائية | 10 | 2
+goal: تضيف وتبحث باستبعاد فرع كامل من الشجرة في كل خطوة.
+viz: bst
+--- idea
+**الشجرة** (tree) عقد متفرعة: في الأعلى **الجذر**، ولكل عقدة أبناء، والعقدة بلا أبناء هي **ورقة**.
+**شجرة البحث الثنائية** (BST) لها قاعدة واحدة عند كل عقدة: **الأصغر إلى اليسار، والأكبر إلى اليمين**.
+للبحث عن قيمة ابدأ من الجذر واسأل: أصغر أم أكبر؟ وانزل في اتجاه واحد فقط، فتستبعد الجهة الأخرى كلها.
+الإضافة هي بحث ينتهي بمكان فارغ، فنضع العقدة هناك.
+زيارة اليسار، ثم العقدة، ثم اليمين تسمى **inorder** وتعطي القيم مرتبة.
+السرعة تساوي ارتفاع الشجرة: `O(log n)` إذا كانت متوازنة. لكن إضافة `1, 2, 3, 4` بالترتيب تصنع خطًا طويلًا: `O(n)`. جرّبها في خطوة «شاهد».
+--- code
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+def insert(node, value):
+    if node is None:
+        return Node(value)
+    if value < node.value:
+        node.left = insert(node.left, value)
+    elif value > node.value:
+        node.right = insert(node.right, value)
+    return node
+--- tip
+القاعدة تشمل **كل** ما تحت اليسار، وليس الابن المباشر فقط.
+--- task
+اكتب `inorder(node)` ترجع قائمة القيم مرتبة.
+--- starter
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+def insert(node, value):
+    if node is None:
+        return Node(value)
+    if value < node.value:
+        node.left = insert(node.left, value)
+    elif value > node.value:
+        node.right = insert(node.right, value)
+    return node
+
+def build(values):
+    root = None
+    for v in values:
+        root = insert(root, v)
+    return root
+
+def inorder(node):
+    ...
+--- tests
+inorder(build([5, 2, 8, 1])) => [1, 2, 5, 8]
+inorder(None) => []
+inorder(build([3])) => [3]
+--- hint
+إذا كانت العقدة `None` فأرجع `[]`، وإلا: `inorder(left) + [value] + inorder(right)`.
+--- solution
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+def insert(node, value):
+    if node is None:
+        return Node(value)
+    if value < node.value:
+        node.left = insert(node.left, value)
+    elif value > node.value:
+        node.right = insert(node.right, value)
+    return node
+
+def build(values):
+    root = None
+    for v in values:
+        root = insert(root, v)
+    return root
+
+def inorder(node):
+    if node is None:
+        return []
+    return inorder(node.left) + [node.value] + inorder(node.right)
+--- quiz
+? الجذر 50. أين نضع 30؟
++ في جهة اليسار
+- في جهة اليمين
+- مكان الجذر
+! 30 أصغر من 50.
+? متى يصبح البحث في BST بطيئًا O(n)؟
++ عند إضافة قيم مرتبة مسبقًا
+- عندما تكون القيم كبيرة
+- عند وجود أوراق كثيرة
+! الشجرة تصبح خطًا واحدًا.
+
+=== avl | الشجرة المتوازنة AVL | 11 | 3
+goal: تكتشف اختلال التوازن وتصلحه بالدوران.
+viz: avl
+--- idea
+مشكلة BST أنها قد تميل. **AVL** شجرة بحث تصلح نفسها بعد كل إضافة.
+لكل عقدة نحسب **معامل التوازن** = ارتفاع اليسار − ارتفاع اليمين. المسموح: 1 أو 0 أو -1. إذا أصبح 2 أو -2 نعمل **دورانًا** (rotation).
+- ميل يسار-يسار: دوران واحد إلى اليمين.
+- ميل يمين-يمين: دوران واحد إلى اليسار.
+- يسار-يمين أو يمين-يسار: دورانان، الأول يحوّلها إلى حالة بسيطة.
+الدوران يرفع العقدة الوسطى وينزل الثقيلة، ويحافظ على قاعدة BST. وهو يغيّر عدة مؤشرات فقط، أي `O(1)`.
+النتيجة: الارتفاع دائمًا `O(log n)`، والبحث مضمون السرعة.
+--- code
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = self.right = None
+        self.height = 1
+
+def height(n):
+    return n.height if n else 0
+
+def update(n):
+    n.height = 1 + max(height(n.left), height(n.right))
+
+def rotate_right(y):
+    x = y.left
+    y.left, x.right = x.right, y
+    update(y)
+    update(x)
+    return x
+
+def rotate_left(x):
+    y = x.right
+    x.right, y.left = y.left, x
+    update(x)
+    update(y)
+    return y
+
+def insert(n, value):
+    if n is None:
+        return Node(value)
+    if value < n.value:
+        n.left = insert(n.left, value)
+    elif value > n.value:
+        n.right = insert(n.right, value)
+    update(n)
+    balance = height(n.left) - height(n.right)
+    if balance > 1:
+        if value > n.left.value:
+            n.left = rotate_left(n.left)
+        return rotate_right(n)
+    if balance < -1:
+        if value < n.right.value:
+            n.right = rotate_right(n.right)
+        return rotate_left(n)
+    return n
+--- tip
+حدّث ارتفاع العقدة التي نزلت **قبل** العقدة التي صعدت، لأن الثانية تعتمد على الأولى.
+--- task
+الشجرة هنا مكتوبة كـ tuple بالشكل `(left, value, right)` والفارغ `None`. اكتب `is_balanced(t)` ترجع `True` إذا كان فرق الارتفاعين عند كل عقدة لا يزيد عن 1.
+--- starter
+def height(t):
+    if t is None:
+        return 0
+    left, value, right = t
+    return 1 + max(height(left), height(right))
+
+def is_balanced(t):
+    ...
+--- tests
+is_balanced(None) => True
+is_balanced(((None, 1, None), 2, None)) => True
+is_balanced((((None, 1, None), 2, None), 3, None)) => False
+--- hint
+افحص الفرق عند هذه العقدة، **و**افحص أن الجهتين متوازنتان أيضًا.
+--- solution
+def height(t):
+    if t is None:
+        return 0
+    left, value, right = t
+    return 1 + max(height(left), height(right))
+
+def is_balanced(t):
+    if t is None:
+        return True
+    left, value, right = t
+    if abs(height(left) - height(right)) > 1:
+        return False
+    return is_balanced(left) and is_balanced(right)
+--- quiz
+? ارتفاع اليسار 3 واليمين 1. ما معامل التوازن؟
++ 2، وتحتاج إلى إصلاح
+- 1، وهي متوازنة
+- 4
+! 3 − 1 = 2، وهو خارج المسموح.
+? أضفنا 1 ثم 2 ثم 3. ما الجذر بعد الإصلاح؟
+- 1
++ 2
+- 3
+! دوران إلى اليسار يرفع 2.
+
+=== heap | الكومة Heap | 9 | 2
+goal: تصل إلى أصغر قيمة فورًا، وتحافظ عليها بعد كل تغيير.
+viz: heap
+--- idea
+في الطوارئ لا يُخدم الأول وصولًا، بل الأكثر خطورة. هذا **طابور أولوية**، وأفضل طريقة لبنائه هي **الكومة** (heap).
+في min-heap القاعدة: **كل أب أصغر من أو يساوي أبناءه**. إذن الأصغر دائمًا في القمة.
+وهي محفوظة في مصفوفة عادية دون مؤشرات. للعقدة في المكان `i`:
+- الأب: `(i - 1) // 2`
+- الابنان: `2*i + 1` و`2*i + 2`
+**الإضافة**: ضع القيمة في آخر المصفوفة، ثم بدّلها مع أبيها ما دامت أصغر منه.
+**سحب الأصغر**: خذ القمة، وضع الأخير مكانها، ثم أنزله بتبديله مع أصغر ابنيه.
+العمليتان `O(log n)`، وقراءة الأصغر `O(1)`.
+--- code
+def push(heap, value):
+    heap.append(value)
+    i = len(heap) - 1
+    while i > 0:
+        parent = (i - 1) // 2
+        if heap[i] >= heap[parent]:
+            break
+        heap[i], heap[parent] = heap[parent], heap[i]
+        i = parent
+
+def pop(heap):
+    top = heap[0]
+    last = heap.pop()
+    if heap:
+        heap[0] = last
+        i = 0
+        while 2 * i + 1 < len(heap):
+            child = 2 * i + 1
+            if child + 1 < len(heap) and heap[child + 1] < heap[child]:
+                child += 1
+            if heap[i] <= heap[child]:
+                break
+            heap[i], heap[child] = heap[child], heap[i]
+            i = child
+    return top
+--- tip
+الكومة ليست مرتبة بالكامل. نضمن فقط أن القمة هي الأصغر.
+--- task
+اكتب `solve(nums, k)` ترجع أصغر `k` أعداد مرتبة، باستخدام مكتبة `heapq` الجاهزة.
+--- starter
+import heapq
+
+def solve(nums, k):
+    heap = nums.copy()
+    heapq.heapify(heap)
+    ...
+--- tests
+solve([5, 1, 9, 3], 2) => [1, 3]
+solve([4], 1) => [4]
+solve([2, 2, 1], 3) => [1, 2, 2]
+--- hint
+كرر `heapq.heappop(heap)` عدد k من المرات واجمع النتائج.
+--- solution
+import heapq
+
+def solve(nums, k):
+    heap = nums.copy()
+    heapq.heapify(heap)
+    return [heapq.heappop(heap) for _ in range(k)]
+--- quiz
+? أين أصغر قيمة في min-heap؟
++ في المكان 0
+- في آخر المصفوفة
+- يجب البحث عنها
+! كل أب أصغر من أبنائه أو يساويهم، فالجذر هو الأصغر.
+? ما مكان والد العنصر الموجود في المكان 6؟
+- 3
++ 2
+- 5
+! (6 − 1) // 2 = 2.
+
+=== graph | الرسم البياني | 8 | 2
+goal: تمثّل العلاقات والطرق في الكود.
+viz: graph-build
+--- idea
+خريطة مدن وطرق، أصدقاء على شبكة اجتماعية، صفحات وروابط: كلها **رسم بياني** (graph).
+- **العقدة** (vertex): المدينة أو الشخص.
+- **الحافة** (edge): الطريق أو العلاقة.
+- **موجّه** (directed) إذا كان الطريق باتجاه واحد، مثل المتابعة على إنستغرام.
+- **موزون** (weighted) إذا كان على الحافة رقم، مثل المسافة.
+أشهر طريقة للتخزين هي **قائمة الجيران**: قاموس فيه لكل عقدة قائمة جيرانها. تأخذ ذاكرة بحجم `V + E` فقط، أي عدد العقد + عدد الحواف.
+البديل **مصفوفة الجوار**: جدول V × V. الفحص فيه أسرع لكنه يأخذ ذاكرة أكبر.
+--- code
+def build(edges):
+    graph = {}
+    for a, b in edges:
+        graph.setdefault(a, [])
+        graph.setdefault(b, [])
+        graph[a].append(b)
+        graph[b].append(a)
+    return graph
+--- tip
+في الرسم غير الموجّه أضف الحافة في الاتجاهين. نسيان الاتجاه الثاني خطأ شائع وصعب الاكتشاف.
+--- task
+**درجة** العقدة هي عدد جيرانها. اكتب `solve(edges)` ترجع قاموس درجة كل عقدة في رسم غير موجّه.
+--- starter
+def solve(edges):
+    degree = {}
+    for a, b in edges:
+        ...
+    return degree
+--- tests
+solve([("A", "B"), ("A", "C")]) => {"A": 2, "B": 1, "C": 1}
+solve([]) => {}
+solve([(1, 2), (2, 3), (3, 1)]) => {1: 2, 2: 2, 3: 2}
+--- hint
+`degree[a] = degree.get(a, 0) + 1`، ومثلها لـ b.
+--- solution
+def solve(edges):
+    degree = {}
+    for a, b in edges:
+        degree[a] = degree.get(a, 0) + 1
+        degree[b] = degree.get(b, 0) + 1
+    return degree
+--- quiz
+? أي مثال يناسب رسمًا موجّهًا؟
++ متابعة حساب على إنستغرام
+- صداقة متبادلة
+- طريق باتجاهين
+! قد تتابع شخصًا لا يتابعك.
+? عندك 1000 عقدة و2000 حافة. أي تمثيل أوفر للذاكرة؟
++ قائمة الجيران
+- مصفوفة الجوار
+- كلاهما متساويان
+! المصفوفة تحجز مليون خانة أغلبها فارغ.

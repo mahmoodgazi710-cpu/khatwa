@@ -1,0 +1,32 @@
+[
+ {"id":"basics","tone":"idle","ar":["أساسيات البرمجة","Python من أول سطر حتى الملفات والأخطاء."],"en":["Programming basics","Python from the first line to files and errors."],"units":[
+  {"ar":"أول خطواتك","en":"First steps","lessons":["hello","variables","numbers","strings","input"]},
+  {"ar":"القرار والتكرار","en":"Decisions and loops","lessons":["conditions","for-loop","while-loop"]},
+  {"ar":"مجموعات البيانات","en":"Collections","lessons":["lists","dicts"]},
+  {"ar":"كود منظم","en":"Organised code","lessons":["functions","errors","files-modules"]}]},
+ {"id":"python","tone":"pivot","ar":["Python باحتراف","البرمجة الكائنية، ثم أدوات Python القوية."],"en":["Professional Python","Object-oriented programming, then Python's power tools."],"units":[
+  {"ar":"البرمجة الكائنية","en":"Object-oriented programming","lessons":["classes","encapsulation","inheritance","polymorphism"]},
+  {"ar":"أدوات متقدمة","en":"Advanced tools","lessons":["comprehensions","generators","decorators","regex"]}]},
+ {"id":"structures","tone":"active","ar":["هياكل البيانات","كيف تُرتَّب البيانات في الذاكرة، ومتى تختار كل شكل."],"en":["Data structures","How data sits in memory, and when to choose each shape."],"units":[
+  {"ar":"التفكير بالكفاءة","en":"Thinking about cost","lessons":["big-o","recursion"]},
+  {"ar":"هياكل خطية","en":"Linear structures","lessons":["array","linked-list","stack","queue","hash-table"]},
+  {"ar":"الأشجار","en":"Trees","lessons":["bst","avl","red-black","heap","trie","segment-tree"]},
+  {"ar":"الشبكات","en":"Networks","lessons":["graph","union-find"]}]},
+ {"id":"algorithms","tone":"compare","ar":["الخوارزميات","بحث وترتيب ورسوم بيانية وبرمجة ديناميكية."],"en":["Algorithms","Searching, sorting, graphs and dynamic programming."],"units":[
+  {"ar":"البحث","en":"Searching","lessons":["search"]},
+  {"ar":"الترتيب","en":"Sorting","lessons":["bubble-sort","selection-insertion","merge-sort","quick-sort","heap-sort","counting-sort","radix-sort"]},
+  {"ar":"تقنيات الحل","en":"Problem-solving techniques","lessons":["two-pointers","sliding-window","backtracking","kmp"]},
+  {"ar":"استكشاف الرسوم البيانية","en":"Exploring graphs","lessons":["bfs","dfs","topological"]},
+  {"ar":"أقصر طريق","en":"Shortest paths","lessons":["dijkstra","bellman-ford","floyd-warshall","a-star"]},
+  {"ar":"أقل كلفة ربط","en":"Minimum spanning trees","lessons":["kruskal","prim"]},
+  {"ar":"البرمجة الديناميكية","en":"Dynamic programming","lessons":["dp","knapsack","lcs","edit-distance"]}]},
+ {"id":"languages","tone":"teal","ar":["لغات أخرى","Java وC++ وC وJavaScript لمن يعرف Python."],"en":["More languages","Java, C++, C and JavaScript for people who know Python."],"units":[
+  {"ar":"Java","en":"Java","lessons":["java-start","java-oop"]},
+  {"ar":"C++","en":"C++","lessons":["cpp-start","cpp-stl"]},
+  {"ar":"C","en":"C","lessons":["c-start","c-memory"]},
+  {"ar":"JavaScript","en":"JavaScript","lessons":["js-start","js-async"]}]},
+ {"id":"tools","tone":"done","ar":["أدوات ومشاريع","قواعد بيانات وGit وويب، ثم المشروع الختامي."],"en":["Tools and projects","Databases, Git and the web, then the final project."],"units":[
+  {"ar":"SQL","en":"SQL","lessons":["sql-select","sql-group","sql-join","sql-tables","sql-change"]},
+  {"ar":"Git","en":"Git","lessons":["git-basics","git-branches","git-remote"]},
+  {"ar":"الويب والمشروع","en":"Web and final project","lessons":["web-page","project"]}]}
+]

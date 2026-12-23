@@ -1,0 +1,813 @@
+=== red-black | الشجرة الحمراء السوداء | 14 | 3
+goal: تعرف قواعد الألوان، وتصلح الشجرة بعد كل إضافة بتغيير لون أو دوران.
+viz: red-black
+--- idea
+AVL تحرص على توازن دقيق، فتدور كثيرًا. **الشجرة الحمراء السوداء** (red-black tree) تقبل توازنًا أقل دقة مقابل إصلاحات أقل. هي شجرة بحث عادية، ولكل عقدة لون:
+- الجذر أسود.
+- العقدة الحمراء ليس لها ابن أحمر.
+- كل طريق من الجذر إلى مكان فارغ يمر بنفس عدد العقد **السوداء**.
+النتيجة: أطول طريق لا يزيد عن ضعف أقصر طريق، فالبحث `O(log n)` مضمون.
+نضيف العقدة الجديدة **حمراء**، لأن السوداء تغيّر العدد على طريق واحد فقط. إذا كان أبوها أحمر ننظر إلى **العم** (uncle)، أي أخي الأب:
+- العم أحمر: لوّن الأب والعم بالأسود، والجد بالأحمر، ثم افحص الجد.
+- العم أسود أو فارغ: دوران واحد أو دورانان مع تبديل لونين، وينتهي الإصلاح.
+الأمر مثل عائلة لها قواعد جلوس: غالبًا يكفي تبديل القبعات، ونادرًا نغيّر المقاعد.
+--- code
+class Node:
+    def __init__(self, value, parent=None):
+        self.value = value
+        self.parent = parent
+        self.kids = [None, None]
+        self.red = True
+
+class RedBlackTree:
+    def __init__(self):
+        self.root = None
+
+    def rotate(self, node, side):
+        child = node.kids[1 - side]
+        top = node.parent
+        inner = child.kids[side]
+        node.kids[1 - side] = inner
+        if inner:
+            inner.parent = node
+        child.kids[side] = node
+        node.parent = child
+        child.parent = top
+        if top is None:
+            self.root = child
+        else:
+            top.kids[top.kids[1] is node] = child
+
+    def insert(self, value):
+        parent = None
+        node = self.root
+        while node:
+            if value == node.value:
+                return
+            parent = node
+            node = node.kids[value > node.value]
+        node = Node(value, parent)
+        if parent is None:
+            self.root = node
+        else:
+            parent.kids[value > parent.value] = node
+        self.fix(node)
+
+    def fix(self, node):
+        while node.parent and node.parent.red:
+            parent = node.parent
+            grand = parent.parent
+            side = int(grand.kids[1] is parent)
+            uncle = grand.kids[1 - side]
+            if uncle and uncle.red:
+                parent.red = uncle.red = False
+                grand.red = True
+                node = grand
+                continue
+            if parent.kids[side] is not node:
+                self.rotate(parent, side)
+                parent = node
+            parent.red = False
+            grand.red = True
+            self.rotate(grand, 1 - side)
+            break
+        self.root.red = False
+--- tip
+`kids[0]` هو الابن الأيسر و`kids[1]` الأيمن. بهذا نكتب الإصلاح مرة واحدة للجهتين: `1 - side` هي الجهة المقابلة دائمًا، و`True` تعمل كأنها 1.
+--- task
+الشجرة هنا tuple بالشكل `(color, left, value, right)`، واللون `"R"` أو `"B"`، والفارغ `None`. اكتب `solve(t)` ترجع `True` إذا لم يوجد أي أحمر أبوه أحمر.
+--- starter
+def solve(t):
+    if t is None:
+        return True
+    color, left, value, right = t
+    ...
+--- tests
+solve(None) => True
+solve(("B", ("R", None, 1, None), 2, ("R", None, 3, None))) => True
+solve(("B", ("R", ("R", None, 1, None), 2, None), 3, None)) => False
+solve(("B", None, 1, ("B", None, 2, ("R", None, 3, ("R", None, 4, None))))) => False
+solve(("R", None, 5, None)) => True
+--- hint
+إذا كان `color == "R"` فافحص كل ابن: هل هو موجود ولونه `child[0]` أحمر؟ ثم كرر الفحص نفسه على الجهتين باستدعاء ذاتي.
+--- solution
+def solve(t):
+    if t is None:
+        return True
+    color, left, value, right = t
+    for child in (left, right):
+        if color == "R" and child is not None and child[0] == "R":
+            return False
+    return solve(left) and solve(right)
+--- quiz
+? لماذا نضيف العقدة الجديدة حمراء؟
+- لأن الأحمر أسرع في البحث
++ لأن السوداء تزيد عدد الأسود على طريق واحد فقط
+- لأن الجذر يجب أن يكون أحمر
+! الحمراء لا تغيّر عدد العقد السوداء، فتبقى القاعدة الأصعب سليمة.
+? العقدة وأبوها أحمران، والعم أحمر أيضًا. ماذا نفعل؟
++ نغيّر الألوان ثم نفحص الجد
+- ندور حول الجد مباشرة
+- نحذف العقدة ونضيفها من جديد
+! الأب والعم يصيران أسودين والجد أحمر، وقد تنتقل المشكلة إلى الجد.
+? أقصر طريق فيه 3 عقد. كم يمكن أن يصل أطول طريق على الأكثر؟
+- 4
+- 9
++ 6
+! الحد الأقصى هو الضعف، عندما يأتي أحمر بعد كل أسود.
+
+=== trie | شجرة البادئات Trie | 10 | 2
+goal: تحفظ كلمات كثيرة، وتجد كل ما يبدأ بحروف معيّنة بخطوة لكل حرف.
+viz: trie
+--- idea
+تكتب «ca» في هاتفك فيقترح `car` و`cat`. لو قارن الهاتف كل كلمات القاموس عند كل ضغطة لكان بطيئًا.
+**شجرة البادئات** (trie) تخزن الكلمات كطرق من الجذر: كل خطوة إلى الأسفل حرف. الكلمات التي تبدأ بالحروف نفسها تتشارك بداية الطريق، مثل شارع رئيسي تتفرع منه شوارع صغيرة.
+كل عقدة تحمل شيئين:
+- `next`: قاموس من الحرف إلى العقدة التالية.
+- `end`: هل تنتهي هنا كلمة كاملة؟
+لماذا نحتاج `end`؟ لأن طريق `do` موجود داخل `dog`، ويجب أن نعرف هل أُضيفت `do` نفسها.
+الإضافة والبحث زمنهما `O(L)`، حيث L طول الكلمة، **مهما كان عدد الكلمات**. القاموس العادي يجد الكلمة كاملة بسرعة أيضًا، لكنه لا يعرف «كل ما يبدأ بـ ca».
+الثمن: ذاكرة أكبر، لأن كل حرف عقدة.
+--- code
+class Node:
+    def __init__(self):
+        self.next = {}
+        self.end = False
+
+def insert(root, word):
+    node = root
+    for ch in word:
+        if ch not in node.next:
+            node.next[ch] = Node()
+        node = node.next[ch]
+    node.end = True
+
+def find(root, text):
+    node = root
+    for ch in text:
+        if ch not in node.next:
+            return None
+        node = node.next[ch]
+    return node
+
+def contains(root, word):
+    node = find(root, word)
+    return node is not None and node.end
+
+def has_prefix(root, prefix):
+    return find(root, prefix) is not None
+--- tip
+أشهر خطأ أن ترجع `True` لمجرد الوصول إلى آخر حرف. الوصول يعني أن النص **بداية** لكلمة، أما الكلمة الكاملة فتحتاج `node.end`.
+--- task
+اكتب `solve(words, word)` تبني شجرة من `words`، ثم ترجع `True` إذا كانت `word` كلمة كاملة فيها. الإضافة جاهزة، وعليك البحث داخل الشجرة.
+--- starter
+class Node:
+    def __init__(self):
+        self.next = {}
+        self.end = False
+
+def insert(root, word):
+    node = root
+    for ch in word:
+        if ch not in node.next:
+            node.next[ch] = Node()
+        node = node.next[ch]
+    node.end = True
+
+def solve(words, word):
+    root = Node()
+    for w in words:
+        insert(root, w)
+    node = root
+    ...
+--- tests
+solve(["car", "cat", "dog"], "cat") => True
+solve(["car", "cat", "dog"], "ca") => False
+solve(["car"], "cart") => False
+solve(["do", "dog"], "do") => True
+solve([], "a") => False
+--- hint
+لكل حرف في `word`: إذا لم يكن في `node.next` فأرجع `False`، وإلا انزل إليه. بعد آخر حرف أرجع `node.end`.
+--- solution
+class Node:
+    def __init__(self):
+        self.next = {}
+        self.end = False
+
+def insert(root, word):
+    node = root
+    for ch in word:
+        if ch not in node.next:
+            node.next[ch] = Node()
+        node = node.next[ch]
+    node.end = True
+
+def solve(words, word):
+    root = Node()
+    for w in words:
+        insert(root, w)
+    node = root
+    for ch in word:
+        if ch not in node.next:
+            return False
+        node = node.next[ch]
+    return node.end
+--- quiz
+? في الشجرة مليون كلمة. كم خطوة يحتاج البحث عن كلمة من 5 حروف؟
+- مليون
+- 20 تقريبًا
++ 5
+! ننزل حرفًا بعد حرف، وعدد الكلمات لا يدخل في الحساب.
+? أضفنا `dog` فقط. ماذا ترجع `contains(root, "do")`؟
+- True، لأن الطريق موجود
++ False، لأن العقدة بلا علامة نهاية
+- خطأ، لأن الكلمة قصيرة
+! الطريق موجود، لكن لم تنتهِ عنده أي كلمة.
+? كم عقدة نضيف عند إدخال `cat` بعد `car`؟
++ 1
+- 2
+- 3
+! الحرفان c وa موجودان، والجديد هو t فقط.
+
+=== union-find | المجموعات المنفصلة Union-Find | 11 | 2
+goal: تعرف فورًا هل عنصران في مجموعة واحدة، وتدمج المجموعات بسهم واحد.
+viz: union-find
+--- idea
+مدن بينها طرق تُبنى واحدًا بعد آخر، والسؤال يتكرر: هل يمكن الوصول من هذه إلى تلك؟ البحث في الخريطة كل مرة بطيء.
+**المجموعات المنفصلة** (union-find) تعطي كل مجموعة **ممثلًا** واحدًا. كل عنصر يشير إلى أب، والممثل يشير إلى نفسه. مثل شركة: كل موظف يعرف مديره، ومن الجميع نصل إلى المدير العام.
+- `find(x)`: اصعد من أب إلى أب حتى الجذر. عنصران لهما الجذر نفسه هما في مجموعة واحدة.
+- `union(a, b)`: اجعل جذر إحدى المجموعتين يشير إلى جذر الأخرى.
+الخطر أن تطول الشجرة، فنستعمل فكرتين:
+- **الدمج حسب الحجم** (union by size): الأصغر يعلَّق تحت الأكبر.
+- **ضغط المسار** (path compression): بعد `find` يشير كل من مررنا به إلى الجذر مباشرة.
+معهما تصبح العملية شبه ثابتة الزمن في المتوسط، حتى مع ملايين العناصر.
+--- code
+class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+
+    def find(self, x):
+        root = x
+        while self.parent[root] != root:
+            root = self.parent[root]
+        while x != root:
+            after = self.parent[x]
+            self.parent[x] = root
+            x = after
+        return root
+
+    def union(self, a, b):
+        a = self.find(a)
+        b = self.find(b)
+        if a == b:
+            return False
+        if self.size[a] < self.size[b]:
+            a, b = b, a
+        self.parent[b] = a
+        self.size[a] += self.size[b]
+        return True
+--- tip
+اربط **الجذرين** وليس العنصرين. لو كتبت `parent[b] = a` قبل استدعاء `find` فستقطع b عن بقية مجموعته.
+--- task
+اكتب `solve(parent, x)` تبحث عن جذر `x`، ثم تضغط المسار: كل عقدة على الطريق تشير إلى الجذر مباشرة. أرجع القائمة `parent` بعد التعديل.
+--- starter
+def solve(parent, x):
+    root = x
+    ...
+    return parent
+--- tests
+solve([0, 0, 1, 2], 3) => [0, 0, 0, 0]
+solve([0, 0, 1, 1], 2) => [0, 0, 0, 1]
+solve([1, 1, 1], 0) => [1, 1, 1]
+solve([0], 0) => [0]
+solve([4, 0, 1, 2, 4], 3) => [4, 4, 4, 4, 4]
+--- hint
+حلقتان: الأولى تصعد حتى تجد `parent[root] == root`. الثانية تبدأ من `x` من جديد، وتحفظ الأب القديم قبل أن تغيّره.
+--- solution
+def solve(parent, x):
+    root = x
+    while parent[root] != root:
+        root = parent[root]
+    while x != root:
+        after = parent[x]
+        parent[x] = root
+        x = after
+    return parent
+--- quiz
+? كيف نعرف أن 3 و8 في المجموعة نفسها؟
++ `find(3)` و`find(8)` يرجعان الجذر نفسه
+- `parent[3]` يساوي 8
+- لهما نفس عدد الخطوات إلى الجذر
+! قد يكون لكل منهما أب مختلف، لكن الجذر واحد.
+? مجموعة حجمها 5 وأخرى حجمها 2. ماذا نعلّق تحت ماذا؟
+- الكبيرة تحت الصغيرة
++ الصغيرة تحت الكبيرة
+- لا فرق في السرعة
+! عناصر المجموعة المعلَّقة تبعد خطوة إضافية، فالأفضل أن تكون القليلة.
+? ماذا يغيّر ضغط المسار؟
+- يغيّر جذر المجموعة
+- يقلل عدد العناصر
++ يقصّر الطريق ولا يغيّر المجموعات
+! العناصر نفسها معًا، لكن كلًا منها أقرب إلى الجذر.
+
+=== heap-sort | الترتيب بالكومة | 10 | 2
+goal: ترتّب القائمة في مكانها بسحب الأكبر من قمة الكومة كل مرة.
+viz: heap-sort
+--- idea
+ترتيب الاختيار يبحث عن الأكبر في كل القائمة كل مرة، وهذا سبب بطئه. ماذا لو كان الأكبر جاهزًا دائمًا في مكان معروف؟ هذه وظيفة **الكومة** (heap).
+هنا نستعمل max-heap: كل أب **أكبر** من أبنائه أو يساويهم، فالأكبر في المكان 0. الخطوات:
+- **البناء**: حوّل القائمة إلى كومة، من آخر أب إلى الجذر. زمنه `O(n)`.
+- **السحب**: بدّل القمة مع آخر عنصر، فيستقر الأكبر في مكانه النهائي. صغّر الكومة بواحد، ثم أنزل القمة الجديدة إلى مكانها. كرر.
+مثل بطولة نأخذ فيها الفائز، ثم نعيد المباريات على طريق واحد فقط، لا كلها.
+كل إنزال `O(log n)`، فالمجموع `O(n log n)` **دائمًا**، ودون ذاكرة إضافية. هنا يتفوق على ترتيب الدمج في الذاكرة، وعلى الترتيب السريع في أسوأ حالة.
+لكنه **غير مستقر**، وعمليًا أبطأ قليلًا من الترتيب السريع.
+--- code
+def sift_down(a, i, size):
+    while 2 * i + 1 < size:
+        child = 2 * i + 1
+        if child + 1 < size and a[child + 1] > a[child]:
+            child += 1
+        if a[i] >= a[child]:
+            break
+        a[i], a[child] = a[child], a[i]
+        i = child
+
+def heap_sort(a):
+    n = len(a)
+    for i in range(n // 2 - 1, -1, -1):
+        sift_down(a, i, n)
+    for end in range(n - 1, 0, -1):
+        a[0], a[end] = a[end], a[0]
+        sift_down(a, 0, end)
+    return a
+--- tip
+مرّر الحجم الحالي `end` إلى `sift_down` وليس `len(a)`، وإلا عادت العناصر المرتبة إلى الكومة وفسد الترتيب.
+--- task
+اكتب `solve(a)` ترجع `True` إذا كانت القائمة max-heap صحيحة، أي كل أب أكبر من أبنائه أو يساويهم.
+--- starter
+def solve(a):
+    for i in range(1, len(a)):
+        ...
+    return True
+--- tests
+solve([9, 7, 8, 5, 2, 3]) => True
+solve([9, 7, 8, 5, 2, 10]) => False
+solve([]) => True
+solve([4, 4, 4]) => True
+solve([5, 6]) => False
+--- hint
+لكل عنصر ما عدا الأول أب واحد في المكان `(i - 1) // 2`. يكفي أن تقارن كل عنصر بأبيه.
+--- solution
+def solve(a):
+    for i in range(1, len(a)):
+        if a[(i - 1) // 2] < a[i]:
+            return False
+    return True
+--- quiz
+? لماذا نستعمل max-heap للترتيب من الأصغر إلى الأكبر؟
+- لأن بناءها أسرع من min-heap
++ لأن الأكبر يذهب إلى آخر القائمة مباشرة
+- لأن min-heap تحتاج قائمة مرتبة
+! نأخذ القمة ونضعها في النهاية، في المكان الذي خرج من الكومة.
+? ما زمن الترتيب بالكومة في أسوأ حالة؟
+- O(n²)
+- O(n)
++ O(n log n)
+! نسحب n مرة، وكل سحب log n على الأكثر.
+? من أي أب نبدأ بناء الكومة؟
++ من آخر أب ونرجع إلى الجذر
+- من الجذر وننزل إلى الأوراق
+- من أي مكان، فالترتيب لا يهم
+! عند إنزال أب يجب أن يكون ابناه كومتين سليمتين من قبل.
+
+=== counting-sort | ترتيب العدّ | 9 | 2
+goal: ترتّب قيمًا صغيرة دون أي مقارنة، مع الحفاظ على ترتيب المتساوي.
+viz: counting
+--- idea
+عندك ألف ورقة امتحان، والدرجات من 0 إلى 10 فقط. لن تقارن ورقتين: ستعدّ كم ورقة لكل درجة، ثم تعرف مكان كل درجة في الصف. هذا هو **ترتيب العدّ** (counting sort).
+ثلاث خطوات:
+- **العدّ**: `count[x]` هو عدد مرات ظهور القيمة x.
+- **المجموع التراكمي** (prefix sums): اجمع كل عدّاد مع ما قبله. الآن `count[x]` هو عدد القيم الأصغر من أو تساوي x، أي أين **تنتهي** مجموعة x.
+- **التوزيع**: مرّ على القائمة من آخرها، وأنقص العدّاد، وضع العنصر في ذلك المكان.
+المرور من الآخر يجعله **مستقرًا** (stable): المتساوون يبقون بترتيبهم الأصلي. هذا مهم إذا كان مع الدرجة اسم.
+الزمن `O(n + k)`، حيث k عدد القيم الممكنة. ممتاز عندما تكون k صغيرة. أما لترتيب ثلاثة أعداد أحدها مليار فستحجز مليار عدّاد.
+--- code
+def counting_sort(a, k):
+    count = [0] * k
+    for x in a:
+        count[x] += 1
+    for v in range(1, k):
+        count[v] += count[v - 1]
+    out = [0] * len(a)
+    for x in reversed(a):
+        count[x] -= 1
+        out[count[x]] = x
+    return out
+--- tip
+القيم من 0 إلى k-1. إذا كانت أكبر قيمة 10 فاكتب `k = 11`، وإلا ظهر `IndexError`.
+--- task
+اكتب `solve(text)` ترجع حروف النص مرتبة. النص حروف إنجليزية صغيرة فقط. استعمل 26 عدّادًا، دون `sorted`.
+--- starter
+def solve(text):
+    count = [0] * 26
+    ...
+--- tests
+solve("banana") => "aaabnn"
+solve("zebra") => "aberz"
+solve("") => ""
+solve("aaa") => "aaa"
+--- hint
+رقم الحرف: `ord(ch) - ord("a")`. والعكس: `chr(ord("a") + i)`. لا تحتاج مجموعًا تراكميًا هنا، لأن الحروف المتساوية متطابقة: كرر كل حرف بعدد مراته.
+--- solution
+def solve(text):
+    count = [0] * 26
+    for ch in text:
+        count[ord(ch) - ord("a")] += 1
+    out = ""
+    for i in range(26):
+        out += chr(ord("a") + i) * count[i]
+    return out
+--- quiz
+? متى يكون ترتيب العدّ اختيارًا سيئًا؟
+- عندما تتكرر القيم كثيرًا
+- عندما تكون القائمة طويلة جدًا
++ عندما يكون مدى القيم أكبر بكثير من عددها
+! الذاكرة والزمن يعتمدان على k، حتى لو كانت أغلب العدّادات صفرًا.
+? بعد المجموع التراكمي `count = [2, 5, 6]`. كم عنصرًا قيمته 1؟
++ 3
+- 5
+- 2
+! 5 عناصر حتى القيمة 1، منها 2 قيمتها 0.
+? لماذا نمر على القائمة من آخرها في خطوة التوزيع؟
+- لأنه أسرع من المرور من أولها
++ ليبقى المتساوون بترتيبهم الأصلي
+- لأن العدّاد الأخير هو الأكبر
+! العدّاد يعطي آخر مكان في المجموعة أولًا، فيأخذه آخر عنصر.
+
+=== radix-sort | الترتيب بالخانات | 9 | 2
+goal: ترتّب أعدادًا كبيرة خانة بعد خانة، باستعمال عشر سلال فقط.
+viz: radix
+--- idea
+ترتيب العدّ لا يصلح لأرقام الهواتف، فالمدى ضخم. لكن كل رقم مكوّن من خانات، وكل خانة من 0 إلى 9 فقط. فلنرتب حسب خانة واحدة كل مرة.
+**الترتيب بالخانات** (radix sort) يبدأ من **الآحاد**، ولهذا يسمى LSD أي من الخانة الأصغر:
+- وزّع الأعداد على 10 سلال حسب الآحاد، ثم اجمعها بالترتيب.
+- كرر حسب العشرات، ثم المئات، حتى تنتهي خانات أكبر عدد.
+لماذا ينجح البدء من الأصغر؟ لأن كل مرور **مستقر**. عندما نرتب حسب العشرات، من تساوت عشراتهم يبقون بترتيب الآحاد الذي صنعناه قبل قليل. مثل ترتيب ملفات حسب اليوم ثم الشهر ثم السنة.
+الزمن `O(d × (n + 10))`، حيث d عدد خانات أكبر عدد. لا توجد أي مقارنة بين عددين.
+الثمن: ذاكرة إضافية للسلال، ويعمل فقط على ما يُقسم إلى خانات، مثل الأعداد الصحيحة والنصوص.
+--- code
+def radix_sort(a):
+    place = 1
+    while a and max(a) // place > 0:
+        buckets = [[] for _ in range(10)]
+        for x in a:
+            digit = x // place % 10
+            buckets[digit].append(x)
+        a = [x for bucket in buckets for x in bucket]
+        place *= 10
+    return a
+--- tip
+اجمع كل سلة من أولها إلى آخرها. إذا أخذت من آخرها بـ `pop()` ضاع الاستقرار، وفسد عمل المرور السابق.
+--- task
+اكتب `solve(a, place)` تعمل **مرورًا واحدًا** فقط: ترتّب الأعداد حسب الخانة `place` (1 للآحاد، 10 للعشرات) مع الحفاظ على ترتيب المتساوي.
+--- starter
+def solve(a, place):
+    buckets = [[] for _ in range(10)]
+    ...
+--- tests
+solve([47, 12, 85, 42], 1) => [12, 42, 85, 47]
+solve([12, 42, 85, 47], 10) => [12, 42, 47, 85]
+solve([5, 300, 120], 100) => [5, 120, 300]
+solve([], 1) => []
+--- hint
+الخانة هي `x // place % 10`. بعد التوزيع مرّ على السلال من 0 إلى 9 وأضف ما فيها إلى قائمة واحدة.
+--- solution
+def solve(a, place):
+    buckets = [[] for _ in range(10)]
+    for x in a:
+        buckets[x // place % 10].append(x)
+    return [x for bucket in buckets for x in bucket]
+--- quiz
+? أكبر عدد في القائمة 4205. كم مرورًا نحتاج؟
+- 10
++ 4
+- 4205
+! مرور لكل خانة، وفي العدد أربع خانات.
+? أين يذهب العدد 7 في مرور العشرات؟
++ إلى السلة 0
+- إلى السلة 7
+- لا يدخل أي سلة
+! 7 // 10 = 0، فخانة العشرات صفر.
+? ماذا يحدث إذا كان المرور غير مستقر؟
+- يصبح أبطأ لكنه صحيح
+- لا يتغير شيء
++ يضيع ترتيب الخانات السابقة
+! كل مرور يعتمد على أن المتساوين بقوا كما رتبهم المرور الذي قبله.
+
+=== floyd-warshall | كل أقصر الطرق: Floyd-Warshall | 11 | 3
+goal: تحسب أقصر مسافة بين كل زوج من العقد بثلاث حلقات.
+viz: floyd
+--- idea
+Dijkstra يجيب عن سؤال نقطة واحدة. ماذا لو أردنا جدول المسافات بين **كل** المدن، مثل الجدول في آخر الأطلس؟
+**Floyd-Warshall** يبدأ بجدول الطرق المباشرة، `∞` حيث لا يوجد طريق، ثم يسأل عن كل عقدة k: هل يصبح الطريق من i إلى j أقصر إذا **توقفنا عند k**؟
+`dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])`
+هذه برمجة ديناميكية: بعد الدورة k يحمل الجدول أقصر الطرق التي تتوقف عند العقد من 0 إلى k فقط. وعندما نسمح بالعقدة التالية يكون كل ما نحتاجه محسوبًا.
+- الزمن `O(V³)`: مناسب لمئات العقد، لا لملايين.
+- الذاكرة `O(V²)`.
+- يقبل **أوزانًا سالبة**، ما دامت لا توجد دورة سالبة. وإن وجدت ظهر عدد سالب على القطر `dist[i][i]`.
+قوته في بساطته: خمسة أسطر دون كومة أو قوائم جيران.
+--- code
+def floyd_warshall(dist):
+    n = len(dist)
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                through = dist[i][k] + dist[k][j]
+                if through < dist[i][j]:
+                    dist[i][j] = through
+    return dist
+--- tip
+يجب أن تكون `k` في الحلقة **الخارجية**. إذا وضعتها في الداخل فستحكم على الزوج (i, j) قبل أن تُحسب أجزاء طريقه.
+--- task
+أحيانًا لا تهمنا المسافة، بل هل يوجد طريق أصلًا. اكتب `solve(can)` حيث `can[i][j]` هي `True` إذا وُجد طريق مباشر. أرجع الجدول بعد حساب كل ما يمكن الوصول إليه، ولو عبر عدة عقد.
+--- starter
+def solve(can):
+    n = len(can)
+    ...
+    return can
+--- tests
+solve([[True, True, False], [False, True, True], [False, False, True]]) => [[True, True, True], [False, True, True], [False, False, True]]
+solve([[True]]) => [[True]]
+solve([[True, False], [False, True]]) => [[True, False], [False, True]]
+solve([[False, True, False], [False, False, True], [True, False, False]]) => [[True, True, True], [True, True, True], [True, True, True]]
+--- hint
+الحلقات الثلاث نفسها، لكن الشرط: إذا كان `can[i][k] and can[k][j]` فضع `True` في `can[i][j]`.
+--- solution
+def solve(can):
+    n = len(can)
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                if can[i][k] and can[k][j]:
+                    can[i][j] = True
+    return can
+--- quiz
+? `dist[i][k] = 4` و`dist[k][j] = 3` و`dist[i][j] = 9`. ماذا نكتب؟
+- 9، لأن الطريق المباشر أفضل
++ 7، لأن المرور عبر k أقصر
+- 12، لأننا نجمع الأوزان
+! 4 + 3 = 7 أقل من 9.
+? أي مسألة تناسب Floyd-Warshall؟
++ مسافات كل الأزواج بين 200 مدينة
+- أقصر طريق واحد في خريطة فيها مليون عقدة
+- عدد الأصدقاء المباشرين لشخص
+! 200³ ثمانية ملايين خطوة، أما مليون³ فمستحيل.
+? كيف نكتشف دورة سالبة بعد انتهاء الحلقات؟
+- نجد ∞ في الجدول
+- نجد صفرًا بين عقدتين
++ نجد قيمة سالبة على القطر
+! العودة إلى نفس العقدة بكلفة أقل من صفر تعني دورة سالبة.
+
+=== prim | أصغر شجرة ربط: Prim | 10 | 3
+goal: تبني أصغر شجرة ربط بالتوسع من نقطة واحدة.
+viz: prim
+--- idea
+نريد ربط كل البيوت بأقل طول من أنابيب الماء. Kruskal يرتب كل الحواف ويجمع قطعًا متفرقة. **Prim** يفعل شيئًا مختلفًا: يبدأ من بيت واحد، ويمد الشبكة دائمًا إلى **أرخص بيت مجاور لها**.
+في كل خطوة عندنا قسمان: من هم داخل الشجرة، ومن هم خارجها. من بين كل الحواف التي تعبر بين القسمين نأخذ الأرخص. هذا آمن، لأن القسمين يجب أن يرتبطا بحافة ما، ولا توجد أرخص منها.
+**الكومة** تعطينا الأرخص بسرعة:
+- اسحب `(الوزن، العقدة)`. إذا كانت العقدة داخل الشجرة فتجاهلها.
+- وإلا أضفها، وزد الوزن على المجموع، وادفع حوافها نحو من هم في الخارج.
+الزمن `O(E log V)`.
+الكود يشبه Dijkstra جدًا. الفرق أننا نقارن وزن **الحافة وحدها**، لا المسافة من البداية.
+--- code
+import heapq
+
+def prim(graph, start):
+    visited = set()
+    heap = [(0, start)]
+    total = 0
+    while heap:
+        w, node = heapq.heappop(heap)
+        if node in visited:
+            continue
+        visited.add(node)
+        total += w
+        for next_node, weight in graph[node]:
+            if next_node not in visited:
+                heapq.heappush(heap, (weight, next_node))
+    return total
+--- tip
+افحص `visited` عند **السحب** أيضًا. قد تدخل العقدة إلى الكومة مرتين من جارين مختلفين، ولو حسبتها مرتين زاد المجموع خطأ.
+--- task
+اكتب `solve(graph, start)` ترجع قائمة العقد **بترتيب دخولها** إلى الشجرة. الرسم بالشكل `{"A": [("B", 4)]}`.
+--- starter
+import heapq
+
+def solve(graph, start):
+    order = []
+    heap = [(0, start)]
+    while heap:
+        w, node = heapq.heappop(heap)
+        ...
+    return order
+--- tests
+solve({"A": [("B", 4), ("C", 1)], "B": [("A", 4), ("C", 2)], "C": [("A", 1), ("B", 2)]}, "A") => ["A", "C", "B"]
+solve({"A": [("B", 4), ("C", 1)], "B": [("A", 4), ("C", 2)], "C": [("A", 1), ("B", 2)]}, "B") => ["B", "C", "A"]
+solve({"A": []}, "A") => ["A"]
+solve({"A": [("B", 1), ("C", 5)], "B": [("A", 1), ("D", 9)], "C": [("A", 5), ("D", 2)], "D": [("B", 9), ("C", 2)]}, "A") => ["A", "B", "C", "D"]
+--- hint
+نفس الكود، لكن بدل المجموع أضف العقدة إلى `order`. والقائمة نفسها تخبرك من دخل من قبل.
+--- solution
+import heapq
+
+def solve(graph, start):
+    order = []
+    heap = [(0, start)]
+    while heap:
+        w, node = heapq.heappop(heap)
+        if node in order:
+            continue
+        order.append(node)
+        for next_node, weight in graph[node]:
+            if next_node not in order:
+                heapq.heappush(heap, (weight, next_node))
+    return order
+--- quiz
+? ما الفرق الأساسي بين Prim وKruskal؟
+- Prim يعطي كلفة أقل
++ Prim ينمّي شجرة واحدة، وKruskal يدمج قطعًا
+- Kruskal لا يعمل على الأوزان
+! الكلفة النهائية نفسها، والطريقة مختلفة.
+? بماذا نقارن العقد داخل كومة Prim؟
+- بالمسافة من نقطة البداية
+- بعدد الجيران
++ بوزن الحافة التي تصلها بالشجرة
+! المقارنة بالمسافة من البداية هي Dijkstra.
+? بدأنا من عقدة مختلفة، والرسم متصل. ماذا يحدث للكلفة؟
++ تبقى نفسها
+- تزيد كلما ابتعدنا عن المركز
+- تتغير عشوائيًا
+! أصغر كلفة ربط صفة للرسم كله، لا لنقطة البداية.
+
+=== lcs | أطول تسلسل مشترك | 11 | 3
+goal: تبني جدولًا يقارن نصين، ثم تستخرج منه الجزء المشترك.
+viz: lcs
+--- idea
+عندما يعرض Git ما تغيّر في ملف، كيف يعرف الأسطر التي بقيت؟ يبحث عن **أطول تسلسل مشترك** (longest common subsequence): أطول مجموعة موجودة في النصين **بنفس الترتيب**، ولو كان بينها أشياء أخرى. بين `bird` و`bread` الجواب `brd`.
+**الحالة**: `t[i][j]` = طول الجواب لأول i حروف من a وأول j حروف من b.
+ننظر إلى الحرفين الأخيرين:
+- **متساويان**: كلاهما في الجواب، فنضيف 1 إلى الخانة المائلة `t[i-1][j-1]`.
+- **مختلفان**: أحدهما على الأقل ليس في الجواب. نتركه ونأخذ الأكبر من الأعلى واليسار.
+الطول في آخر خانة. ولمعرفة الحروف نرجع من هناك إلى الوراء: كل حركة مائلة على حرفين متساويين تعطينا حرفًا.
+الزمن والذاكرة `O(n × m)`، بدل تجربة `2ⁿ` اختيار.
+--- code
+def lcs(a, b):
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if a[i - 1] == b[j - 1]:
+                t[i][j] = t[i - 1][j - 1] + 1
+            else:
+                t[i][j] = max(t[i - 1][j], t[i][j - 1])
+    letters = []
+    i, j = n, m
+    while i > 0 and j > 0:
+        if a[i - 1] == b[j - 1]:
+            letters.append(a[i - 1])
+            i -= 1
+            j -= 1
+        elif t[i - 1][j] >= t[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    return "".join(reversed(letters))
+--- tip
+الجدول أكبر من النصين بسطر وعمود، فالخانة `t[i][j]` تقابل الحرفين `a[i - 1]` و`b[j - 1]`. نسيان `- 1` أشهر خطأ هنا.
+--- task
+اكتب `solve(a, b)` ترجع أقل عدد حروف نحذفها من النصين **معًا** حتى يصبحا متساويين. مثلًا `sea` و`eat`: نحذف s وt، فالجواب 2.
+--- starter
+def solve(a, b):
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    ...
+--- tests
+solve("sea", "eat") => 2
+solve("bird", "bread") => 3
+solve("abc", "abc") => 0
+solve("", "xy") => 2
+solve("ab", "cd") => 4
+--- hint
+ما يبقى بعد الحذف هو أطول تسلسل مشترك. إذا كان طوله L فالمحذوف `n - L` من الأول و`m - L` من الثاني.
+--- solution
+def solve(a, b):
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if a[i - 1] == b[j - 1]:
+                t[i][j] = t[i - 1][j - 1] + 1
+            else:
+                t[i][j] = max(t[i - 1][j], t[i][j - 1])
+    return n + m - 2 * t[n][m]
+--- quiz
+? ما أطول تسلسل مشترك بين `abcde` و`ace`؟
+- abc
++ ace
+- ab
+! الحروف a ثم c ثم e موجودة في الأول بالترتيب، ولو تخللتها حروف.
+? الحرفان مختلفان، والأعلى 2 واليسار 3 والمائلة 2. ماذا نكتب؟
+- 2
+- 4
++ 3
+! نأخذ الأكبر من الأعلى واليسار دون زيادة.
+? لماذا السطر الأول كله أصفار؟
++ لأن النص الفارغ لا يشترك مع أي نص
+- لأننا لم نحسبه بعد
+- لأن أول حرف لا يهم
+! السطر 0 يعني أننا أخذنا 0 حرف من a.
+
+=== edit-distance | مسافة التعديل | 11 | 3
+goal: تحسب أقل عدد تعديلات يحوّل كلمة إلى أخرى.
+viz: edit
+--- idea
+كتبت `tour` وأنت تقصد `store`. كم الكلمتان متقاربتان؟ المدقق الإملائي يقيس ذلك بـ **مسافة التعديل** (edit distance): أقل عدد من ثلاث عمليات، إضافة حرف أو حذفه أو استبداله.
+**الحالة**: `t[i][j]` = أقل تعديلات تحوّل أول i حروف من a إلى أول j حروف من b.
+**البداية**: العمود الأول 0, 1, 2 لأننا نحذف كل شيء، والسطر الأول كذلك لأننا نضيف كل شيء.
+ثم لكل خانة، إذا تساوى الحرفان ننسخ الخانة المائلة دون كلفة. وإلا فتعديل واحد مع أقل ثلاث خانات:
+- **الأعلى**: حذف حرف من a.
+- **اليسار**: إضافة حرف من b.
+- **المائلة**: استبدال حرف بحرف.
+الجواب في آخر خانة، والزمن `O(n × m)`.
+هي قريبة جدًا من أطول تسلسل مشترك، لكننا هنا نعدّ الاختلاف بدل التشابه.
+--- code
+def edit_distance(a, b):
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n + 1):
+        t[i][0] = i
+    for j in range(m + 1):
+        t[0][j] = j
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if a[i - 1] == b[j - 1]:
+                t[i][j] = t[i - 1][j - 1]
+            else:
+                t[i][j] = 1 + min(t[i - 1][j], t[i][j - 1], t[i - 1][j - 1])
+    return t[n][m]
+--- tip
+لا تنسَ تعبئة السطر الأول والعمود الأول. لو بقيا أصفارًا لصارت إضافة الحروف في البداية مجانية.
+--- task
+مدقق إملائي صغير: اكتب `solve(word, words)` ترجع أقرب كلمة من `words` إلى `word`. عند التساوي أرجع التي جاءت أولًا. أكمل `distance` أولًا.
+--- starter
+def distance(a, b):
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    ...
+    return t[n][m]
+
+def solve(word, words):
+    ...
+--- tests
+distance("tour", "store") => 3
+distance("", "abc") => 3
+solve("helo", ["world", "hello", "help"]) => "hello"
+solve("cat", ["dog", "cart", "cat"]) => "cat"
+solve("prnt", ["input", "print", "return"]) => "print"
+--- hint
+`min(words, key=lambda w: distance(word, w))` ترجع صاحبة أقل مسافة، وعند التساوي ترجع الأولى.
+--- solution
+def distance(a, b):
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n + 1):
+        t[i][0] = i
+    for j in range(m + 1):
+        t[0][j] = j
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if a[i - 1] == b[j - 1]:
+                t[i][j] = t[i - 1][j - 1]
+            else:
+                t[i][j] = 1 + min(t[i - 1][j], t[i][j - 1], t[i - 1][j - 1])
+    return t[n][m]
+
+def solve(word, words):
+    return min(words, key=lambda w: distance(word, w))
+--- quiz
+? ما مسافة التعديل بين `cat` و`cut`؟
++ 1
+- 2
+- 0
+! استبدال واحد: a تصبح u.
+? ماذا تعني القيمة القادمة من الخانة العليا؟
+- إضافة حرف
++ حذف حرف من الكلمة الأولى
+- حرفان متساويان
+! استهلكنا حرفًا من a ولم نتقدم في b.
+? لماذا `t[0][4]` تساوي 4؟
+- لأن الكلمة الأولى طولها 4
+- لأننا نستبدل 4 حروف
++ لأننا نضيف 4 حروف إلى كلمة فارغة
+! نبدأ من لا شيء، فكل حرف في الهدف إضافة.

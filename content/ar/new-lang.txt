@@ -1,0 +1,818 @@
+=== comprehensions | بناء القوائم في سطر | 8 | 2
+goal: تبني قائمة أو قاموسًا جديدًا من بيانات موجودة بتعبير واحد واضح.
+viz: comprehension
+--- idea
+تخيّل خط إنتاج في مصنع: القطع تمر واحدة بعد الأخرى، عامل يستبعد القطع غير المناسبة، ثم آلة تغيّر شكل الباقي. هذا ما يفعله **التعبير البنائي** (comprehension).
+الشكل الكامل: `[expression for item in items if condition]`، ونقرؤه بهذا الترتيب:
+- `for item in items` خذ القيم واحدة واحدة.
+- `if condition` أبقِ ما يحقق الشرط. هذا الجزء اختياري.
+- `expression` ما الذي نضعه في القائمة الجديدة؟
+النتيجة قائمة **جديدة**، والقائمة الأصلية لا تتغير.
+ومع الأقواس `{ }` نبني قاموسًا: `{name: len(name) for name in names}`، أو مجموعة بلا تكرار: `{len(name) for name in names}`.
+الفائدة أن القارئ يرى فورًا أن الهدف هو بناء قائمة، بدل أن يتتبع حلقة و`append`.
+--- code
+nums = [3, 8, 5, 12, 7, 10]
+doubled = [
+    n * 2
+    for n in nums
+    if n % 2 == 0
+]
+print(doubled)
+
+names = ["Ali", "Mona"]
+lengths = {name: len(name) for name in names}
+print(lengths)
+--- tip
+إذا احتاج التعبير إلى أكثر من شرطين أو حلقتين فاكتب حلقة عادية. القصير ليس دائمًا أوضح.
+--- task
+اكتب `solve(words)` ترجع قائمة فيها الكلمات التي طولها **أكبر من 3** فقط، بأحرف كبيرة وبنفس الترتيب.
+--- starter
+def solve(words):
+    return [w for w in words]
+--- tests
+solve(["tea", "milk", "bread"]) => ["MILK", "BREAD"]
+solve(["a", "to", "cat"]) => []
+solve([]) => []
+solve(["Code", "code"]) => ["CODE", "CODE"]
+--- hint
+ضع `w.upper()` في البداية، والشرط `if len(w) > 3` في النهاية.
+--- solution
+def solve(words):
+    return [w.upper() for w in words if len(w) > 3]
+--- quiz
+? ما ناتج `[x + 1 for x in [1, 2, 3] if x > 1]`؟
+- `[2, 3]`
++ `[3, 4]`
+- `[2, 3, 4]`
+! الشرط يفحص x الأصلية فتبقى 2 و3، ثم نزيد كل واحدة.
+? ماذا يحدث للقائمة الأصلية بعد التعبير البنائي؟
++ تبقى كما هي
+- تُحذف منها القيم المستبعدة
+- تصبح هي النتيجة
+! التعبير ينشئ قائمة جديدة ولا يعدّل القديمة.
+? ما الذي ينتجه `{w: len(w) for w in words}`؟
+- قائمة أطوال
+- مجموعة كلمات
++ قاموسًا من الكلمة إلى طولها
+! وجود `:` بين مفتاح وقيمة داخل الأقواس يعني قاموسًا.
+
+=== generators | المولّدات و yield | 10 | 3
+goal: تنتج القيم واحدة واحدة عند الطلب بدل تخزينها كلها.
+viz: generator
+--- idea
+المخبز نوعان: واحد يخبز ألف رغيف في الصباح ويكدسها، وآخر يخبز رغيفًا كلما طلب زبون. **المولّد** (generator) هو الثاني: لا يحسب القيمة إلا عند طلبها، ولا يحفظ إلا مكانه الحالي.
+- الدالة التي فيها `yield` ترجع مولّدًا، واستدعاؤها **لا ينفذ** أي سطر منها.
+- `next(g)` تشغّلها حتى أول `yield`، فتعطيك القيمة ثم **تتوقف مؤقتًا** مع كل متغيراتها.
+- الطلب التالي يكمل من السطر الذي بعد `yield`، وليس من البداية.
+- عند انتهاء الدالة يظهر `StopIteration`، وحلقة `for` تفهمه وتتوقف بهدوء.
+لذلك تستطيع قراءة ملف ضخم سطرًا سطرًا، أو وصف سلسلة لا تنتهي، بذاكرة صغيرة ثابتة.
+وللحالات القصيرة استخدم الأقواس الدائرية: `sum(n * n for n in nums)`.
+--- code
+def count_up(limit):
+    n = 1
+    while n <= limit:
+        yield n
+        n += 1
+
+numbers = count_up(3)
+print(next(numbers))
+print(next(numbers))
+for x in numbers:
+    print(x)
+--- tip
+المولّد يُستهلك مرة واحدة. إذا مررت عليه بحلقة ثم أعدت الحلقة فلن تجد شيئًا. أنشئ مولّدًا جديدًا أو خزّن القيم في قائمة.
+--- task
+اكتب المولّد `solve(n)` الذي ينتج الأعداد الزوجية من 2 إلى `n` باستخدام `yield`.
+--- starter
+def solve(n):
+    return []
+--- tests
+list(solve(6)) => [2, 4, 6]
+list(solve(7)) => [2, 4, 6]
+list(solve(1)) => []
+type(solve(4)).__name__ => "generator"
+next(solve(10 ** 12)) => 2
+--- hint
+`for x in range(2, n + 1, 2):` وداخلها `yield x`.
+--- solution
+def solve(n):
+    for x in range(2, n + 1, 2):
+        yield x
+--- quiz
+? كتبنا `g = count_up(3)`. ماذا نُفّذ من جسم الدالة؟
+- الدالة كلها
+- حتى أول `yield`
++ لا شيء بعد
+! التنفيذ يبدأ عند أول طلب بواسطة next أو for.
+? ماذا يفعل `yield` بعد أن يعطي القيمة؟
++ يوقف الدالة مؤقتًا ويحفظ مكانها
+- ينهي الدالة نهائيًا
+- يعيد الدالة إلى بدايتها
+! الطلب التالي يكمل من بعده مباشرة.
+? متى يفيد المولّد أكثر من القائمة؟
+- عندما نحتاج الوصول إلى العنصر رقم 5 مرات كثيرة
++ عندما نمر مرة واحدة على بيانات ضخمة
+- عندما نريد ترتيب البيانات
+! المولّد لا يحفظ القيم السابقة، ولذلك لا يحتاج ذاكرة كبيرة.
+
+=== decorators | المزخرفات | 10 | 3
+goal: تضيف سلوكًا حول أي دالة دون أن تعدّل كودها.
+viz: decorator
+--- idea
+عندما تغلّف هدية تبقى الهدية كما هي، لكن من يفتحها يمر بالغلاف أولًا. **المزخرف** (decorator) غلاف حول دالة: يعمل شيئًا قبلها أو بعدها، والدالة نفسها لا تتغير.
+يعتمد على أن الدالة في Python قيمة عادية: تُمرَّر إلى دالة أخرى، وتُرجَع منها.
+- المزخرف دالة **تستقبل دالة** وترجع دالة جديدة، ونسميها عادة `wrapper`.
+- `wrapper` تعمل ما تريد، وتنادي الدالة الأصلية في الوسط.
+- السطر `@loud` فوق `greet` يعني تمامًا: `greet = loud(greet)`.
+بعد ذلك اسم `greet` يشير إلى الغلاف، فكل استدعاء يمر به.
+أين الفائدة؟ تسجيل الاستدعاءات، وقياس الوقت، وفحص صلاحية المستخدم: تكتبها مرة واحدة ثم تضعها فوق أي دالة بسطر واحد.
+--- code
+def loud(func):
+    def wrapper(name):
+        print("before")
+        result = func(name)
+        return result.upper()
+    return wrapper
+
+@loud
+def greet(name):
+    return "hi " + name
+
+print(greet("Sara"))
+--- tip
+لا تنسَ `return` داخل `wrapper`. بدونها ترجع كل دالة مزخرفة `None`. واكتب `*args, **kwargs` ليعمل الغلاف مع أي عدد من القيم.
+--- task
+أكمل المزخرف `double` بحيث يرجع **ضعف** ما ترجعه الدالة الأصلية. الدالة `solve` جاهزة وعليها المزخرف.
+--- starter
+def double(func):
+    def wrapper(n):
+        ...
+    return wrapper
+
+@double
+def solve(n):
+    return n + 1
+--- tests
+solve(3) => 8
+solve(0) => 2
+solve(-1) => 0
+double(abs)(-4) => 8
+--- hint
+داخل `wrapper` نادِ `func(n)` وأرجع نتيجتها مضروبة في 2.
+--- solution
+def double(func):
+    def wrapper(n):
+        return func(n) * 2
+    return wrapper
+
+@double
+def solve(n):
+    return n + 1
+--- quiz
+? ما الذي يساوي كتابة `@timer` فوق `def work()`؟
++ `work = timer(work)`
+- `work = timer()`
+- `timer = work(timer)`
+! المزخرف يستقبل الدالة، وما يرجعه يأخذ اسمها.
+? ماذا يستقبل المزخرف وماذا يرجع؟
+- يستقبل نصًا ويرجع دالة
++ يستقبل دالة ويرجع دالة
+- يستقبل دالة ويرجع نتيجتها فورًا
+! النتيجة لا تُحسب إلا عند استدعاء الغلاف.
+? دالة مزخرفة صارت ترجع `None` دائمًا. ما السبب الأقرب؟
+- الدالة الأصلية طويلة
+- اسم المزخرف خاطئ
++ `wrapper` لا ترجع نتيجة `func`
+! القيمة تصل إلى الغلاف، وإذا لم يرجعها ضاعت.
+
+=== regex | التعابير النمطية | 10 | 2
+goal: تصف شكل النص الذي تبحث عنه، ثم تستخرجه أو تفحصه.
+viz: regex
+--- idea
+إذا بحثت عن كلمة `cat` يكفي `in`. لكن كيف تبحث عن «أي رقم هاتف»؟ أنت لا تعرف الأرقام، بل تعرف **الشكل**. **التعبير النمطي** (regular expression) وصف للشكل.
+- `\d` رقم واحد، و`\w` حرف أو رقم أو `_`، و`\s` مسافة.
+- `[a-z]` حرف واحد من هذا المدى.
+- `+` مرة أو أكثر، و`*` صفر أو أكثر، و`{3}` ثلاث مرات بالضبط.
+- `( )` مجموعة تريد استخراجها وحدها.
+في Python نستخدم المكتبة `re`:
+- `re.findall(p, text)` كل المطابقات في قائمة.
+- `re.search(p, text)` أول مطابقة، أو `None`.
+- `re.fullmatch(p, text)` هل النص **كله** بهذا الشكل؟
+- `re.sub(p, new, text)` استبدال.
+المحرك يجرب النمط من أول موقع، وإذا فشل ينتقل إلى الموقع التالي.
+--- code
+import re
+
+text = "a7 cat-42 x-9"
+pattern = r"[a-z]+-\d+"
+found = re.findall(pattern, text)
+print(found)
+--- tip
+اكتب النمط دائمًا مع `r` قبل الاقتباس: `r"\d+"`. حرف `r` يمنع Python من تفسير الشرطة المائلة بنفسه.
+--- task
+اكتب `solve(text)` ترجع كل الأعداد الصحيحة الموجودة في النص، كقائمة من النوع `int`.
+--- starter
+import re
+
+def solve(text):
+    return re.findall(r"\d", text)
+--- tests
+solve("3 apples and 12 eggs") => [3, 12]
+solve("no numbers") => []
+solve("room101") => [101]
+solve("2026-01-05") => [2026, 1, 5]
+--- hint
+`\d+` تأخذ العدد كاملًا. ثم حوّل كل نص إلى `int` بتعبير بنائي.
+--- solution
+import re
+
+def solve(text):
+    return [int(n) for n in re.findall(r"\d+", text)]
+--- quiz
+? أي نمط يطابق عددًا كاملًا مثل 2026؟
+- `\d`
++ `\d+`
+- `\w`
+! `\d` وحدها رقم واحد، و`+` تكررها.
+? تريد التأكد أن النص كله رمز من 4 أرقام. ماذا تستخدم؟
+- `re.search(r"\d{4}", s)`
+- `re.findall(r"\d", s)`
++ `re.fullmatch(r"\d{4}", s)`
+! search تقبل نصًا طويلًا فيه 4 أرقام في الوسط، أما fullmatch فتفحص النص كله.
+? ماذا يرجع `re.search` إذا لم يجد شيئًا؟
++ `None`
+- نصًا فارغًا
+- خطأ `ValueError`
+! لذلك افحص النتيجة قبل استخدام `.group()`.
+
+=== java-oop | Java: الواجهات والمجموعات | 11 | 2
+goal: تكتب واجهة وتطبقها، وتخزن البيانات في ArrayList وHashMap.
+viz: java-interface
+kind: order
+lang: java
+--- idea
+مقبس الكهرباء لا يهتم بنوع الجهاز. يهمه شيء واحد: أن يكون القابس بالشكل المتفق عليه. **الواجهة** (interface) في Java اتفاق مشابه: تذكر أسماء الدوال المطلوبة، وكل كلاس ينفذها بطريقته.
+- `interface Shape { int area(); }` الاتفاق.
+- `class Square implements Shape` كلاس يلتزم به. إذا نسي `area` رفض المترجم البرنامج.
+- `List<Shape>` قائمة تقبل أي كلاس يلتزم بالاتفاق.
+في Python كان يكفي أن تكون الدالة موجودة وقت التشغيل. أما Java فتتأكد **قبل** التشغيل.
+وللبيانات:
+- `ArrayList<String>` مثل القائمة في Python: `add` و`get(i)` و`size()`.
+- `HashMap<String, Integer>` مثل القاموس: `put` و`get`.
+بين `< >` نكتب نوع العناصر، ونستخدم `Integer` بدل `int` لأن المجموعات تخزن كائنات فقط.
+--- code
+import java.util.*;
+
+interface Shape {
+    int area();
+}
+
+class Square implements Shape {
+    private final int side;
+    Square(int side) { this.side = side; }
+    public int area() { return side * side; }
+}
+
+class Rect implements Shape {
+    private final int w, h;
+    Rect(int w, int h) { this.w = w; this.h = h; }
+    public int area() { return w * h; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<Shape> shapes = new ArrayList<>();
+        shapes.add(new Square(3));
+        shapes.add(new Rect(2, 5));
+        int total = 0;
+        for (Shape s : shapes) {
+            total += s.area();
+        }
+        Map<String, Integer> report = new HashMap<>();
+        report.put("total", total);
+        System.out.println(report.get("total"));
+    }
+}
+--- tip
+`map.get(key)` ترجع `null` إذا لم يوجد المفتاح، ولا ترمي خطأ مثل Python. استخدم `getOrDefault(key, 0)` للعدّ.
+--- task
+رتّب الأسطر: الواجهة `Payment` أولًا، ثم كلاس يطبقها ويحسب رسومًا قدرها 3 من كل 100.
+--- order
+interface Payment {
+    int fee(int amount);
+}
+class CardPayment implements Payment {
+    public int fee(int amount) {
+        return amount * 3 / 100;
+    }
+}
+--- quiz
+? كلاس كتبنا فيه `implements Shape` ونسينا `area`. ماذا يحدث؟
+- خطأ عند استدعاء `area` فقط
++ خطأ من المترجم قبل التشغيل
+- ترجع `area` صفرًا
+! الواجهة اتفاق يفحصه المترجم.
+? لماذا نكتب `List<Integer>` وليس `List<int>`؟
++ لأن المجموعات تخزن كائنات فقط
+- لأن `Integer` أسرع
+- لأن `int` لا يقبل السالب
+! `Integer` كائن يغلّف القيمة، وJava تحوّل بينهما تلقائيًا.
+? ماذا ترجع `map.get("x")` إذا لم يوجد المفتاح؟
+- صفرًا
+- خطأ يوقف البرنامج
++ `null`
+! افحصها، أو استخدم getOrDefault.
+
+=== cpp-stl | C++: المكتبة الجاهزة | 11 | 2
+goal: تستخدم vector وmap وsort، وتفهم كيف يكبر vector.
+viz: vector-grow
+kind: order
+lang: cpp
+--- idea
+المكتبة القياسية في C++ تعطيك أدوات جاهزة وسريعة. أهمها ثلاث:
+- `std::vector<int>` قائمة تكبر وحدها.
+- `std::map<std::string, int>` مفتاح وقيمة، ومفاتيحه **مرتبة** دائمًا.
+- `std::sort(v.begin(), v.end())` ترتيب من البداية إلى النهاية.
+كيف يكبر `vector`؟ العناصر يجب أن تبقى متجاورة في الذاكرة. تخيّل عائلة تسكن شقة: إذا امتلأت لا تستطيع مدّ الجدران، بل تنتقل كلها إلى شقة أكبر.
+- **الحجم** (`size`) عدد العناصر الآن.
+- **السعة** (`capacity`) عدد الأماكن المحجوزة.
+عندما يتساويان يحجز `vector` مكانًا أكبر، غالبًا الضعف، وينقل العناصر ثم يحرر القديم. النقل مكلف لكنه نادر، لذلك متوسط كلفة `push_back` هو `O(1)`.
+--- code
+#include <algorithm>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<int> v;
+    for (int x : {5, 2, 9, 4, 7}) {
+        v.push_back(x);
+    }
+    std::sort(v.begin(), v.end());
+
+    std::map<std::string, int> age;
+    age["Sara"] = 20;
+    std::cout << v[0] << " " << v.size() << " " << age["Sara"];
+}
+--- tip
+`v[10]` خارج الحدود لا يعطي خطأ واضحًا مثل Python، بل سلوكًا غير محدد. استخدم `v.at(10)` أثناء التعلم لأنها تفحص الموقع. وإذا عرفت العدد مسبقًا فاكتب `v.reserve(n)`.
+--- task
+رتّب أسطر دالة تجمع الأعداد الزوجية في `vector` جديد، وبعد انتهاء الجمع ترتبه وترجعه.
+--- order
+std::vector<int> sorted_evens(const std::vector<int>& nums) {
+    std::vector<int> result;
+    for (int x : nums) {
+        if (x % 2 == 0) {
+            result.push_back(x);
+        }
+    }
+    std::sort(result.begin(), result.end());
+    return result;
+}
+--- quiz
+? الحجم 4 والسعة 4، ثم كتبنا `push_back`. ماذا يحدث؟
+- خطأ لأن القائمة ممتلئة
++ يُحجز مكان أكبر وتُنقل العناصر
+- يُحذف أقدم عنصر
+! العناصر يجب أن تبقى متجاورة، فلا بد من مكان جديد.
+? بأي ترتيب تمر الحلقة على عناصر `std::map`؟
++ حسب ترتيب المفاتيح
+- حسب ترتيب الإضافة
+- بترتيب عشوائي
+! map يحفظ مفاتيحه مرتبة، بخلاف unordered_map.
+? لماذا نكتب `const std::vector<int>& nums` في معاملات الدالة؟
+- لترتيب العناصر
+- لأن الدوال لا تقبل غيره
++ لنقرأ القائمة دون نسخها أو تعديلها
+! علامة & تمرر الأصل، وconst تمنع تغييره.
+
+=== c-start | C: الأنواع والنصوص | 10 | 2
+goal: تقرأ برنامج C صغيرًا، وتفهم كيف يُخزَّن النص في الذاكرة.
+viz: c-string
+kind: output
+lang: c
+--- idea
+C لغة صغيرة وقديمة، وبها كُتبت أنظمة التشغيل وPython نفسها. لا تخفي عنك شيئًا: أنت تحدد نوع كل متغير، والمترجم يحجز له مكانًا بحجم معروف.
+- `int` عدد صحيح، و`double` عدد عشري، و`char` حرف واحد بين `' '`.
+- `printf` تطبع حسب قالب: `%d` لعدد صحيح، و`%.1f` لعشري بمنزلة واحدة، و`%s` لنص، و`%c` لحرف. و`\n` سطر جديد.
+لا يوجد نوع نص مستقل. النص **صف من الحروف** ينتهي بحرف خاص هو `\0` وقيمته صفر.
+تخيّل قطارًا بلا رقم يخبرك بعدد عرباته: تمشي من عربة إلى أخرى حتى ترى اللوحة الحمراء في النهاية. هكذا تعرف `printf` و`strlen` أين ينتهي النص.
+لذلك يحتاج `"Omar"` إلى **5** خانات وليس 4.
+--- code
+#include <stdio.h>
+
+int main(void) {
+    int age = 20;
+    double avg = 88.5;
+    char name[6] = "Omar";
+    printf("%s %d %.1f\n", name, age, avg);
+
+    int len = 0;
+    while (name[len] != '\0') {
+        len++;
+    }
+    printf("%d\n", len);
+    return 0;
+}
+--- tip
+قسمة `int` على `int` ترمي الكسر: `7 / 2` تساوي 3. اكتب `7 / 2.0` للحصول على 3.5. ولا تقارن النصوص بـ `==` بل بالدالة `strcmp`.
+--- task
+اقرأ البرنامج واكتب ما يطبعه بالضبط، كل ناتج في سطر. الدالة `sizeof` تعطي عدد البايتات، والحرف الواحد بايت واحد.
+--- show
+#include <stdio.h>
+
+int main(void) {
+    char word[] = "code";
+    int a = 7, b = 2;
+    printf("%d\n", a / b);
+    printf("%.1f\n", a / 2.0);
+    printf("%c\n", word[1]);
+    printf("%d\n", (int) sizeof(word));
+    return 0;
+}
+--- answer
+3
+3.5
+o
+5
+--- hint
+القسمة الأولى بين عددين صحيحين. ولا تنسَ حساب `\0` في `sizeof`.
+--- quiz
+? كم خانة يحتاج النص `"cat"` في C؟
+- 3
++ 4
+- 5
+! ثلاثة حروف ومعها `\0` في النهاية.
+? ما ناتج `9 / 2` في C؟
++ 4
+- 4.5
+- 5
+! الطرفان int، فالناتج int ويُحذف الكسر.
+? كيف تعرف `strlen` أين ينتهي النص؟
+- من رقم مخزن قبل النص
+- من حجم المصفوفة
++ تمشي حتى تجد `\0`
+! إذا ضاع `\0` استمرت القراءة في ذاكرة لا تخص النص.
+
+=== c-memory | C: المكدس والكومة | 12 | 3
+goal: تحجز الذاكرة بنفسك وتحررها، وتتجنب التسريب والمؤشر المعلّق.
+viz: malloc
+kind: order
+lang: c
+--- idea
+في C مكانان للبيانات:
+- **المكدس** (stack): متغيرات الدالة. تُحجز عند دخولها وتختفي عند خروجها وحدها.
+- **الكومة** (heap): مكان تحجزه أنت بـ `malloc`، ويبقى حتى تحرره بـ `free`.
+الكومة مثل مخزن للإيجار. `malloc` تعطيك مفتاحًا، وهو **مؤشر** فيه العنوان. ما دمت لم تُعد المخزن فهو محجوز لك، حتى لو نسيته.
+نحتاجها عندما لا نعرف الحجم مسبقًا، أو عندما يجب أن تعيش البيانات بعد انتهاء الدالة.
+ثلاث قواعد:
+- افحص أن النتيجة ليست `NULL`، فقد يفشل الحجز.
+- لكل `malloc` واحدة `free` واحدة. نسيانها **تسريب** (memory leak).
+- بعد `free` لا تستخدم المؤشر. هو ما زال يحمل العنوان القديم، ونسميه **مؤشرًا معلقًا** (dangling pointer).
+في Python يعمل جامع القمامة هذا بدلًا منك.
+--- code
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 3;
+    int *a = malloc(n * sizeof(int));
+    if (a == NULL) return 1;
+    for (int i = 0; i < n; i++) {
+        a[i] = i * 10;
+    }
+    printf("%d\n", a[2]);
+    free(a);
+    a = NULL;
+    return 0;
+}
+--- tip
+الخانات التي تعطيها `malloc` فيها قيم عشوائية. املأها قبل أن تقرأ منها، أو استخدم `calloc` التي تجعلها أصفارًا.
+--- task
+رتّب أسطر دالة تحجز مصفوفة من `n` عناصر، وتملؤها بالمربعات، ثم ترجع عنوانها. من يستدعيها مسؤول عن `free`.
+--- order
+int *make_squares(int n) {
+    int *a = malloc(n * sizeof(int));
+    if (a == NULL) return NULL;
+    for (int i = 0; i < n; i++) {
+        a[i] = i * i;
+    }
+    return a;
+}
+--- quiz
+? ما هو تسريب الذاكرة؟
+- قراءة عنصر خارج المصفوفة
++ ذاكرة محجوزة لا يحررها أحد
+- تحرير الذاكرة مرتين
+! البرنامج الذي يعمل طويلًا يكبر حتى تنفد الذاكرة.
+? كتبنا `free(a);` ثم `a[0] = 5;`. ما المشكلة؟
++ نكتب في ذاكرة لم تعد لنا
+- لا توجد مشكلة، `a` ما زال صالحًا
+- يصبح `a` تلقائيًا `NULL`
+! هذا مؤشر معلّق، وقد يفسد بيانات أخرى دون أي رسالة.
+? لماذا لا ترجع الدالة عنوان مصفوفة محلية عادية؟
+- لأن المصفوفات لا عنوان لها
+- لأن المكدس بطيء
++ لأنها تختفي عند خروج الدالة
+! بيانات المكدس تنتهي مع الدالة، أما الكومة فتبقى حتى free.
+
+=== js-start | JavaScript لمن يعرف Python | 10 | 2
+goal: تكتب JavaScript حديثة: متغيرات ودوال سهمية وقوائم وكائنات.
+viz: js-types
+kind: js
+lang: js
+--- idea
+JavaScript لغة المتصفح، وتعمل على الخوادم أيضًا. أفكارها قريبة من Python، مثل سيارة أخرى: المقود نفسه، لكن بعض الأزرار في أماكن مختلفة.
+- `const` اسم لا يُعاد ربطه، و`let` اسم يتغير. ابدأ بـ `const` دائمًا، ولا تستخدم `var` القديمة.
+- `n => n * 2` **دالة سهمية** (arrow function)، تشبه `lambda`.
+- `nums.filter(...)` تبقي ما يحقق الشرط، و`nums.map(...)` تحوّل كل عنصر. كلتاهما ترجع مصفوفة جديدة.
+- `{ name: "Lina", score: 8 }` **كائن** يشبه القاموس، وتقرؤه بنقطة: `user.score`.
+المقارنة تحتاج انتباهًا:
+- `==` تحوّل الأنواع أولًا، فتعتبر `"1" == 1` صحيحة.
+- `===` تقارن القيمة **والنوع** دون تحويل. استخدمها دائمًا.
+الأقسام بين `{ }`، والقيمة الفارغة `null`، أما المتغير الذي لم يأخذ قيمة فهو `undefined`.
+--- code
+const name = "Lina";
+let score = 7;
+score = score + 1;
+
+const nums = [1, 2, 3, 4];
+const big = nums.filter(n => n > 2);
+const doubled = big.map(n => n * 2);
+
+const user = { name, score };
+user.score = 10;
+
+console.log(doubled.join(" "));
+console.log("1" == 1, "1" === 1);
+--- tip
+`const` تمنع إعادة الربط فقط. محتوى الكائن أو المصفوفة ما زال قابلًا للتعديل: `user.score = 10` مسموح، و`user = {}` خطأ.
+--- task
+اكتب `solve(users)`: تستقبل مصفوفة كائنات فيها `name` و`age`، وترجع **أسماء** من أعمارهم 18 أو أكثر.
+--- starter
+function solve(users) {
+    return users;
+}
+--- tests
+solve([{ name: "Ali", age: 20 }, { name: "Mona", age: 15 }]) => ["Ali"]
+solve([{ name: "Omar", age: 18 }]) => ["Omar"]
+solve([{ name: "Sami", age: 9 }]) => []
+solve([{ name: "B", age: 30 }, { name: "A", age: 40 }]) => ["B", "A"]
+--- hint
+`filter` بالشرط `u.age >= 18` ثم `map` إلى `u.name`.
+--- solution
+function solve(users) {
+    return users.filter(u => u.age >= 18).map(u => u.name);
+}
+--- quiz
+? ما ناتج `"5" === 5`؟
+- `true`
++ `false`
+- خطأ
+! النوعان مختلفان: نص وعدد، و=== لا تحوّل.
+? كتبنا `const list = [1];`. أي سطر يسبب خطأ؟
++ `list = [1, 2];`
+- `list.push(2);`
+- `list[0] = 9;`
+! const تمنع ربط الاسم بقيمة أخرى، ولا تجمّد المحتوى.
+? ماذا ترجع `[1, 2, 3].map(n => n > 1)`؟
+- `[2, 3]`
+- `2`
++ `[false, true, true]`
+! map تحوّل كل عنصر ولا تحذف شيئًا، والحذف عمل filter.
+
+=== js-async | JavaScript: الانتظار دون توقف | 12 | 3
+goal: تتوقع ترتيب التنفيذ مع المؤقتات والوعود، وتستخدم async وawait.
+viz: event-loop
+kind: js
+lang: js
+--- idea
+في JavaScript عامل **واحد** فقط ينفذ الكود. لو وقف ينتظر رد الخادم لتجمدت الصفحة كلها. الحل يشبه النادل: يأخذ طلبك إلى المطبخ ثم يخدم طاولة أخرى، ويعود عندما يجهز الطعام.
+- **مكدس الاستدعاء** (call stack): الكود الذي يعمل الآن.
+- **الوعد** (promise): كائن يمثل نتيجة ستصل لاحقًا.
+- **المهام الصغيرة** (microtasks): ما يكمل بعد وعد جاهز.
+- **المؤقتات** (timers): ما وضعته `setTimeout`.
+**حلقة الأحداث** (event loop) تعمل هكذا: عندما يفرغ المكدس، تنفذ **كل** المهام الصغيرة، ثم مؤقتًا واحدًا، ثم تعيد.
+- `async function` ترجع وعدًا دائمًا.
+- `await p` توقف هذه الدالة وحدها حتى يجهز الوعد، ويكمل باقي البرنامج.
+لذلك `setTimeout(f, 0)` لا تعني «الآن»، بل «بعد أن ينتهي كل ما هو جاهز».
+--- code
+console.log("start");
+setTimeout(() => console.log("timer"), 0);
+
+async function load() {
+    console.log("load");
+    await Promise.resolve();
+    console.log("after await");
+}
+
+load();
+console.log("end");
+--- tip
+نسيان `await` لا يعطي خطأ. يصبح المتغير وعدًا بدل القيمة، وتظهر لك `[object Promise]`. إذا رأيتها فابحث عن `await` ناقصة.
+--- task
+الدالة `later` ترجع وعدًا بالقيمة. أصلح `solve(a, b)` لترجع مجموع القيمتين بعد وصولهما.
+--- starter
+const later = value => new Promise(resolve => setTimeout(() => resolve(value), 5));
+
+async function solve(a, b) {
+    const x = later(a);
+    const y = later(b);
+    return x + y;
+}
+--- tests
+await solve(2, 3) => 5
+await solve(0, 0) => 0
+await solve(-4, 1) => -3
+await solve("a", "b") => "ab"
+--- hint
+`x` و`y` وعدان وليسا عددين. ضع `await` قبل استخدام كل منهما.
+--- solution
+const later = value => new Promise(resolve => setTimeout(() => resolve(value), 5));
+
+async function solve(a, b) {
+    const x = later(a);
+    const y = later(b);
+    return await x + await y;
+}
+--- quiz
+? متى تعمل الدالة في `setTimeout(f, 0)`؟
+- فورًا في نفس السطر
++ بعد انتهاء الكود الحالي والمهام الصغيرة
+- قبل كل الوعود الجاهزة
+! الصفر أقل مدة انتظار، وليس وعدًا بالتنفيذ الفوري.
+? ماذا ترجع أي دالة `async`؟
++ وعدًا
+- القيمة مباشرة
+- `undefined` دائمًا
+! حتى `return 5` تصبح وعدًا نتيجته 5.
+? ماذا يتوقف عند `await`؟
+- الصفحة كلها
+- كل الدوال
++ الدالة التي كُتبت فيها فقط
+! بقية البرنامج يستمر، وهذا هو الهدف.
+
+=== sql-tables | SQL: إنشاء الجداول | 9 | 2
+goal: تصمم جدولًا بأنواع ومفتاح أساسي، وتضيف إليه صفوفًا.
+kind: sql
+lang: sql
+viz: sql-create
+verify: SELECT id, title, hours, (SELECT name FROM pragma_table_info('courses') WHERE pk = 1) AS pk FROM courses ORDER BY id
+--- idea
+قبل أن تملأ استمارة يجب أن يصممها أحد: ما الخانات؟ وأيها إجباري؟ هذا عمل `CREATE TABLE`. بعدها يرفض الجدول أي صف يخالف القواعد.
+لكل عمود اسم ونوع، ثم قواعد:
+- `INTEGER` عدد صحيح، و`TEXT` نص، و`REAL` عدد عشري.
+- `PRIMARY KEY` **المفتاح الأساسي**: قيمة فريدة تميّز كل صف.
+- `NOT NULL` لا يُترك فارغًا.
+- `REFERENCES students(id)` **المفتاح الأجنبي**: يشير إلى صف في جدول آخر.
+ثم نضيف الصفوف:
+- `INSERT INTO books (id, title) VALUES (1, 'SQL Basics');`
+اكتب أسماء الأعمدة دائمًا، حتى لا يعتمد الأمر على ترتيبها في الجدول.
+لماذا نضع القواعد في الجدول وليس في البرنامج؟ لأن برامج كثيرة قد تكتب في نفس القاعدة، والجدول يحمي البيانات منها كلها.
+--- code
+CREATE TABLE books (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    student_id INTEGER REFERENCES students(id)
+);
+INSERT INTO books (id, title, student_id) VALUES (1, 'SQL Basics', 3);
+INSERT INTO books (id, title, student_id) VALUES (2, 'Clean Code', 5);
+SELECT * FROM books;
+--- tip
+قاعدة SQLite، وهي المستخدمة هنا، لا تفحص المفتاح الأجنبي إلا بعد الأمر `PRAGMA foreign_keys = ON;`. أما PostgreSQL وMySQL فتفحصانه تلقائيًا.
+--- task
+أنشئ الجدول `courses` وفيه: `id` عدد صحيح ومفتاح أساسي، و`title` نص إجباري، و`hours` عدد صحيح. ثم أضف صفين: رقم 1 باسم `Python` ومدته 40، ورقم 2 باسم `SQL` ومدته 20.
+--- starter
+CREATE TABLE courses (
+    id INTEGER PRIMARY KEY
+);
+--- hint
+افصل بين الأعمدة بفاصلة. ثم `INSERT INTO courses (id, title, hours) VALUES (1, 'Python', 40);` وكررها للصف الثاني.
+--- solution
+CREATE TABLE courses (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    hours INTEGER
+);
+INSERT INTO courses (id, title, hours) VALUES (1, 'Python', 40);
+INSERT INTO courses (id, title, hours) VALUES (2, 'SQL', 20);
+--- quiz
+? في الجدول صف رقمه 1. ماذا يحدث إذا أضفت صفًا آخر `id` فيه 1؟
+- يستبدل الصف القديم
++ ترفض القاعدة الصف الجديد
+- يظهر الصفان معًا
+! المفتاح الأساسي لا يتكرر.
+? أي قاعدة تمنع ترك العمود فارغًا؟
++ `NOT NULL`
+- `REFERENCES`
+- `TEXT`
+! من دونها يستطيع العمود أن يحمل NULL.
+? ما وظيفة `REFERENCES students(id)`؟
+- تنسخ اسم الطالب إلى الجدول
+- ترتب الصفوف حسب الطالب
++ تربط العمود بصف موجود في جدول الطلاب
+! هذا هو المفتاح الأجنبي.
+
+=== sql-change | SQL: التعديل والمعاملات | 9 | 2
+goal: تعدّل الصفوف وتحذفها بأمان، وتجمع الأوامر في معاملة واحدة.
+kind: sql
+lang: sql
+viz: sql-update
+verify: SELECT id, item, price FROM orders ORDER BY id
+--- idea
+- `UPDATE students SET grade = 90 WHERE id = 2;` يعدّل الصفوف التي تحقق الشرط.
+- `DELETE FROM students WHERE id = 2;` يحذفها.
+الخطر كله في `WHERE`. من دونها يصيب الأمر **كل** الصفوف، ولا يوجد زر تراجع. لذلك اكتب أولًا `SELECT` بنفس الشرط، وتأكد من الصفوف، ثم حوّلها إلى `UPDATE`.
+الآن فكّر في تحويل بنكي: نخصم 50 من حساب، ونضيفها إلى آخر. ماذا لو انقطعت الكهرباء بين الأمرين؟ ضاع المال. **المعاملة** (transaction) تجعل عدة أوامر كأنها أمر واحد:
+- `BEGIN;` ابدأ. التعديلات بعدها مؤقتة.
+- `COMMIT;` ثبّتها كلها.
+- `ROLLBACK;` ألغِها كلها وارجع كما كنت.
+إما أن تنجح كل الأوامر أو لا يحدث شيء. وتستطيع استخدام القيمة القديمة في الحساب: `SET grade = grade + 5`.
+--- code
+BEGIN;
+UPDATE students SET grade = grade + 5 WHERE city = 'Nablus';
+DELETE FROM students WHERE grade < 65;
+COMMIT;
+SELECT name, grade FROM students;
+--- tip
+عند العمل على بيانات حقيقية ابدأ بـ `BEGIN`، ثم نفّذ التعديل، ثم افحص النتيجة بـ `SELECT`. إذا كانت خاطئة فاكتب `ROLLBACK`.
+--- task
+في جدول `orders`: اجعل سعر كل طلب اسمه `Book` يساوي **20**، ثم احذف الطلبات التي اسمها `Pen`.
+--- starter
+UPDATE orders
+SET price = 20;
+--- hint
+أضف `WHERE item = 'Book'` إلى التعديل، ثم اكتب `DELETE FROM orders WHERE item = 'Pen';`.
+--- solution
+UPDATE orders
+SET price = 20
+WHERE item = 'Book';
+DELETE FROM orders
+WHERE item = 'Pen';
+--- quiz
+? ماذا يفعل `DELETE FROM students;`؟
+- يعطي خطأ لأن الشرط ناقص
++ يحذف كل صفوف الجدول
+- يحذف الجدول نفسه
+! بلا WHERE يصيب الأمر كل الصفوف، ويبقى الجدول فارغًا.
+? بدأنا بـ `BEGIN` وعدّلنا صفوفًا ثم كتبنا `ROLLBACK`. ما حال الجدول؟
++ كما كان قبل `BEGIN`
+- فيه التعديل الأول فقط
+- فيه كل التعديلات
+! ROLLBACK تلغي كل ما في المعاملة.
+? لماذا نضع خصم المال وإضافته في معاملة واحدة؟
+- ليصبح الأمر أسرع
+- لتقليل عدد الصفوف
++ حتى لا يُنفذ أحدهما دون الآخر
+! إما أن ينجح الأمران معًا أو لا يحدث شيء.
+
+=== git-remote | Git: العمل مع الفريق | 11 | 2
+goal: ترفع مشروعك إلى GitHub، وتجلب عمل زملائك، وتفهم طلب السحب.
+kind: git
+lang: git
+check: remote
+viz: git-push
+--- idea
+حتى الآن كل لقطاتك على جهازك. **المستودع البعيد** (remote) نسخة ثانية على خادم مثل GitHub، اسمها المعتاد `origin`. فكّر فيه كرفّ مشترك: تعمل على نسختك، ثم تضع عملك على الرف ليأخذه غيرك.
+- `git clone URL` انسخ مشروعًا موجودًا مع كل تاريخه.
+- `git remote add origin URL` اربط مشروعك بمستودع بعيد.
+- `git push -u origin main` ارفع لقطاتك. الخيار `-u` يحفظ الربط، فيكفي بعدها `git push`.
+- `git fetch` اعرف الجديد دون أن تغيّر فرعك.
+- `git pull` هو `fetch` ثم دمج الجديد في فرعك.
+لا شيء ينتقل وحده: `commit` محلي حتى تكتب `push`.
+في الفرق لا يرفع أحد على `main` مباشرة. ترفع **فرعًا**، ثم تفتح في الموقع **طلب سحب** (pull request): صفحة يراجع فيها زملاؤك التعديل قبل دمجه.
+--- code
+git clone https://github.com/team/app.git
+git switch -c feature
+git commit -m "Add search"
+git push -u origin feature
+git switch main
+git pull
+--- tip
+إذا رُفض `push` فقد سبقك زميل. اجلب عمله بـ `git pull` ثم ارفع. ولا تستخدم `--force` على فرع مشترك، لأنه قد يمحو لقطات غيرك.
+--- task
+على جهازك مستودع فيه لقطة واحدة. اربطه بالعنوان `https://github.com/me/app.git` باسم `origin`، وارفع `main`، ثم اعمل لقطة جديدة وارفعها أيضًا. تستطيع عمل `commit` هنا دون `add`.
+--- hint
+`git remote add origin` ثم العنوان، و`git push -u origin main`. بعد اللقطة الجديدة يكفي `git push`.
+--- solution
+git remote add origin https://github.com/me/app.git
+git push -u origin main
+git commit -m "Add login page"
+git push
+--- quiz
+? عملت `commit` ولم تعمل `push`. من يرى اللقطة؟
++ أنت فقط على جهازك
+- كل الفريق
+- كل من ينفذ `git pull` بعدها
+! اللقطة تبقى محلية حتى ترفعها.
+? ما الفرق بين `git fetch` و`git pull`؟
+- لا فرق بينهما
++ `pull` تجلب وتدمج، و`fetch` تجلب فقط
+- `fetch` ترفع و`pull` تنزل
+! fetch آمنة دائمًا لأنها لا تلمس فرعك.
+? ما الهدف من طلب السحب؟
+- تسريع رفع الملفات
+- حذف الفروع القديمة
++ مراجعة التعديل قبل دمجه
+! يناقش الفريق التعديل في صفحة واحدة، ثم يقبله أو يطلب تحسينه.

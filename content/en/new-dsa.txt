@@ -1,0 +1,336 @@
+=== red-black | Red-black tree
+goal: Know the colour rules, and repair the tree after each insertion by recolouring or rotating.
+--- idea
+AVL insists on a very precise balance, so it rotates often. A **red-black tree** accepts a looser balance in exchange for fewer repairs. It is an ordinary search tree where every node has a colour:
+- The root is black.
+- A red node never has a red child.
+- Every path from the root to an empty place passes the same number of **black** nodes.
+The result: the longest path is at most twice the shortest, so searching is always `O(log n)`.
+A new node is added **red**, because a black one would change the count on one path only. If its parent is red, look at the **uncle**, the parent's sibling:
+- Red uncle: paint the parent and uncle black and the grandparent red, then check the grandparent.
+- Black or missing uncle: one or two rotations plus a colour swap, and the repair is finished.
+Think of a family with seating rules: usually it is enough to swap hats, and only now and then does someone change seats.
+--- tip
+`kids[0]` is the left child and `kids[1]` the right one. That lets us write the repair once for both sides: `1 - side` is always the opposite side, and `True` works as the number 1.
+--- task
+Here the tree is a tuple `(color, left, value, right)`, the colour is `"R"` or `"B"`, and an empty place is `None`. Write `solve(t)` that returns `True` if no red node has a red parent.
+--- hint
+If `color == "R"`, look at each child: does it exist, and is its colour `child[0]` red? Then run the same check on both sides with recursion.
+--- quiz
+? Why is a new node added in red?
+- Because red nodes are faster to search
++ Because a black one would raise the black count on one path only
+- Because the root has to be red
+! A red node does not change any black count, so the hardest rule stays intact.
+? A node and its parent are red, and so is the uncle. What do we do?
++ Recolour, then check the grandparent
+- Rotate around the grandparent right away
+- Remove the node and insert it again
+! The parent and uncle turn black and the grandparent red, and the problem may move up to the grandparent.
+? The shortest path has 3 nodes. How long can the longest one be at most?
+- 4
+- 9
++ 6
+! The limit is double, when a red node follows every black one.
+
+=== trie | Trie: the prefix tree
+goal: Store many words, and find everything that starts with given letters in one step per letter.
+--- idea
+You type "ca" on your phone and it suggests `car` and `cat`. If it compared every word in the dictionary on each key press, it would be slow.
+A **trie** stores words as paths from the root: each step down is one letter. Words that begin with the same letters share the start of the path, like side streets branching off one main road.
+Every node holds two things:
+- `next`: a dictionary from a letter to the next node.
+- `end`: does a complete word end here?
+Why do we need `end`? Because the path for `do` already exists inside `dog`, and we must know whether `do` itself was added.
+Inserting and searching take `O(L)`, where L is the length of the word, **however many words are stored**. A plain dictionary also finds a complete word quickly, but it cannot answer "everything that starts with ca".
+The price is more memory, since every letter becomes a node.
+--- tip
+The most common mistake is returning `True` just because you reached the last letter. That only means the text is the **start** of some word. A complete word also needs `node.end`.
+--- task
+Write `solve(words, word)` that builds a trie from `words`, then returns `True` if `word` is a complete word in it. Inserting is ready; your part is searching inside the tree.
+--- hint
+For each letter of `word`: if it is not in `node.next`, return `False`, otherwise step down to it. After the last letter return `node.end`.
+--- quiz
+? The trie holds a million words. How many steps does it take to find a word of 5 letters?
+- A million
+- About 20
++ 5
+! We go down one letter at a time, and the number of words does not matter.
+? We inserted only `dog`. What does `contains(root, "do")` return?
+- True, because the path exists
++ False, because the node has no end mark
+- An error, because the word is too short
+! The path is there, but no word ends at it.
+? How many nodes are created when `cat` is inserted after `car`?
++ 1
+- 2
+- 3
+! The letters c and a already exist, so only t is new.
+
+=== union-find | Union-Find: disjoint sets
+goal: Know at once whether two items are in the same set, and merge sets with a single arrow.
+--- idea
+Roads between cities are built one after another, and the same question keeps coming back: can you get from this city to that one? Searching the whole map each time is slow.
+**Union-find** gives every set one **representative**. Each item points to a parent, and the representative points to itself. It is like a company: everyone knows their own manager, and following managers always leads to the same director.
+- `find(x)`: climb from parent to parent until the root. Two items with the same root are in the same set.
+- `union(a, b)`: make the root of one set point to the root of the other.
+The danger is that the tree grows tall, so we use two ideas:
+- **Union by size**: the smaller set hangs under the larger one.
+- **Path compression**: after `find`, every node we passed points straight to the root.
+Together they make each operation take almost constant time on average, even with millions of items.
+--- tip
+Link the two **roots**, not the two items. If you write `parent[b] = a` before calling `find`, you cut b off from the rest of its set.
+--- task
+Write `solve(parent, x)` that finds the root of `x`, then compresses the path: every node on the way points straight to the root. Return the `parent` list after the change.
+--- hint
+Two loops: the first climbs until `parent[root] == root`. The second starts at `x` again and saves the old parent before changing it.
+--- quiz
+? How do we know that 3 and 8 are in the same set?
++ `find(3)` and `find(8)` return the same root
+- `parent[3]` equals 8
+- They are the same number of steps from the root
+! Each may have a different parent, but the root is the same.
+? One set has 5 items and another has 2. Which one hangs under which?
+- The large one under the small one
++ The small one under the large one
+- It makes no difference to speed
+! Items of the attached set end up one step further away, so it should be the smaller group.
+? What does path compression change?
+- It changes the root of the set
+- It reduces the number of items
++ It shortens paths and leaves the sets the same
+! The same items stay together, but each is closer to the root.
+
+=== heap-sort | Heap sort
+goal: Sort a list in place by taking the largest item off the top of a heap each time.
+--- idea
+A simple selection sort scans the whole rest of the list for the largest item every time, and that is why it is slow. What if the largest were always waiting at a known place? That is what a **heap** does.
+Here we use a max-heap: every parent is **greater** than or equal to its children, so the largest is at place 0. The steps:
+- **Build**: turn the list into a heap, from the last parent back to the root. This takes `O(n)`.
+- **Take out**: swap the top with the last item, so the largest lands in its final place. Shrink the heap by one and sift the new top down. Repeat.
+It is like a tournament where, once the winner leaves, only the matches on one path are replayed, not all of them.
+Each sift is `O(log n)`, so the total is `O(n log n)` **always**, with no extra memory. That beats merge sort on memory and quick sort in the worst case.
+But it is **not stable**, and in practice it runs a little slower than quick sort.
+--- tip
+Pass the current size `end` to `sift_down`, not `len(a)`. Otherwise the items that are already sorted go back into the heap and spoil the order.
+--- task
+Write `solve(a)` that returns `True` if the list is a valid max-heap, meaning every parent is greater than or equal to its children.
+--- hint
+Every item except the first has one parent, at place `(i - 1) // 2`. It is enough to compare each item with its parent.
+--- quiz
+? Why do we use a max-heap to sort from smallest to largest?
+- Because it is faster to build than a min-heap
++ Because the largest goes straight to the end of the list
+- Because a min-heap needs a sorted list
+! We put the top at the end, in the place that has just left the heap.
+? What is the worst-case time of heap sort?
+- O(n²)
+- O(n)
++ O(n log n)
+! We take out n items, and each costs at most log n.
+? Which parent do we start from when building the heap?
++ The last parent, going back to the root
+- The root, going down to the leaves
+- Any place, the order does not matter
+! When a parent is sifted down, both its children must already be valid heaps.
+
+=== counting-sort | Counting sort
+goal: Sort small values without any comparison, and keep equal items in their original order.
+--- idea
+You have a thousand exam papers, and marks only go from 0 to 10. You would not compare papers two by two. You would count how many papers have each mark, and then you know where each mark belongs in the row. That is **counting sort**.
+Three steps:
+- **Count**: `count[x]` is how many times the value x appears.
+- **Prefix sums**: add to each counter everything before it. Now `count[x]` is the number of values less than or equal to x, which tells you where the group of x **ends**.
+- **Place**: go through the list from the end, lower the counter by one, and put the item in that place.
+Going from the end makes it **stable**: equal items keep their original order. That matters when each mark comes with a name.
+The time is `O(n + k)`, where k is the number of possible values. It is excellent when k is small. But to sort three numbers when one of them is a billion, you would reserve a billion counters.
+--- tip
+The values run from 0 to k-1. If the largest value is 10, write `k = 11`, or you get an `IndexError`.
+--- task
+Write `solve(text)` that returns the letters of the text in order. The text has only small English letters. Use 26 counters, without `sorted`.
+--- hint
+The number of a letter is `ord(ch) - ord("a")`. The way back is `chr(ord("a") + i)`. You do not need prefix sums here, because equal letters are identical: repeat each letter as many times as it was counted.
+--- quiz
+? When is counting sort a bad choice?
+- When values repeat a lot
+- When the list is very long
++ When the range of values is far larger than the number of items
+! Memory and time depend on k, even if most counters stay at zero.
+? After the prefix sums, `count = [2, 5, 6]`. How many items have the value 1?
++ 3
+- 5
+- 2
+! 5 items are at most 1, and 2 of them are 0.
+? Why do we go through the list from the end in the placing step?
+- Because it is faster than starting at the front
++ So that equal items keep their original order
+- Because the last counter is the largest
+! The counter gives the last place of the group first, so the last item must take it.
+
+=== radix-sort | Radix sort
+goal: Sort large numbers one digit at a time, using only ten buckets.
+--- idea
+Counting sort does not suit phone numbers, because the range is huge. But every number is made of digits, and each digit is only 0 to 9. So let us sort by one digit at a time.
+**Radix sort** starts with the **ones** digit. That is why this version is called LSD, for least significant digit:
+- Share the numbers out into 10 buckets by their ones digit, then collect them in order.
+- Repeat with the tens, then the hundreds, until the largest number runs out of digits.
+Why does it work to start with the smallest digit? Because every pass is **stable**. When we sort by tens, numbers with equal tens keep the ones order we made a moment ago. It is like sorting files by day, then by month, then by year.
+The time is `O(d × (n + 10))`, where d is the number of digits in the largest number. No two numbers are ever compared.
+The price is extra memory for the buckets, and it only works on things that split into digits or letters, such as whole numbers and strings.
+--- tip
+Collect each bucket from its first item to its last. If you take from the end with `pop()`, the pass is no longer stable and the work of the previous pass is lost.
+--- task
+Write `solve(a, place)` that does just **one pass**: it orders the numbers by the digit at `place` (1 for ones, 10 for tens) and keeps equal digits in their original order.
+--- hint
+The digit is `x // place % 10`. After sharing out, go through the buckets from 0 to 9 and add their contents to one list.
+--- quiz
+? The largest number in the list is 4205. How many passes do we need?
+- 10
++ 4
+- 4205
+! One pass per digit, and this number has four digits.
+? Where does the number 7 go in the tens pass?
++ To bucket 0
+- To bucket 7
+- Into no bucket at all
+! 7 // 10 = 0, so its tens digit is zero.
+? What happens if a pass is not stable?
+- It gets slower but stays correct
+- Nothing changes
++ The order from the earlier digits is lost
+! Each pass relies on equal items staying the way the previous pass left them.
+
+=== floyd-warshall | All shortest paths: Floyd-Warshall
+goal: Compute the shortest distance between every pair of nodes with three loops.
+--- idea
+Dijkstra answers the question for one starting point. What if we want the distances between **all** cities, like the table at the back of a road atlas?
+**Floyd-Warshall** starts with a table of direct roads, with `∞` where there is none, and asks about each node k in turn: does the route from i to j get shorter if we **stop at k**?
+`dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])`
+This is dynamic programming: after round k the table holds the shortest routes that stop only at nodes 0 to k. When the next node is allowed, everything we need is already there.
+- Time is `O(V³)`: fine for hundreds of nodes, not for millions.
+- Memory is `O(V²)`.
+- It accepts **negative weights** as long as there is no negative cycle. If there is one, a negative number shows up on the diagonal `dist[i][i]`.
+Its strength is how simple it is: a few lines, with no heap and no neighbour lists.
+--- tip
+`k` must be the **outer** loop. If you put it inside, you decide about the pair (i, j) before the parts of its route have been computed.
+--- task
+Sometimes the distance does not matter, only whether a route exists at all. Write `solve(can)` where `can[i][j]` is `True` if there is a direct road. Return the table after working out everything that can be reached, even through several nodes.
+--- hint
+The same three loops, but the condition is: if `can[i][k] and can[k][j]`, set `can[i][j]` to `True`.
+--- quiz
+? `dist[i][k] = 4`, `dist[k][j] = 3` and `dist[i][j] = 9`. What do we write?
+- 9, because the direct road is better
++ 7, because going through k is shorter
+- 12, because we add the weights
+! 4 + 3 = 7, which is less than 9.
+? Which problem suits Floyd-Warshall?
++ Distances for all pairs among 200 cities
+- One shortest route on a map with a million nodes
+- Counting the direct friends of one person
+! 200³ is eight million steps, while a million³ is out of the question.
+? How do we detect a negative cycle once the loops are done?
+- We find ∞ in the table
+- We find a zero between two nodes
++ We find a negative value on the diagonal
+! Coming back to the same node for less than zero means there is a negative cycle.
+
+=== prim | Minimum spanning tree: Prim
+goal: Build the cheapest connecting tree by growing outwards from one point.
+--- idea
+We want to connect every house with the shortest total length of water pipe. Kruskal sorts all the edges and joins scattered pieces. **Prim** works differently: it starts at one house and always extends the network to the **cheapest house next to it**.
+At every step there are two groups: those inside the tree and those outside. Among all edges that cross between them, we take the cheapest. This is safe, because the two groups must be joined by some edge, and there is none cheaper.
+A **heap** hands us the cheapest one quickly:
+- Pop `(weight, node)`. If the node is already in the tree, ignore it.
+- Otherwise add it, add the weight to the total, and push its edges to nodes still outside.
+The time is `O(E log V)`.
+The code looks a lot like Dijkstra. The difference is that we compare the weight of the **edge alone**, not the distance from the start.
+--- tip
+Check `visited` when you **pop** as well. A node can enter the heap twice through two different neighbours, and counting it twice would make the total wrong.
+--- task
+Write `solve(graph, start)` that returns the list of nodes **in the order they join** the tree. The graph looks like `{"A": [("B", 4)]}`.
+--- hint
+The same code, but instead of a total, add the node to `order`. The list itself tells you who has already joined.
+--- quiz
+? What is the main difference between Prim and Kruskal?
+- Prim gives a lower cost
++ Prim grows one tree, Kruskal merges separate pieces
+- Kruskal does not work with weights
+! The final cost is the same, the way of getting there is different.
+? What are nodes compared by inside Prim's heap?
+- Their distance from the start
+- Their number of neighbours
++ The weight of the edge that connects them to the tree
+! Comparing by distance from the start is Dijkstra.
+? We start from a different node in a connected graph. What happens to the cost?
++ It stays the same
+- It grows as we move away from the centre
+- It changes at random
+! The minimum connecting cost belongs to the whole graph, not to the starting point.
+
+=== lcs | Longest common subsequence
+goal: Build a table that compares two texts, then read the shared part out of it.
+--- idea
+When Git shows what changed in a file, how does it know which lines stayed? It looks for the **longest common subsequence**: the longest series found in both texts **in the same order**, even with other things in between. For `bird` and `bread` the answer is `brd`.
+**The state**: `t[i][j]` = the length of the answer for the first i letters of a and the first j letters of b.
+Look at the last two letters:
+- **Equal**: both belong to the answer, so add 1 to the diagonal cell `t[i-1][j-1]`.
+- **Different**: at least one of them is not in the answer. Drop it, and take the larger of the cell above and the cell to the left.
+The length is in the last cell. To get the letters, walk back from there: each diagonal move on two equal letters gives one letter.
+Time and memory are `O(n × m)`, instead of trying `2ⁿ` choices.
+--- tip
+The table has one more row and one more column than the texts, so the cell `t[i][j]` matches the letters `a[i - 1]` and `b[j - 1]`. Forgetting the `- 1` is the most common mistake here.
+--- task
+Write `solve(a, b)` that returns the fewest letters to delete from **both** texts together so that they become equal. For example `sea` and `eat`: delete s and t, so the answer is 2.
+--- hint
+What is left after deleting is the longest common subsequence. If its length is L, you delete `n - L` from the first and `m - L` from the second.
+--- quiz
+? What is the longest common subsequence of `abcde` and `ace`?
+- abc
++ ace
+- ab
+! The letters a, c, e appear in the first text in that order, with other letters in between.
+? The letters differ. Above is 2, left is 3 and the diagonal is 2. What do we write?
+- 2
+- 4
++ 3
+! Take the larger of above and left, without adding anything.
+? Why is the whole first row zero?
++ Because an empty text shares nothing with any text
+- Because we have not computed it yet
+- Because the first letter does not matter
+! Row 0 means we took 0 letters from a.
+
+=== edit-distance | Edit distance
+goal: Compute the fewest edits that turn one word into another.
+--- idea
+You typed `tour` but meant `store`. How close are the two words? A spell checker measures this with **edit distance**: the smallest number of three operations, inserting a letter, deleting one, or replacing one.
+**The state**: `t[i][j]` = the fewest edits that turn the first i letters of a into the first j letters of b.
+**The start**: the first column is 0, 1, 2 because we delete everything, and the first row is the same because we insert everything.
+Then for each cell, if the two letters are equal, copy the diagonal cell at no cost. Otherwise it is one edit plus the least of three cells:
+- **Above**: delete a letter of a.
+- **Left**: insert a letter of b.
+- **Diagonal**: replace one letter with another.
+The answer is in the last cell, and the time is `O(n × m)`.
+It is a close relative of the longest common subsequence, but here we count the differences instead of what is shared.
+--- tip
+Do not forget to fill the first row and the first column. If they stayed zero, inserting letters at the start would be free.
+--- task
+A small spell checker: write `solve(word, words)` that returns the word in `words` closest to `word`. In a tie, return the one that comes first. Complete `distance` first.
+--- hint
+`min(words, key=lambda w: distance(word, w))` returns the word with the smallest distance, and in a tie it returns the first.
+--- quiz
+? What is the edit distance between `cat` and `cut`?
++ 1
+- 2
+- 0
+! One replacement: a becomes u.
+? What does the value coming from the cell above mean?
+- Inserting a letter
++ Deleting a letter of the first word
+- Two equal letters
+! We used up a letter of a without moving forward in b.
+? Why is `t[0][4]` equal to 4?
+- Because the first word has 4 letters
+- Because we replace 4 letters
++ Because we insert 4 letters into an empty word
+! We start from nothing, so every letter of the target is an insertion.

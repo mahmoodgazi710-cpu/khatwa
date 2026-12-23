@@ -1,0 +1,1288 @@
+=== search | البحث الخطي والثنائي | 9 | 2
+goal: تختار البحث المناسب، وتكتب البحث الثنائي بلا أخطاء حدود.
+viz: binary-search
+--- idea
+**البحث الخطي** (linear search): افحص العناصر واحدًا واحدًا. يعمل على أي قائمة، وزمنه `O(n)`.
+**البحث الثنائي** (binary search): إذا كانت القائمة **مرتبة** افتح من الوسط، كما تبحث في قاموس ورقي. إذا كان الهدف أكبر فتجاهل النصف الأيسر كله، وإذا كان أصغر فتجاهل الأيمن.
+كل خطوة تحذف النصف، فمليون عنصر تحتاج 20 خطوة تقريبًا: `O(log n)`.
+نحتاج متغيرين: `lo` و`hi`، وبينهما المنطقة التي **ما زال** الهدف ممكنًا فيها. إذا تجاوز `lo` قيمة `hi` فالمنطقة فارغة والهدف غير موجود.
+--- code
+def search(a, target):
+    lo = 0
+    hi = len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == target:
+            return mid
+        if a[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+--- tip
+اكتب `mid + 1` و`mid - 1`. إذا كتبت `lo = mid` فقد تعلق الحلقة إلى الأبد.
+--- task
+القائمة مرتبة وفيها تكرار. اكتب `solve(a, x)` ترجع **أول** مكان قيمته أكبر من أو تساوي x، أو `len(a)` إذا لم يوجد.
+--- starter
+def solve(a, x):
+    lo = 0
+    hi = len(a)
+    while lo < hi:
+        ...
+    return lo
+--- tests
+solve([1, 3, 3, 5], 3) => 1
+solve([1, 3], 9) => 2
+solve([], 4) => 0
+solve([4, 5], 1) => 0
+--- hint
+إذا كان `a[mid] < x` فالجواب بعد mid. وإلا فقد يكون mid نفسه هو الجواب: `hi = mid`.
+--- solution
+def solve(a, x):
+    lo = 0
+    hi = len(a)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if a[mid] < x:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+--- quiz
+? ما شرط البحث الثنائي؟
++ أن تكون القائمة مرتبة
+- أن تكون الأعداد موجبة
+- أن يكون الطول زوجيًا
+! بدون ترتيب لا نستطيع استبعاد نصف.
+? a[mid] أصغر من الهدف. ماذا نفعل؟
++ lo = mid + 1
+- hi = mid - 1
+- نتوقف
+! الهدف في النصف الأيمن.
+? قائمة فيها 1000 عنصر. كم خطوة تقريبًا في أسوأ حالة؟
++ 10
+- 100
+- 500
+! 2 أس 10 = 1024.
+
+=== bubble-sort | ترتيب الفقاعات | 8 | 1
+goal: ترتّب بالمقارنة والتبديل، وتعرف لماذا هو بطيء.
+viz: bubble
+--- idea
+قارن كل عنصرين متجاورين، وإذا كان الأيسر أكبر **بدّلهما**. بعد المرور الأول يصل أكبر عنصر إلى آخر الصف، مثل فقاعة تصعد. ثم كرر على الباقي.
+بعد كل مرور يثبت عنصر واحد في مكانه النهائي، فتصغر المنطقة غير المرتبة.
+**تحسين مهم**: إذا انتهى مرور كامل دون أي تبديل فالقائمة مرتبة، فتوقف.
+- أسوأ حالة ومتوسط: `O(n²)`.
+- قائمة مرتبة أصلًا مع التحسين: `O(n)`.
+- ذاكرة إضافية: `O(1)`.
+هو **مستقر** (stable): العناصر المتساوية تحافظ على ترتيبها. ممتاز للتعلّم، وليس للاستخدام الحقيقي.
+--- code
+def bubble_sort(a):
+    n = len(a)
+    for end in range(n - 1, 0, -1):
+        swapped = False
+        for j in range(end):
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+                swapped = True
+        if not swapped:
+            break
+    return a
+--- tip
+الحلقة الداخلية تتوقف قبل `end`، وإلا فإن `a[j + 1]` يخرج عن حدود القائمة.
+--- task
+اكتب `solve(a)` ترجع **عدد التبديلات** التي يحتاجها ترتيب الفقاعات.
+--- starter
+def solve(a):
+    a = a.copy()
+    count = 0
+    ...
+    return count
+--- tests
+solve([3, 2, 1]) => 3
+solve([1, 2, 3]) => 0
+solve([2, 1, 4, 3]) => 2
+--- hint
+نفس الخوارزمية تمامًا، وزد `count` عند كل تبديل.
+--- solution
+def solve(a):
+    a = a.copy()
+    count = 0
+    for end in range(len(a) - 1, 0, -1):
+        for j in range(end):
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+                count += 1
+    return count
+--- quiz
+? ماذا نضمن بعد أول مرور كامل؟
++ أكبر عنصر في آخر القائمة
+- أصغر عنصر في أول القائمة
+- القائمة كلها مرتبة
+! الأكبر يُدفع خطوة بعد خطوة إلى النهاية.
+? متى ينتهي بعد مرور واحد فقط؟
++ إذا كانت القائمة مرتبة أصلًا
+- إذا كانت معكوسة
+- لا يحدث أبدًا
+! لا يوجد أي تبديل، فنتوقف.
+
+=== selection-insertion | الاختيار والإدراج | 9 | 2
+goal: تقارن بين طريقتين بسيطتين للترتيب.
+viz: insertion
+--- idea
+**ترتيب الاختيار** (selection sort): ابحث عن الأصغر وضعه في البداية، ثم الأصغر في الباقي، وهكذا. يقارن كثيرًا حتى لو كانت القائمة مرتبة: `O(n²)` دائمًا، لكن تبديلاته قليلة.
+**ترتيب الإدراج** (insertion sort): كما ترتب أوراق اللعب في يدك. الجزء الأيسر مرتب دائمًا. خذ الورقة التالية، وأزح الأكبر منها لليمين، ثم ضعها في الفراغ.
+- أسوأ حالة، قائمة معكوسة: `O(n²)`.
+- قائمة شبه مرتبة: قريب من `O(n)`، وهنا يتفوق.
+لذلك تستخدم مكتبات حقيقية ترتيب الإدراج للأجزاء الصغيرة داخل خوارزميات أكبر. العرض هنا لترتيب الإدراج، وتجد الاختيار في المختبر.
+--- code
+def insertion_sort(a):
+    for i in range(1, len(a)):
+        key = a[i]
+        j = i - 1
+        while j >= 0 and a[j] > key:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = key
+    return a
+--- tip
+احفظ `key` قبل الإزاحة، لأن أول إزاحة ستكتب فوق `a[i]`.
+--- task
+اكتب `solve(a)` ترجع نسخة مرتبة باستخدام ترتيب **الاختيار**، دون `sort` أو `sorted`.
+--- starter
+def solve(a):
+    a = a.copy()
+    for i in range(len(a)):
+        small = i
+        ...
+    return a
+--- tests
+solve([5, 2, 9, 1]) => [1, 2, 5, 9]
+solve([]) => []
+solve([2, 2, 1]) => [1, 2, 2]
+--- hint
+حلقة داخلية من `i + 1` تحدّث `small` إذا وجدت أصغر، ثم تبديل واحد بعدها.
+--- solution
+def solve(a):
+    a = a.copy()
+    for i in range(len(a)):
+        small = i
+        for j in range(i + 1, len(a)):
+            if a[j] < a[small]:
+                small = j
+        a[i], a[small] = a[small], a[i]
+    return a
+--- quiz
+? القائمة شبه مرتبة. أيهما أسرع؟
++ ترتيب الإدراج
+- ترتيب الاختيار
+- كلاهما متساويان
+! الإدراج يتوقف فور وصول العنصر إلى مكانه.
+? ما الصحيح دائمًا أثناء ترتيب الإدراج؟
++ الجزء الأيسر مرتب
+- الجزء الأيمن مرتب
+- الأكبر في النهاية
+! لكنه ليس المكان النهائي بالضرورة، فقد يأتي أصغر منه لاحقًا.
+
+=== recursion | الاستدعاء الذاتي | 10 | 2
+goal: تحل مسألة بنسخة أصغر منها، وتتتبع الاستدعاءات.
+viz: recursion
+--- idea
+أنت في صف سينما وتريد معرفة رقمه. تسأل من أمامك، وهو يسأل من أمامه، حتى الصف الأول فيقول «1». ثم يعود الجواب، وكل واحد يزيده 1. هذا هو **الاستدعاء الذاتي** (recursion).
+كل دالة من هذا النوع تحتاج شيئين:
+- **حالة أساسية** (base case): أصغر مسألة نعرف جوابها، وعندها نتوقف.
+- **خطوة أصغر**: نستدعي الدالة على مسألة أقرب إلى الحالة الأساسية.
+كل استدعاء ينتظر في مكدس حتى يرجع جواب الذي بعده.
+في مثال فيبوناتشي كل استدعاء يتفرع إلى اثنين، ونحسب نفس القيمة مرات كثيرة. لاحظ التكرار في الشجرة: سنصلحه في درس البرمجة الديناميكية.
+--- code
+def fib(n):
+    if n < 2:
+        return n
+    left = fib(n - 1)
+    right = fib(n - 2)
+    return left + right
+--- tip
+نسيان الحالة الأساسية يعطي `RecursionError`، لأن الاستدعاءات لا تنتهي.
+--- task
+اكتب `solve(n)` ترجع مجموع خانات العدد باستدعاء ذاتي ودون حلقات. مثلًا 345 تعطي 12.
+--- starter
+def solve(n):
+    if n < 10:
+        return n
+    ...
+--- tests
+solve(345) => 12
+solve(7) => 7
+solve(1000) => 1
+--- hint
+آخر خانة هي `n % 10`، والباقي مسألة أصغر: `solve(n // 10)`.
+--- solution
+def solve(n):
+    if n < 10:
+        return n
+    return n % 10 + solve(n // 10)
+--- quiz
+? ما وظيفة الحالة الأساسية؟
++ توقف الاستدعاءات
+- تسرّع الحساب
+- تطبع النتيجة
+! بدونها لا نهاية للاستدعاءات.
+? أين تنتظر الاستدعاءات التي لم تنتهِ؟
++ في مكدس الاستدعاءات
+- في طابور
+- في ملف
+! آخر استدعاء هو أول من ينتهي.
+
+=== merge-sort | ترتيب الدمج | 10 | 2
+goal: ترتّب بالتقسيم ثم الدمج بزمن مضمون.
+viz: merge
+--- idea
+دمج قائمتين **مرتبتين** سهل جدًا: قارن أول عنصر من كل واحدة وخذ الأصغر، وكرر. مرور واحد يكفي.
+**ترتيب الدمج** (merge sort) يستغل ذلك: اقسم القائمة إلى نصفين، ورتب كل نصف بنفس الطريقة، ثم ادمجهما. القائمة التي فيها عنصر واحد مرتبة أصلًا، وهذه هي الحالة الأساسية.
+هذا الأسلوب اسمه **فرّق تسد** (divide and conquer).
+نقسم `log n` مرة، وفي كل مستوى ندمج `n` عنصرًا: `O(n log n)` دائمًا، حتى في أسوأ حالة.
+الثمن: ذاكرة إضافية `O(n)`. وهو مستقر.
+--- code
+def merge_sort(a, lo, hi):
+    if hi - lo <= 1:
+        return
+    mid = (lo + hi) // 2
+    merge_sort(a, lo, mid)
+    merge_sort(a, mid, hi)
+    left = a[lo:mid]
+    right = a[mid:hi]
+    i = j = 0
+    for k in range(lo, hi):
+        if j == len(right) or (i < len(left) and left[i] <= right[j]):
+            a[k] = left[i]
+            i += 1
+        else:
+            a[k] = right[j]
+            j += 1
+--- tip
+استخدم `<=` عند المقارنة وليس `<`، حتى يبقى الترتيب مستقرًا.
+--- task
+اكتب `solve(a, b)` تدمج قائمتين مرتبتين في قائمة مرتبة واحدة، بمرور واحد ودون `sort`.
+--- starter
+def solve(a, b):
+    result = []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        ...
+    return result
+--- tests
+solve([1, 4], [2, 3, 9]) => [1, 2, 3, 4, 9]
+solve([], [5]) => [5]
+solve([1, 1], [1]) => [1, 1, 1]
+--- hint
+بعد انتهاء الحلقة تبقى عناصر في إحدى القائمتين: أضف `a[i:]` و`b[j:]`.
+--- solution
+def solve(a, b):
+    result = []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            result.append(a[i])
+            i += 1
+        else:
+            result.append(b[j])
+            j += 1
+    return result + a[i:] + b[j:]
+--- quiz
+? ما زمن ترتيب الدمج في أسوأ حالة؟
++ O(n log n)
+- O(n²)
+- O(n)
+! التقسيم متساوٍ دائمًا مهما كانت البيانات.
+? ما عيبه الأساسي؟
++ يحتاج ذاكرة إضافية
+- غير مستقر
+- لا يعمل على الأعداد السالبة
+! ننسخ النصفين أثناء الدمج.
+
+=== quick-sort | الترتيب السريع | 10 | 3
+goal: تقسم حول محور، وتعرف متى يصبح بطيئًا.
+viz: quick
+--- idea
+اختر عنصرًا وسمّه **المحور** (pivot). انقل كل الأصغر منه إلى يساره، والأكبر إلى يمينه. الآن المحور في مكانه **النهائي**، وتبقى مسألتان أصغر على جانبيه.
+العمل كله في **التقسيم** (partition)، ولا نحتاج دمجًا بعده. ويعمل داخل نفس القائمة تقريبًا دون ذاكرة إضافية.
+في الكود `i` هو حدّ منطقة الأصغر: كلما وجدنا عنصرًا أصغر من المحور بدّلناه إلى هذه المنطقة وتقدّم `i`.
+- المتوسط: `O(n log n)`، وهو سريع جدًا عمليًا.
+- أسوأ حالة: `O(n²)`، إذا كان المحور دائمًا الأصغر أو الأكبر، مثل قائمة مرتبة مع محور من الطرف.
+الحل العملي: اختر المحور عشوائيًا.
+--- code
+def quick_sort(a, lo, hi):
+    if lo >= hi:
+        return
+    pivot = a[hi]
+    i = lo
+    for j in range(lo, hi):
+        if a[j] < pivot:
+            a[i], a[j] = a[j], a[i]
+            i += 1
+    a[i], a[hi] = a[hi], a[i]
+    quick_sort(a, lo, i - 1)
+    quick_sort(a, i + 1, hi)
+--- tip
+لا تشمل المحور في الاستدعاءين التاليين، وإلا قد لا تصغر المسألة أبدًا.
+--- task
+اكتب `solve(a, pivot)` ترجع قائمة من ثلاث قوائم: `[الأصغر, المساوي, الأكبر]` بنفس ترتيب الظهور.
+--- starter
+def solve(a, pivot):
+    small, equal, big = [], [], []
+    ...
+    return [small, equal, big]
+--- tests
+solve([3, 8, 5, 1], 5) => [[3, 1], [5], [8]]
+solve([], 1) => [[], [], []]
+solve([2, 2], 2) => [[], [2, 2], []]
+--- hint
+حلقة واحدة فيها if ثم elif ثم else.
+--- solution
+def solve(a, pivot):
+    small, equal, big = [], [], []
+    for x in a:
+        if x < pivot:
+            small.append(x)
+        elif x == pivot:
+            equal.append(x)
+        else:
+            big.append(x)
+    return [small, equal, big]
+--- quiz
+? بعد التقسيم، ما الذي نضمنه؟
++ المحور في مكانه النهائي
+- القائمة كلها مرتبة
+- النصفان متساويان
+! كل ما قبله أصغر منه، وما بعده ليس أصغر.
+? متى تحدث أسوأ حالة مع محور من آخر القائمة؟
++ إذا كانت القائمة مرتبة أصلًا
+- إذا كانت عشوائية
+- إذا كان الطول فرديًا
+! كل تقسيم يزيل عنصرًا واحدًا فقط.
+
+=== two-pointers | المؤشران | 8 | 2
+goal: تستبدل حلقتين متداخلتين بمرور واحد.
+viz: two-pointers
+--- idea
+القائمة **مرتبة** ونريد عددين مجموعهما هدف معيّن. تجربة كل الأزواج `O(n²)`. فلنضع مؤشرًا في البداية وآخر في النهاية:
+- المجموع أصغر من المطلوب؟ حرّك **الأيسر** إلى اليمين ليكبر.
+- المجموع أكبر؟ حرّك **الأيمن** إلى اليسار ليصغر.
+لماذا لا نفوّت حلًا؟ إذا كان الأصغر مع **أكبر** متاح لا يكفي، فلن يكفي مع أي عنصر آخر، فنستبعده بأمان.
+كل خطوة تستبعد عنصرًا: `O(n)`.
+**المؤشران** (two pointers) تفيد أيضًا في فحص النص المتناظر، ودمج القوائم، وحذف التكرار.
+--- code
+def pair_sum(a, target):
+    left = 0
+    right = len(a) - 1
+    while left < right:
+        total = a[left] + a[right]
+        if total == target:
+            return [left, right]
+        if total < target:
+            left += 1
+        else:
+            right -= 1
+    return []
+--- tip
+هذه الطريقة تحتاج قائمة مرتبة. إذا لم تكن مرتبة فاستخدم القاموس كما في درس جدول التجزئة.
+--- task
+اكتب `solve(s)` ترجع `True` إذا كان النص يُقرأ من الجهتين بنفس الشكل، مثل `level`. استخدم مؤشرين دون عكس النص.
+--- starter
+def solve(s):
+    left = 0
+    right = len(s) - 1
+    ...
+--- tests
+solve("level") => True
+solve("code") => False
+solve("") => True
+solve("abba") => True
+--- hint
+ما دام `left < right`: إذا اختلف الحرفان فأرجع False، وإلا قرّب المؤشرين.
+--- solution
+def solve(s):
+    left = 0
+    right = len(s) - 1
+    while left < right:
+        if s[left] != s[right]:
+            return False
+        left += 1
+        right -= 1
+    return True
+--- quiz
+? المجموع أكبر من الهدف. أي مؤشر نحرك؟
+- الأيسر إلى اليمين
++ الأيمن إلى اليسار
+- الاثنين
+! نريد مجموعًا أصغر، والأصغر على اليسار.
+? ما التعقيد؟
++ O(n)
+- O(n²)
+- O(log n)
+! كل خطوة تقرّب المؤشرين مرة واحدة.
+
+=== sliding-window | النافذة المنزلقة | 8 | 2
+goal: تحسب على كل جزء متتالٍ دون إعادة الجمع.
+viz: sliding
+--- idea
+تريد أعلى مجموع لثلاثة أيام **متتالية** من المبيعات. بدل جمع ثلاثة أعداد من جديد كل مرة، حرّك نافذة خطوة واحدة: **أضف** الداخل و**اطرح** الخارج.
+لو كان طول النافذة 1000 فأنت تعمل عمليتين بدل 1000. الزمن الكلي `O(n)`.
+هذه **النافذة المنزلقة** (sliding window)، ولها نوعان:
+- **ثابتة الطول**: مثل هذا المثال.
+- **متغيرة الطول**: وسّع من اليمين، وإذا انكسر الشرط قلّص من اليسار. مثل أطول جزء من النص بلا حرف مكرر.
+--- code
+def best_window(a, k):
+    total = sum(a[:k])
+    best = total
+    for right in range(k, len(a)):
+        total += a[right]
+        total -= a[right - k]
+        best = max(best, total)
+    return best
+--- tip
+العنصر الخارج مكانه `right - k`. خطأ بمقدار واحد هنا يغيّر طول النافذة.
+--- task
+اكتب `solve(s)` ترجع طول أطول جزء متتالٍ من النص **بدون حرف مكرر**. مثلًا `"abcab"` تعطي 3.
+--- starter
+def solve(s):
+    seen = set()
+    left = 0
+    best = 0
+    for right in range(len(s)):
+        ...
+    return best
+--- tests
+solve("abcab") => 3
+solve("aaaa") => 1
+solve("") => 0
+solve("abba") => 2
+--- hint
+ما دام `s[right]` في `seen`: احذف `s[left]` وزد left. ثم أضف الحرف وحدّث best.
+--- solution
+def solve(s):
+    seen = set()
+    left = 0
+    best = 0
+    for right in range(len(s)):
+        while s[right] in seen:
+            seen.remove(s[left])
+            left += 1
+        seen.add(s[right])
+        best = max(best, right - left + 1)
+    return best
+--- quiz
+? تحركت نافذة ثابتة خطوة واحدة. كم عملية حساب تحتاج؟
++ إضافة وطرح
+- إعادة جمع كل العناصر
+- لا شيء
+! نضيف الداخل ونطرح الخارج.
+? أي مسألة تناسب النافذة المنزلقة؟
++ أعلى مجموع 7 أيام متتالية
+- ترتيب قائمة
+- أقصر طريق بين مدينتين
+! الكلمة المفتاحية: متتالية.
+
+=== bfs | البحث بالعرض BFS | 9 | 2
+goal: تستكشف طبقة بعد طبقة، وتجد أقل عدد من الحواف.
+viz: bfs
+--- idea
+ارمِ حجرًا في الماء: تنتشر الموجة دائرة بعد دائرة. **BFS** يفعل ذلك في الرسم البياني: يزور كل من يبعد خطوة واحدة، ثم كل من يبعد خطوتين.
+نستخدم **طابورًا**: من اكتُشف أولًا يُعالج أولًا، وهذا ما يحافظ على ترتيب الطبقات.
+ونحفظ المسافة عند **الاكتشاف** وليس عند المعالجة، حتى لا ندخل العقدة مرتين.
+لأن الطبقات تأتي بالترتيب، أول وصول إلى عقدة هو **أقصر طريق** بعدد الحواف. هذا صحيح إذا كانت الحواف بلا أوزان.
+الزمن `O(V + E)`: كل عقدة وكل حافة تُفحص عددًا ثابتًا من المرات.
+--- code
+from collections import deque
+
+def bfs(graph, start):
+    dist = {start: 0}
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        for next_node in graph[node]:
+            if next_node not in dist:
+                dist[next_node] = dist[node] + 1
+                queue.append(next_node)
+    return dist
+--- tip
+إذا كانت على الطرق أوزان مختلفة فلا تستخدم BFS لأقصر طريق. استخدم Dijkstra.
+--- task
+اكتب `solve(graph, a, b)` ترجع أقل عدد حواف من a إلى b، أو `-1` إذا لم يوجد طريق.
+--- starter
+from collections import deque
+
+def solve(graph, a, b):
+    ...
+--- tests
+solve({1: [2], 2: [1, 3], 3: [2]}, 1, 3) => 2
+solve({1: [], 2: []}, 1, 2) => -1
+solve({1: []}, 1, 1) => 0
+--- hint
+شغّل BFS من a ثم أرجع `dist.get(b, -1)`.
+--- solution
+from collections import deque
+
+def solve(graph, a, b):
+    dist = {a: 0}
+    queue = deque([a])
+    while queue:
+        node = queue.popleft()
+        for n in graph[node]:
+            if n not in dist:
+                dist[n] = dist[node] + 1
+                queue.append(n)
+    return dist.get(b, -1)
+--- quiz
+? أي هيكل بيانات يستخدمه BFS؟
++ طابور
+- مكدس
+- كومة
+! أول من يُكتشف أول من يُعالج.
+? متى يعطي BFS أقصر طريق؟
++ إذا كانت كل الحواف متساوية
+- دائمًا
+- إذا كانت الأوزان سالبة
+! هو يقلل عدد الحواف وليس مجموع الأوزان.
+
+=== dfs | البحث بالعمق DFS | 9 | 2
+goal: تسير إلى آخر الطريق ثم ترجع، وتكتشف المناطق المتصلة.
+viz: dfs
+--- idea
+في متاهة: امشِ في طريق حتى يُغلق، ثم ارجع إلى آخر مفترق وجرّب غيره. هذا هو **DFS**.
+بدل الطابور يستخدم **مكدسًا**. وأسهل كتابة له هي الاستدعاء الذاتي، لأن مكدس الاستدعاءات يقوم بالعمل.
+**قائمة الزيارة** ضرورية، وإلا سندور في حلقة بين عقدتين إلى الأبد.
+يفيد DFS في:
+- هل يوجد طريق أصلًا؟
+- كم منطقة منفصلة في الرسم؟
+- هل توجد دورة؟
+- الترتيب الطوبولوجي، وسيأتي قريبًا.
+الزمن مثل BFS: `O(V + E)`، بشرط أن يكون فحص الزيارة سريعًا. استخدمنا هنا قائمة لأن ترتيب الزيارة يهمنا، وفي رسم كبير استخدم `set`.
+لكنه **لا يضمن** أقصر طريق.
+--- code
+def dfs(graph, node, seen=None):
+    if seen is None:
+        seen = []
+    seen.append(node)
+    for next_node in graph[node]:
+        if next_node not in seen:
+            dfs(graph, next_node, seen)
+    return seen
+--- tip
+لا تكتب `seen=[]` كقيمة افتراضية: Python ينشئ القائمة مرة واحدة ويشاركها بين كل الاستدعاءات.
+--- task
+اكتب `solve(graph)` ترجع عدد المناطق المنفصلة في رسم غير موجّه.
+--- starter
+def solve(graph):
+    seen = set()
+    count = 0
+    ...
+    return count
+--- tests
+solve({1: [2], 2: [1], 3: []}) => 2
+solve({}) => 0
+solve({1: [2], 2: [1, 3], 3: [2]}) => 1
+--- hint
+مرّ على كل عقدة. إذا لم تُزر من قبل: زد العداد، وشغّل DFS منها ليعلّم منطقتها كلها.
+--- solution
+def solve(graph):
+    seen = set()
+    count = 0
+    for start in graph:
+        if start in seen:
+            continue
+        count += 1
+        stack = [start]
+        while stack:
+            node = stack.pop()
+            if node in seen:
+                continue
+            seen.add(node)
+            stack.extend(graph[node])
+    return count
+--- quiz
+? ما الفرق في الهيكل بين DFS وBFS؟
++ DFS مكدس، وBFS طابور
+- العكس
+- كلاهما كومة
+! المكدس يعيدنا إلى آخر مفترق.
+? لماذا نحفظ العقد التي زرناها؟
++ حتى لا ندور بلا نهاية
+- لترتيب النتائج
+- لتوفير الذاكرة
+! الرسم قد يحتوي دورات.
+
+=== dijkstra | أقصر طريق: Dijkstra | 11 | 3
+goal: تجد أقل مجموع أوزان من نقطة إلى كل النقاط.
+viz: dijkstra
+--- idea
+في الخرائط الطرق ليست متساوية. **Dijkstra** يجد أقصر مسافة عندما تكون الأوزان **غير سالبة**.
+نبدأ بمسافة 0 للبداية، و∞ لغيرها. ثم نكرر:
+- خذ العقدة **الأقرب** التي لم تُثبَّت بعد. مسافتها نهائية الآن.
+- لكل جار: هل الطريق عبري أقصر مما تعرفه؟ إذا نعم حدّث مسافته. هذا اسمه **التحسين** (relaxation).
+لماذا هي نهائية؟ لأن أي طريق آخر إليها يمر بعقدة ليست أقرب منها، والأوزان لا تنقص المسافة.
+نستخدم **الكومة** لنجد الأقرب بسرعة: `O((V + E) log V)`.
+--- code
+import heapq
+
+def dijkstra(graph, start):
+    dist = {node: float("inf") for node in graph}
+    dist[start] = 0
+    heap = [(0, start)]
+    while heap:
+        d, node = heapq.heappop(heap)
+        if d > dist[node]:
+            continue
+        for next_node, w in graph[node]:
+            new = d + w
+            if new < dist[next_node]:
+                dist[next_node] = new
+                heapq.heappush(heap, (new, next_node))
+    return dist
+--- tip
+حافة سالبة واحدة تكسر الضمان. عندها استخدم Bellman-Ford.
+--- task
+اكتب `solve(graph, a, b)` ترجع أقصر مسافة من a إلى b أو `-1`. الرسم بالشكل `{"A": [("B", 4)]}`.
+--- starter
+import heapq
+
+def solve(graph, a, b):
+    ...
+--- tests
+solve({"A": [("B", 4), ("C", 1)], "B": [], "C": [("B", 2)]}, "A", "B") => 3
+solve({"A": [], "B": []}, "A", "B") => -1
+solve({"A": []}, "A", "A") => 0
+--- hint
+عندما تسحب b من الكومة أول مرة تكون مسافته نهائية، فأرجعها فورًا.
+--- solution
+import heapq
+
+def solve(graph, a, b):
+    best = {a: 0}
+    heap = [(0, a)]
+    while heap:
+        d, node = heapq.heappop(heap)
+        if node == b:
+            return d
+        if d > best[node]:
+            continue
+        for n, w in graph[node]:
+            if d + w < best.get(n, float("inf")):
+                best[n] = d + w
+                heapq.heappush(heap, (d + w, n))
+    return -1
+--- quiz
+? أي عقدة نثبّتها في كل خطوة؟
++ الأقرب بين غير المثبتة
+- آخر عقدة اكتُشفت
+- صاحبة أكبر عدد جيران
+! مسافتها لا يمكن أن تتحسن بعد ذلك.
+? متى لا يصلح Dijkstra؟
++ عند وجود أوزان سالبة
+- عندما يكون الرسم كبيرًا
+- عندما يكون موجّهًا
+! الوزن السالب قد يحسّن مسافة ثبّتناها.
+
+=== bellman-ford | الأوزان السالبة: Bellman-Ford | 10 | 3
+goal: تتعامل مع أوزان سالبة وتكتشف الدورة السالبة.
+viz: bellman
+--- idea
+أحيانًا يكون الوزن سالبًا: خصم أو ربح. **Bellman-Ford** لا يختار الأقرب، بل يمر على **كل الحواف** ويحسّن، ويكرر ذلك `V - 1` مرة.
+لماذا `V - 1`؟ لأن أطول طريق بلا تكرار فيه `V - 1` حافة، وكل جولة تضمن تثبيت حافة إضافية على الأقل من الطريق الصحيح.
+إذا مرت جولة دون أي تحسين نتوقف مبكرًا.
+**الدورة السالبة**: إذا استطعنا التحسين حتى بعد `V - 1` جولة فهناك دورة مجموعها سالب، ولا يوجد أقصر طريق، لأن كل لفة تخفض المسافة.
+الزمن `O(V × E)`: أبطأ من Dijkstra لكنه أعم.
+--- code
+def bellman_ford(nodes, edges, start):
+    dist = {n: float("inf") for n in nodes}
+    dist[start] = 0
+    for _ in range(len(nodes) - 1):
+        changed = False
+        for a, b, w in edges:
+            if dist[a] + w < dist[b]:
+                dist[b] = dist[a] + w
+                changed = True
+        if not changed:
+            break
+    for a, b, w in edges:
+        if dist[a] + w < dist[b]:
+            return None
+    return dist
+--- tip
+في رسم غير موجّه، كل حافة سالبة هي دورة سالبة بحد ذاتها، لأنك تستطيع الذهاب والعودة عليها.
+--- task
+اكتب `solve(n, edges)` ترجع `True` إذا وُجدت دورة سالبة في أي مكان. العقد من 0 إلى n-1، والحواف `(a, b, w)`.
+--- starter
+def solve(n, edges):
+    dist = [0] * n
+    ...
+--- tests
+solve(3, [(0, 1, 1), (1, 2, -3), (2, 0, 1)]) => True
+solve(3, [(0, 1, 1), (1, 2, -3), (2, 0, 5)]) => False
+solve(1, []) => False
+--- hint
+البدء بأصفار لكل العقد يغطي كل الأجزاء. حسّن n - 1 جولة، ثم افحص هل يبقى تحسين.
+--- solution
+def solve(n, edges):
+    dist = [0] * n
+    for _ in range(n - 1):
+        for a, b, w in edges:
+            if dist[a] + w < dist[b]:
+                dist[b] = dist[a] + w
+    return any(dist[a] + w < dist[b] for a, b, w in edges)
+--- quiz
+? كم جولة نحتاج على الأكثر لرسم فيه 5 عقد؟
+- 5
++ 4
+- 25
+! V − 1 = 4.
+? بعد كل الجولات ما زال التحسين ممكنًا. ماذا يعني ذلك؟
++ توجد دورة سالبة
+- الرسم غير متصل
+- نحتاج جولة إضافية فقط
+! المسافة تنخفض بلا نهاية.
+
+=== a-star | البحث الذكي A* | 11 | 3
+goal: توجّه البحث نحو الهدف بتقدير جيد.
+viz: astar
+--- idea
+Dijkstra ينتشر في كل الاتجاهات حتى لو كان الهدف أمامه مباشرة. **A\*** يضيف حدسًا: يفضّل الخلايا التي **تبدو** أقرب إلى الهدف.
+لكل خلية نحسب: `f = g + h`
+- `g`: المسافة التي قطعناها فعلًا من البداية.
+- `h`: **تقدير** المسافة المتبقية (heuristic).
+على شبكة نتحرك فيها بأربعة اتجاهات نستخدم **مسافة مانهاتن**: فرق الصفوف + فرق الأعمدة.
+الشرط: يجب ألا **يبالغ** التقدير، أي لا يزيد عن المسافة الحقيقية. عندها نضمن أقصر طريق.
+إذا كان `h = 0` دائمًا يصبح A\* هو Dijkstra. لهذا يُستخدم A\* في الألعاب والخرائط.
+في العرض: ارتفاع الخلية يمثل `g`، والجدران رمادية.
+--- code
+import heapq
+
+def a_star(grid, start, goal):
+    def h(cell):
+        return abs(cell[0] - goal[0]) + abs(cell[1] - goal[1])
+
+    g = {start: 0}
+    heap = [(h(start), start)]
+    done = set()
+    while heap:
+        _, cell = heapq.heappop(heap)
+        if cell == goal:
+            return g[cell]
+        if cell in done:
+            continue
+        done.add(cell)
+        r, c = cell
+        for nr, nc in [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]:
+            if not (0 <= nr < len(grid) and 0 <= nc < len(grid[0])):
+                continue
+            if grid[nr][nc] == "#":
+                continue
+            new = g[cell] + 1
+            if new < g.get((nr, nc), float("inf")):
+                g[(nr, nc)] = new
+                heapq.heappush(heap, (new + h((nr, nc)), (nr, nc)))
+    return -1
+--- tip
+تقدير يبالغ قد يكون أسرع، لكنه قد يعطي طريقًا أطول من الأقصر.
+--- task
+اكتب `solve(cells, goal)` ترجع الخلية صاحبة أصغر `f`. كل عنصر بالشكل `(row, col, g)`، والناتج `[row, col]`. عند التعادل أرجع الأولى.
+--- starter
+def solve(cells, goal):
+    ...
+--- tests
+solve([(0, 0, 0), (2, 2, 4)], (2, 3)) => [0, 0]
+solve([(1, 1, 5), (3, 3, 4)], (3, 4)) => [3, 3]
+solve([(0, 0, 1)], (0, 0)) => [0, 0]
+--- hint
+`f = g + abs(r - goal[0]) + abs(c - goal[1])`، واحتفظ بأصغر واحد.
+--- solution
+def solve(cells, goal):
+    best = None
+    best_f = float("inf")
+    for r, c, g in cells:
+        f = g + abs(r - goal[0]) + abs(c - goal[1])
+        if f < best_f:
+            best_f = f
+            best = [r, c]
+    return best
+--- quiz
+? ماذا يمثل h؟
++ تقدير المسافة المتبقية
+- المسافة المقطوعة
+- عدد الجدران
+! g للماضي، وh للمستقبل.
+? متى يصبح A* مثل Dijkstra؟
++ إذا كان h = 0
+- إذا كان g = 0
+- إذا لم توجد جدران
+! لا يبقى أي توجيه نحو الهدف.
+
+=== topological | الترتيب الطوبولوجي | 8 | 3
+goal: ترتّب مهامًا يعتمد بعضها على بعض.
+viz: topo
+--- idea
+لا تستطيع أخذ «خوارزميات» قبل «برمجة 1». لدينا مواد وشروط، ونريد ترتيبًا يحترم كل الشروط: هذا **الترتيب الطوبولوجي** (topological sort).
+نحسب لكل عقدة عدد الشروط الباقية قبلها، أي عدد الأسهم **الداخلة** إليها (indegree).
+- كل عقدة بلا شروط تدخل الطابور.
+- نأخذ واحدة ونضعها في الترتيب، ونحذف أسهمها الخارجة.
+- إذا أصبح جار بلا شروط ندخله الطابور.
+إذا انتهى الطابور وبقيت عقد فهناك **دورة**: A تحتاج B، وB تحتاج A، ولا حل.
+يستخدمه مدير الحزم، وExcel عند حساب الخلايا. الزمن `O(V + E)`.
+--- code
+from collections import deque
+
+def topo_sort(graph):
+    need = {n: 0 for n in graph}
+    for n in graph:
+        for m in graph[n]:
+            need[m] += 1
+    queue = deque([n for n in graph if need[n] == 0])
+    order = []
+    while queue:
+        n = queue.popleft()
+        order.append(n)
+        for m in graph[n]:
+            need[m] -= 1
+            if need[m] == 0:
+                queue.append(m)
+    return order if len(order) == len(graph) else None
+--- tip
+قد يوجد أكثر من ترتيب صحيح. المهم أن كل سهم يذهب من السابق إلى اللاحق.
+--- task
+اكتب `solve(graph)` ترجع `True` إذا كان بالإمكان إنهاء كل المواد، أي لا توجد دورة.
+--- starter
+from collections import deque
+
+def solve(graph):
+    ...
+--- tests
+solve({"a": ["b"], "b": []}) => True
+solve({"a": ["b"], "b": ["a"]}) => False
+solve({}) => True
+--- hint
+نفس الخوارزمية، ثم قارن عدد العقد المنتهية بعدد العقد الكلي.
+--- solution
+from collections import deque
+
+def solve(graph):
+    need = {n: 0 for n in graph}
+    for n in graph:
+        for m in graph[n]:
+            need[m] += 1
+    queue = deque([n for n in graph if need[n] == 0])
+    done = 0
+    while queue:
+        n = queue.popleft()
+        done += 1
+        for m in graph[n]:
+            need[m] -= 1
+            if need[m] == 0:
+                queue.append(m)
+    return done == len(graph)
+--- quiz
+? بأي عقد نبدأ؟
++ التي لا يدخل إليها أي سهم
+- التي لا يخرج منها أي سهم
+- أي عقدة
+! ليس لها شروط سابقة.
+? انتهى الطابور وبقيت عقدتان. ما السبب؟
++ توجد دورة بينهما أو قبلهما
+- الرسم صغير
+- نسينا الترتيب
+! كل واحدة تنتظر شرطًا لن يتحقق.
+
+=== kruskal | أصغر شجرة ربط: Kruskal | 10 | 3
+goal: تربط كل النقاط بأقل كلفة.
+viz: kruskal
+--- idea
+نريد توصيل الكهرباء إلى كل القرى بأقل طول أسلاك. لا نحتاج دورات، لأن السلك الذي يغلق دورة زائد. الناتج **شجرة ممتدة صغرى** (MST) فيها `V - 1` حافة.
+**Kruskal** خوارزمية **جشعة** (greedy): رتّب الحواف من الأرخص إلى الأغلى، وخذ كل حافة تربط مجموعتين **منفصلتين**، وتجاوز التي تغلق دورة.
+كيف نعرف بسرعة أن نقطتين في نفس المجموعة؟ بهيكل **Union-Find**:
+- `find(x)`: من ممثل مجموعة x؟
+- `union`: اجعل ممثل الأولى تابعًا لممثل الثانية.
+مع ضغط المسار تكون العمليتان شبه فوريتين. الزمن الكلي من الترتيب: `O(E log E)`.
+--- code
+def kruskal(nodes, edges):
+    parent = {n: n for n in nodes}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    total = 0
+    for w, a, b in sorted(edges):
+        ra = find(a)
+        rb = find(b)
+        if ra != rb:
+            parent[ra] = rb
+            total += w
+    return total
+--- tip
+الشجرة الممتدة الصغرى لا تعطي أقصر طريق بين نقطتين. هي تقلل **مجموع** الأسلاك فقط.
+--- task
+اكتب `solve(n, pairs)` ترجع عدد المجموعات المنفصلة بعد ربط الأزواج، باستخدام Union-Find. العناصر من 0 إلى n-1.
+--- starter
+def solve(n, pairs):
+    parent = list(range(n))
+    ...
+--- tests
+solve(4, [(0, 1), (2, 3)]) => 2
+solve(3, []) => 3
+solve(3, [(0, 1), (1, 2), (0, 2)]) => 1
+--- hint
+ابدأ بـ `count = n`، وانقص 1 كلما ربطت مجموعتين مختلفتين.
+--- solution
+def solve(n, pairs):
+    parent = list(range(n))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    count = n
+    for a, b in pairs:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+            count -= 1
+    return count
+--- quiz
+? متى نتجاوز حافة في Kruskal؟
++ إذا كان طرفاها في نفس المجموعة
+- إذا كانت رخيصة
+- إذا كانت طويلة
+! إضافتها تغلق دورة.
+? كم حافة في شجرة ممتدة لـ 6 عقد؟
++ 5
+- 6
+- 15
+! دائمًا V − 1.
+
+=== dp | البرمجة الديناميكية | 11 | 3
+goal: تحل المسألة الصغيرة مرة واحدة وتعيد استخدام جوابها.
+viz: coins
+--- idea
+رأينا أن `fib` يعيد نفس الحساب مرات كثيرة. **البرمجة الديناميكية** (dynamic programming) تقول: احفظ جواب كل مسألة صغيرة، ولا تحسبها مرتين.
+**مثال العملات**: عندك عملات 1 و3 و4 وتريد المبلغ 6 بأقل عدد. الطريقة الجشعة تأخذ 4 ثم 1 ثم 1: ثلاث عملات. لكن 3 + 3 عملتان فقط!
+الخطوات دائمًا:
+- **الحالة**: `best[x]` = أقل عدد عملات للمبلغ x.
+- **العلاقة**: آخر عملة كانت c، إذن `best[x] = best[x - c] + 1`، ونجرب كل c ونأخذ الأقل.
+- **البداية**: `best[0] = 0`.
+- **الترتيب**: من الصغير إلى الكبير.
+يوجد أسلوبان: من الأعلى بالاستدعاء الذاتي مع الحفظ (memoization)، ومن الأسفل بملء جدول (tabulation) كما هنا.
+--- code
+def min_coins(coins, amount):
+    best = [0] + [float("inf")] * amount
+    for x in range(1, amount + 1):
+        for c in coins:
+            if c <= x and best[x - c] + 1 < best[x]:
+                best[x] = best[x - c] + 1
+    return best[amount]
+--- tip
+إذا لم تعرف من أين تبدأ فاكتب الجملة: «`best[x]` هو...». إذا كانت الحالة واضحة تأتي العلاقة وحدها.
+--- task
+درج فيه n درجات، وتصعد درجة أو درجتين كل مرة. اكتب `solve(n)` ترجع عدد طرق الصعود.
+--- starter
+def solve(n):
+    ways = [1, 1]
+    ...
+    return ways[n]
+--- tests
+solve(1) => 1
+solve(3) => 3
+solve(5) => 8
+solve(40) => 165580141
+--- hint
+آخر خطوة إما درجة أو درجتان: `ways[i] = ways[i-1] + ways[i-2]`.
+--- solution
+def solve(n):
+    ways = [1, 1]
+    for i in range(2, n + 1):
+        ways.append(ways[i - 1] + ways[i - 2])
+    return ways[n]
+--- quiz
+? متى تفيد البرمجة الديناميكية؟
++ عندما تتكرر نفس المسائل الصغيرة
+- عندما تكون البيانات مرتبة
+- في كل المسائل
+! الفائدة من إعادة استخدام الأجوبة.
+? لماذا فشلت الطريقة الجشعة في مثال المبلغ 6؟
++ لأن أكبر عملة أولًا ليست الأفضل دائمًا
+- لأن العملات قليلة
+- لأن 6 عدد زوجي
+! 4+1+1 أسوأ من 3+3.
+
+=== knapsack | مسألة الحقيبة | 11 | 3
+goal: تبني جدولًا بعدين وتقرر: آخذ أم أترك.
+viz: knapsack
+--- idea
+حقيبة تحمل وزنًا محدودًا، وأغراض لكل منها وزن وقيمة. نريد أكبر قيمة، وكل غرض مرة واحدة: إما نأخذه أو نتركه. هذه **الحقيبة 0/1** (knapsack).
+تجربة كل الاختيارات `2ⁿ`: ثلاثون غرضًا تعني مليار تجربة. فلنستخدم جدولًا.
+**الحالة**: `t[i][w]` = أكبر قيمة باستخدام أول i أغراض وسعة w.
+لكل خانة قراران:
+- **أترك** الغرض: القيمة من السطر السابق، نفس العمود.
+- **آخذه** إذا اتسعت السعة: قيمته + أفضل ما تتسع له السعة الباقية من السطر السابق.
+نكتب الأكبر. والجواب في آخر خانة. الزمن `O(n × W)`.
+--- code
+def knapsack(items, capacity):
+    n = len(items)
+    t = [[0] * (capacity + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        weight, value = items[i - 1]
+        for w in range(capacity + 1):
+            t[i][w] = t[i - 1][w]
+            if weight <= w:
+                take = value + t[i - 1][w - weight]
+                if take > t[i][w]:
+                    t[i][w] = take
+    return t[n][capacity]
+--- tip
+اقرأ من السطر **السابق** `i - 1`. إذا قرأت من نفس السطر فستأخذ الغرض أكثر من مرة.
+--- task
+اكتب `solve(nums, target)` ترجع `True` إذا كان بالإمكان اختيار بعض الأعداد الموجبة ليصبح مجموعها `target`.
+--- starter
+def solve(nums, target):
+    can = {0}
+    ...
+    return target in can
+--- tests
+solve([3, 5, 9], 12) => True
+solve([3, 5], 4) => False
+solve([], 0) => True
+solve([2, 2, 2], 4) => True
+--- hint
+لكل عدد: المجاميع الجديدة هي القديمة، ومعها القديمة + العدد.
+--- solution
+def solve(nums, target):
+    can = {0}
+    for x in nums:
+        can = can | {s + x for s in can if s + x <= target}
+    return target in can
+--- quiz
+? ماذا تعني قراءة الخانة t[i-1][w]؟
++ ترك الغرض i
+- أخذ الغرض i
+- إفراغ الحقيبة
+! نفس السعة دون هذا الغرض.
+? وزن الغرض 4 والسعة الحالية 3. ماذا نكتب؟
++ قيمة السطر السابق
+- صفر
+- قيمة الغرض
+! لا يتسع، فنتركه.
+
+=== kmp | البحث في النص: KMP | 11 | 3
+goal: تبحث عن كلمة في نص دون الرجوع إلى الوراء.
+viz: kmp
+--- idea
+عند البحث عن `ababc` في نص طويل، الطريقة البسيطة ترجع إلى البداية عند كل اختلاف: `O(n × m)`.
+لكننا **نعرف** ما طابقناه للتو. إذا طابقنا `abab` ثم اختلفنا، فآخر حرفين `ab` هما أيضًا بداية الكلمة. إذن نكمل المقارنة من هناك دون الرجوع في النص.
+**جدول البادئات** `fail` يخزن ذلك: لكل مكان في الكلمة، طول أطول بداية هي أيضًا نهاية للجزء الذي طابقناه.
+- `a` ← 0، `ab` ← 0، `aba` ← 1، `abab` ← 2، `ababc` ← 0.
+عند الاختلاف: `k = fail[k - 1]` بدل البدء من الصفر.
+مؤشر النص لا يرجع أبدًا: `O(n + m)`.
+--- code
+def build_fail(word):
+    fail = [0] * len(word)
+    k = 0
+    for i in range(1, len(word)):
+        while k > 0 and word[i] != word[k]:
+            k = fail[k - 1]
+        if word[i] == word[k]:
+            k += 1
+        fail[i] = k
+    return fail
+
+def kmp(text, word):
+    fail = build_fail(word)
+    k = 0
+    for i in range(len(text)):
+        while k > 0 and text[i] != word[k]:
+            k = fail[k - 1]
+        if text[i] == word[k]:
+            k += 1
+        if k == len(word):
+            return i - k + 1
+    return -1
+--- tip
+في العمل اليومي يكفي `text.find(word)`. تعلّم KMP لفهم الفكرة: لا تُعد عملًا تعرف نتيجته.
+--- task
+اكتب `solve(word)` ترجع طول أطول بداية للكلمة هي أيضًا نهايتها، دون احتساب الكلمة كاملة. مثلًا `"abcab"` تعطي 2.
+--- starter
+def solve(word):
+    ...
+--- tests
+solve("abcab") => 2
+solve("aaaa") => 3
+solve("abc") => 0
+solve("x") => 0
+--- hint
+هي آخر قيمة في جدول `fail`.
+--- solution
+def solve(word):
+    fail = [0] * len(word)
+    k = 0
+    for i in range(1, len(word)):
+        while k > 0 and word[i] != word[k]:
+            k = fail[k - 1]
+        if word[i] == word[k]:
+            k += 1
+        fail[i] = k
+    return fail[-1]
+--- quiz
+? ما الذي لا يتحرك إلى الوراء في KMP؟
++ مؤشر النص
+- مؤشر الكلمة
+- كلاهما يرجع
+! لهذا الزمن خطي.
+? ما قيمة fail لآخر حرف في "abab"؟
+- 0
+- 1
++ 2
+! ab بداية ونهاية.
+
+=== segment-tree | شجرة المقاطع | 11 | 3
+goal: تجيب عن مجموع أي مدى بسرعة مع السماح بالتعديل.
+viz: segtree
+--- idea
+عندك مبيعات كل يوم، وتُسأل كثيرًا: ما مجموع الأيام من 2 إلى 5؟ والأرقام تتغير أثناء ذلك.
+الجمع المباشر `O(n)` لكل سؤال. **شجرة المقاطع** (segment tree) تجعل السؤال والتعديل `O(log n)`.
+كل ورقة تمثل يومًا، وكل أب يحمل **مجموع ابنيه**. الجذر هو مجموع الكل.
+عند السؤال عن مدى، لكل عقدة ثلاث حالات:
+- مقطعها **خارج** المدى: أرجع 0.
+- مقطعها **داخل** المدى كليًا: خذ قيمتها الجاهزة ولا تنزل.
+- متداخلة **جزئيًا**: اسأل الابنين.
+وتعمل أيضًا مع الأصغر والأكبر بدل المجموع. تكثر في المسابقات البرمجية.
+--- code
+def build(a, node, lo, hi, tree):
+    if lo == hi:
+        tree[node] = a[lo]
+        return
+    mid = (lo + hi) // 2
+    build(a, 2 * node, lo, mid, tree)
+    build(a, 2 * node + 1, mid + 1, hi, tree)
+    tree[node] = tree[2 * node] + tree[2 * node + 1]
+
+def query(node, lo, hi, l, r, tree):
+    if r < lo or hi < l:
+        return 0
+    if l <= lo and hi <= r:
+        return tree[node]
+    mid = (lo + hi) // 2
+    left = query(2 * node, lo, mid, l, r, tree)
+    right = query(2 * node + 1, mid + 1, hi, l, r, tree)
+    return left + right
+--- tip
+إذا كانت الأرقام لا تتغير فلا تحتاج شجرة: **مجاميع البادئات** أبسط، وتجيب في O(1). جرّبها في التمرين.
+--- task
+اكتب `solve(a, queries)` ترجع مجموع كل مدى `(l, r)` والطرفان مشمولان، باستخدام مجاميع البادئات: `pre[i]` = مجموع أول i عناصر.
+--- starter
+def solve(a, queries):
+    pre = [0]
+    ...
+--- tests
+solve([1, 2, 3, 4], [(0, 1), (1, 3)]) => [3, 9]
+solve([5], [(0, 0)]) => [5]
+solve([1, 1], []) => []
+--- hint
+مجموع l..r = `pre[r + 1] - pre[l]`.
+--- solution
+def solve(a, queries):
+    pre = [0]
+    for x in a:
+        pre.append(pre[-1] + x)
+    return [pre[r + 1] - pre[l] for l, r in queries]
+--- quiz
+? مقطع العقدة داخل المدى المطلوب كليًا. ماذا نفعل؟
++ نأخذ قيمتها ولا ننزل
+- ننزل إلى كل الأوراق
+- نرجع صفرًا
+! هذا سر السرعة.
+? متى نفضّل مجاميع البادئات؟
++ إذا كانت البيانات لا تتغير
+- إذا كانت تتغير كثيرًا
+- إذا كانت سالبة
+! أي تعديل يضطرنا إلى إعادة حسابها.
+
+=== backtracking | التراجع: مسألة الملكات | 10 | 3
+goal: تجرّب خيارًا، وتتراجع عنه إذا وصل إلى طريق مسدود.
+viz: queens
+--- idea
+ضع 4 ملكات على رقعة 4×4 بحيث لا تهدد واحدة أخرى: لا نفس الصف، ولا العمود، ولا القطر.
+**التراجع** (backtracking) هو محاولة منظمة:
+- **اختر**: ضع ملكة في عمود من هذا الصف.
+- **تابع**: انتقل إلى الصف التالي.
+- **تراجع**: إذا لم يوجد مكان آمن فارفع آخر ملكة وجرّب العمود التالي.
+الذكاء في **القص** (pruning): إذا كان المكان مهددًا فلا نكمل منه، ونوفر محاولات كثيرة، ويكبر التوفير بسرعة مع حجم الرقعة.
+خليتان على نفس القطر إذا كان فرق الصفوف يساوي فرق الأعمدة.
+نفس الأسلوب يحل السودوكو، والمتاهات، وتوليد كل الترتيبات.
+--- code
+def solve_queens(n):
+    cols = []
+
+    def safe(row, col):
+        for r in range(row):
+            if cols[r] == col or abs(cols[r] - col) == row - r:
+                return False
+        return True
+
+    def place(row):
+        if row == n:
+            return True
+        for col in range(n):
+            if safe(row, col):
+                cols.append(col)
+                if place(row + 1):
+                    return True
+                cols.pop()
+        return False
+
+    place(0)
+    return cols
+--- tip
+كل ما تضيفه قبل الاستدعاء يجب أن تزيله بعده. نسيان `pop` يفسد المحاولات التالية.
+--- task
+اكتب `solve(items)` ترجع كل المجموعات الجزئية. ابدأ دائمًا بترك العنصر ثم أخذه، فمثلًا `[1, 2]` تعطي `[[], [2], [1], [1, 2]]`.
+--- starter
+def solve(items):
+    result = []
+    chosen = []
+    def go(i):
+        if i == len(items):
+            result.append(chosen.copy())
+            return
+        ...
+    go(0)
+    return result
+--- tests
+solve([1, 2]) => [[], [2], [1], [1, 2]]
+solve([]) => [[]]
+len(solve([1, 2, 3, 4])) => 16
+--- hint
+أولًا `go(i + 1)` للترك. ثم append، ثم `go(i + 1)`، ثم pop.
+--- solution
+def solve(items):
+    result = []
+    chosen = []
+    def go(i):
+        if i == len(items):
+            result.append(chosen.copy())
+            return
+        go(i + 1)
+        chosen.append(items[i])
+        go(i + 1)
+        chosen.pop()
+    go(0)
+    return result
+--- quiz
+? ماذا نفعل عند الوصول إلى طريق مسدود؟
++ نلغي آخر اختيار ونجرّب غيره
+- نبدأ من الصفر
+- نتوقف ونعلن الفشل
+! التراجع خطوة واحدة فقط.
+? ما فائدة القص؟
++ تجنّب محاولات نعرف أنها ستفشل
+- تقليل حجم الرقعة
+- ترتيب النتائج
+! نوقف الفرع مبكرًا.

@@ -1,0 +1,619 @@
+=== search
+use: الأمر `git bisect` يستخدم البحث الثنائي ليجد أول نسخة ظهر فيها الخطأ: بين 1000 نسخة يكفي 10 فحوص تقريبًا ¦ The command `git bisect` uses binary search to find the first version that contains a bug: about 10 checks are enough for 1000 versions
+* البحث الثنائي يحتاج قائمة مرتبة، والخطي يعمل على أي قائمة ¦ Binary search needs a sorted list, while linear search works on any list
+* كل مقارنة تحذف نصف ما بقي: O(log n) ¦ Every comparison removes half of what is left: O(log n)
+* الهدف، إن وُجد، يبقى دائمًا بين `lo` و`hi` ¦ The target, if it exists, always stays between `lo` and `hi`
+? نبحث عن 23 في `[2, 5, 8, 12, 16, 23, 38]` بكود الدرس. ما القيم التي نفحصها بالترتيب؟ ¦ We search for 23 in `[2, 5, 8, 12, 16, 23, 38]` with the lesson's code. Which values do we check, in order?
+- `12, 16, 23`
++ `12, 23`
+- `12, 38, 23`
+! الوسط الأول في المكان 3، ثم `lo = 4` و`hi = 6` فيكون الوسط 5 وفيه 23. ¦ The first middle is position 3, then `lo = 4` and `hi = 6`, so the middle is 5, which holds 23.
+? قائمة غير مرتبة فيها 1000 عنصر، وسنبحث فيها **مرة واحدة** فقط. ما الأقل عملًا؟ ¦ An unsorted list has 1000 items and we will search it only **once**. What takes the least work?
+- ترتيبها ثم البحث الثنائي ¦ Sort it, then use binary search
+- البحث الثنائي مباشرة ¦ Use binary search directly
++ البحث الخطي مباشرة ¦ Use linear search directly
+! الترتيب O(n log n) أغلى من مرور واحد O(n)، والثنائي دون ترتيب يعطي أجوبة خاطئة. ¦ Sorting at O(n log n) costs more than one O(n) pass, and binary search without sorting gives wrong answers.
+? نبحث عن 10 غير الموجودة في `[1, 3, 5, 7, 9, 11, 13]` بكود الدرس. ما قيمتا `lo` و`hi` عند انتهاء الحلقة؟ ¦ We search for the missing value 10 in `[1, 3, 5, 7, 9, 11, 13]` with the lesson's code. What are `lo` and `hi` when the loop ends?
++ `lo = 5, hi = 4`
+- `lo = 4, hi = 5`
+- `lo = 4, hi = 4`
+! نفحص 7 ثم 11 ثم 9، وبعد 9 يصبح `lo = 5` فيتجاوز `hi`. وهو أيضًا المكان الذي تُضاف فيه 10. ¦ We check 7, 11, 9, and after 9 `lo` becomes 5 and passes `hi`. It is also where 10 would be inserted.
+? كتب طالب `while lo < hi` بدل `while lo <= hi` في كود الدرس. أي بحث يعطي جوابًا خاطئًا؟ ¦ A student wrote `while lo < hi` instead of `while lo <= hi` in the lesson's code. Which search gives a wrong answer?
+- `search([], 4)`
++ `search([4], 4)`
+- `search([4], 9)`
+! مع عنصر واحد `lo` تساوي `hi`، فلا تبدأ الحلقة وترجع الدالة سالب 1 رغم وجود 4. ¦ With one item `lo` equals `hi`, so the loop never starts and the function returns minus 1 even though 4 is there.
+? أخمن عددًا من 1 إلى 100، وبعد كل تخمين تقول لي «أكبر» أو «أصغر» أو «صحيح». كم تخمينًا يكفيني في أسوأ حالة؟ ¦ I guess a number from 1 to 100, and after each guess you say "higher", "lower" or "correct". How many guesses are enough in the worst case?
+- 50
+- 10
++ 7
+! 7 تخمينات تغطي 2⁷ − 1 = 127 عددًا، و6 تغطي 63 فقط. ¦ 7 guesses cover 2⁷ − 1 = 127 numbers, and 6 cover only 63.
+
+=== bubble-sort
+use: نادر في البرامج، لكن نسخة متوازية منه اسمها odd-even sort تُبنى داخل الدوائر الإلكترونية لترتيب بضعة أعداد، لأنها تقارن الجيران فقط ¦ It is rare in software, but a parallel version called odd-even sort is built into electronic circuits to order a few numbers, because it only compares neighbours
+* كل مرور يثبت أكبر عنصر باقٍ في مكانه الأخير ¦ Each pass fixes the largest remaining item in its final place
+* مرور بلا أي تبديل يعني أن القائمة مرتبة ¦ A pass with no swaps means the list is sorted
+* زمنه O(n²) في المتوسط، فلا يناسب القوائم الكبيرة ¦ It takes O(n²) on average, so it does not suit large lists
+? ما شكل `[5, 1, 4, 2]` بعد المرور الأول الكامل؟ ¦ What does `[5, 1, 4, 2]` look like after the first full pass?
+- `[1, 2, 4, 5]`
+- `[1, 5, 2, 4]`
++ `[1, 4, 2, 5]`
+! 5 تتبدل مع 1 ثم 4 ثم 2 حتى تصل إلى النهاية، والبقية تتحرك خطوة لليسار. ¦ 5 swaps with 1, then 4, then 2 until it reaches the end, and the others move one step left.
+? قائمة فيها 6 عناصر ولم نستخدم التوقف المبكر. كم مقارنة نعمل؟ ¦ A list has 6 items and we do not stop early. How many comparisons do we make?
++ 15
+- 36
+- 30
+! 5 + 4 + 3 + 2 + 1 = 15، أي n(n − 1) / 2. ¦ 5 + 4 + 3 + 2 + 1 = 15, which is n(n − 1) / 2.
+? القائمة `[2, 3, 4, 5, 1]` تبدو شبه مرتبة. كم مرورًا يلزم حتى تصل 1 إلى البداية؟ ¦ The list `[2, 3, 4, 5, 1]` looks almost sorted. How many passes does it take for 1 to reach the start?
+- 1
++ 4
+- 2
+! العنصر الصغير يتحرك لليسار خطوة واحدة في كل مرور، وأمامه 4 خطوات. ¦ A small item moves left only one step per pass, and it has 4 steps to go.
+? غيّرنا المقارنة من `a[j] > a[j + 1]` إلى `a[j] >= a[j + 1]`. ما الذي نخسره؟ ¦ We change the comparison from `a[j] > a[j + 1]` to `a[j] >= a[j + 1]`. What do we lose?
+- يصبح الترتيب تنازليًا ¦ The order becomes descending
++ يصبح الترتيب غير مستقر ¦ The sort is no longer stable
+- لا يصل أكبر عنصر إلى النهاية ¦ The largest item no longer reaches the end
+! العناصر المتساوية ستتبدل دون داعٍ، فلا تحافظ على ترتيبها الأصلي. ¦ Equal items now swap for no reason, so they do not keep their original order.
+? نفّذنا مرورين كاملين على قائمة عشوائية طويلة. ما المضمون؟ ¦ We ran two full passes over a long random list. What is guaranteed?
+- أصغر عنصرين في أول مكانين ¦ The two smallest items are in the first two places
+- النصف الأيمن من القائمة مرتب ¦ The right half of the list is sorted
++ أكبر عنصرين في آخر مكانين ¦ The two largest items are in the last two places
+! كل مرور يثبت عنصرًا واحدًا فقط من جهة النهاية. ¦ Each pass fixes just one item, from the end.
+
+=== selection-insertion
+use: الدالة `sorted` في Python ترتب الأجزاء القصيرة بترتيب الإدراج، ثم تدمجها بأسلوب ترتيب الدمج ¦ Python's `sorted` orders short pieces with insertion sort, then merges them the way merge sort does
+* الاختيار: مقارنات كثيرة دائمًا وتبديلات قليلة ¦ Selection: always many comparisons, but few swaps
+* الإدراج: قريب من O(n) إذا كانت القائمة شبه مرتبة ¦ Insertion: close to O(n) when the list is almost sorted
+* كلاهما O(n²) في أسوأ حالة، ولا يحتاجان ذاكرة إضافية ¦ Both are O(n²) in the worst case and need no extra memory
+? نرتب `[5, 2, 4, 1]` بترتيب **الإدراج**. ما شكلها بعد إدراج 2 ثم 4، وقبل إدراج 1؟ ¦ We sort `[5, 2, 4, 1]` with **insertion** sort. What does it look like after inserting 2 and then 4, before inserting 1?
++ `[2, 4, 5, 1]`
+- `[1, 2, 5, 4]`
+- `[2, 5, 4, 1]`
+! الجزء الأيسر من ثلاثة عناصر أصبح مرتبًا، و1 لم تُلمس بعد. ¦ The left part of three items is now sorted, and 1 has not been touched yet.
+? نرتب `[4, 2, 5, 1]` بترتيب **الاختيار**. ما شكلها بعد الدورة الأولى؟ ¦ We sort `[4, 2, 5, 1]` with **selection** sort. What does it look like after the first round?
+- `[2, 4, 5, 1]`
+- `[1, 4, 2, 5]`
++ `[1, 2, 5, 4]`
+! نجد الأصغر 1 ونبدله مرة واحدة مع أول عنصر 4. ¦ We find the smallest, 1, and swap it once with the first item, 4.
+? كم عنصرًا يزيحه ترتيب الإدراج لترتيب `[1, 2, 3, 5, 4]`؟ ¦ How many items does insertion sort shift to sort `[1, 2, 3, 5, 4]`?
+- 4
++ 1
+- 10
+! كل عنصر في مكانه إلا 4، وأمامها عنصر واحد أكبر منها هو 5. ¦ Every item is in place except 4, and only one item before it, 5, is larger.
+? الكتابة في ذاكرة معينة مكلفة جدًا، والقراءة رخيصة. أي ترتيب بسيط نختار؟ ¦ Writing to a certain memory is very expensive, while reading is cheap. Which simple sort do we choose?
++ الاختيار، لأنه يبدّل n − 1 مرة على الأكثر ¦ Selection, because it swaps at most n − 1 times
+- الإدراج، لأنه سريع مع القوائم شبه المرتبة ¦ Insertion, because it is fast on almost sorted lists
+- الفقاعات، لأنه يستطيع التوقف مبكرًا ¦ Bubble, because it can stop early
+! الإدراج والفقاعات قد يكتبان عددًا من المرات يتناسب مع n². ¦ Insertion and bubble sort may write a number of times that grows with n².
+? ماذا يمنع الشرط `j >= 0` في كود ترتيب الإدراج؟ ¦ What does the condition `j >= 0` prevent in the insertion sort code?
+- إزاحة العناصر المتساوية ¦ Shifting equal items
++ الخروج قبل بداية القائمة ¦ Going past the start of the list
+- الخروج بعد نهاية القائمة ¦ Going past the end of the list
+! إذا كان `key` أصغر من الجميع تنقص `j` حتى سالب 1، وهذا المكان في Python هو آخر عنصر. ¦ If `key` is smaller than everything, `j` goes down to minus 1, which in Python means the last item.
+
+=== recursion
+use: حساب حجم مجلد على جهازك: حجم المجلد = ملفاته + حجم كل مجلد بداخله بنفس الدالة ¦ Working out the size of a folder on your computer: its size = its files + the size of each folder inside it, using the same function
+* كل دالة ذاتية تحتاج حالة أساسية وخطوة تقترب منها ¦ Every recursive function needs a base case and a step that moves towards it
+* ما يُكتب بعد الاستدعاء يُنفذ عند الرجوع، بترتيب معكوس ¦ Code written after the call runs on the way back, in reverse order
+* إذا تفرعت الدالة إلى اثنين فقد ينفجر عدد الاستدعاءات ¦ If a function branches in two, the number of calls can explode
+? الدالة: `def f(n):` وفيها `if n == 0: return 0` ثم `return n + f(n - 1)`. ما قيمة `f(4)`؟ ¦ The function is `def f(n):` with `if n == 0: return 0`, then `return n + f(n - 1)`. What is `f(4)`?
+- 24
++ 10
+- 4
+! 4 + 3 + 2 + 1 + 0 = 10. ¦ 4 + 3 + 2 + 1 + 0 = 10.
+? الدالة: `def g(n):` وفيها `if n == 0: return` ثم `g(n - 1)` ثم `print(n)`. ماذا تطبع `g(3)`؟ ¦ The function is `def g(n):` with `if n == 0: return`, then `g(n - 1)`, then `print(n)`. What does `g(3)` print?
+- 3 ثم 2 ثم 1 ¦ 3, then 2, then 1
+- 0 ثم 1 ثم 2 ثم 3 ¦ 0, then 1, then 2, then 3
++ 1 ثم 2 ثم 3 ¦ 1, then 2, then 3
+! الطباعة بعد الاستدعاء، فلا يطبع `g(3)` عدده إلا بعد أن تنتهي الاستدعاءات الأصغر. ¦ The print comes after the call, so `g(3)` prints its number only once the smaller calls have finished.
+? الدالة: `def h(n):` وفيها `if n == 0: return 0` ثم `return 1 + h(n - 2)`. ماذا يعطي `h(5)`؟ ¦ The function is `def h(n):` with `if n == 0: return 0`, then `return 1 + h(n - 2)`. What does `h(5)` give?
++ `RecursionError`
+- 2
+- 3
+! القيم 5 ثم 3 ثم 1 ثم سالب 1، فلا نصل إلى الصفر أبدًا. الشرط `n <= 0` يصلحها. ¦ The values are 5, 3, 1, then minus 1, so we never hit zero. The condition `n <= 0` fixes it.
+? كم استدعاء للدالة `fib` يحدث عند تنفيذ `fib(4)`، مع الاستدعاء الأول؟ ¦ How many calls to `fib` happen when we run `fib(4)`, counting the first one?
+- 4
+- 5
++ 9
+! `fib(3)` تحتاج 5 و`fib(2)` تحتاج 3، ومعهما الأول: 5 + 3 + 1 = 9. ¦ `fib(3)` needs 5 and `fib(2)` needs 3, plus the first: 5 + 3 + 1 = 9.
+? نحسب x أس n هكذا: احسب x أس `n // 2` باستدعاء **واحد**، ثم اضرب الناتج في نفسه، وفي x إذا كان n فرديًا. كم استدعاء تقريبًا عند n = 1000؟ ¦ We compute x to the power n like this: get x to the power `n // 2` with **one** call, then multiply the result by itself, and by x if n is odd. Roughly how many calls for n = 1000?
+- 500
++ 10
+- 1000
+! n ينقسم على 2 في كل استدعاء، فالعدد O(log n). ¦ n is halved on every call, so the count is O(log n).
+
+=== merge-sort
+use: PostgreSQL يرتب الجداول الأكبر من الذاكرة بالدمج: يرتب أجزاء ويحفظها على القرص، ثم يدمجها ¦ PostgreSQL sorts tables bigger than memory by merging: it sorts pieces, saves them to disk, then merges them
+* قسّم حتى عنصر واحد، ثم ادمج الأجزاء المرتبة ¦ Split down to single items, then merge the sorted pieces
+* O(n log n) في كل الحالات، مقابل ذاكرة إضافية O(n) ¦ O(n log n) in every case, at the price of O(n) extra memory
+* عند التساوي خذ من اليسار أولًا ليبقى مستقرًا ¦ On a tie, take from the left first to keep it stable
+? ندمج `[2, 6, 9]` مع `[1, 7]`. كم مقارنة بين عنصرين نحتاج؟ ¦ We merge `[2, 6, 9]` with `[1, 7]`. How many comparisons between two items do we need?
+- 5
++ 4
+- 6
+! 2 مع 1، ثم 2 مع 7، ثم 6 مع 7، ثم 9 مع 7. بعدها انتهت الثانية فننقل 9 دون مقارنة. ¦ 2 with 1, 2 with 7, 6 with 7, 9 with 7. The second list is then empty, so 9 is copied without comparing.
+? نرتب `[6, 3, 8, 1]` بترتيب الدمج. ما شكل القائمة قبل **آخر** دمج مباشرة؟ ¦ We sort `[6, 3, 8, 1]` with merge sort. What does the list look like just before the **last** merge?
++ `[3, 6, 1, 8]`
+- `[1, 3, 8, 6]`
+- `[6, 3, 1, 8]`
+! كل نصف رُتب وحده: 6 و3 أصبحت 3 و6، و8 و1 أصبحت 1 و8. ¦ Each half was sorted on its own: 6 and 3 became 3 and 6, and 8 and 1 became 1 and 8.
+? قائمة فيها 8 عناصر. كم مستوى من التقسيم حتى يبقى عنصر واحد في كل جزء؟ ¦ A list has 8 items. How many levels of splitting until each piece holds one item?
+- 8
+- 4
++ 3
+! 8 ثم 4 ثم 2 ثم 1: ثلاث تقسيمات، أي log₂ 8. ¦ 8, 4, 2, 1: three splits, which is log₂ 8.
+? طلبات مرتبة حسب التاريخ، ونريد ترتيبها حسب السعر مع إبقاء الطلبات متساوية السعر حسب التاريخ، وبزمن O(n log n) مضمون. ماذا نختار؟ ¦ Orders are sorted by date. We want them sorted by price, keeping equal prices in date order, with a guaranteed O(n log n) time. What do we choose?
+- الترتيب السريع ¦ Quick sort
++ ترتيب الدمج ¦ Merge sort
+- ترتيب الإدراج ¦ Insertion sort
+! نحتاج ترتيبًا مستقرًا ومضمون السرعة. السريع غير مستقر، والإدراج O(n²). ¦ We need a stable sort with a guaranteed speed. Quick sort is not stable, and insertion sort is O(n²).
+? في كود الدمج حذفنا فحص الحدود وأبقينا `if left[i] <= right[j]` فقط. ماذا يحدث؟ ¦ In the merge code we removed the boundary checks and kept only `if left[i] <= right[j]`. What happens?
+- يعمل لكنه يصبح أبطأ ¦ It works but gets slower
+- يصبح الترتيب تنازليًا ¦ The order becomes descending
++ يظهر `IndexError` عندما ينتهي أحد النصفين ¦ An `IndexError` appears when one half runs out
+! أحد النصفين ينتهي دائمًا قبل الآخر، فيصبح مكانه خارج الحدود. ¦ One half always runs out before the other, and its index then points outside.
+
+=== quick-sort
+use: `std::sort` في مترجم GCC للغة C++ تبدأ بالترتيب السريع، وتنتقل إلى heap sort إذا ساء التقسيم ¦ `std::sort` in the GCC compiler for C++ starts with quick sort and switches to heap sort if the splits go badly
+* بعد التقسيم يكون المحور في مكانه النهائي ¦ After partitioning, the pivot is in its final place
+* المتوسط O(n log n)، والأسوأ O(n²) عندما يكون التقسيم غير متوازن ¦ The average is O(n log n), and the worst is O(n²) when the splits are lopsided
+* المحور العشوائي يجعل أسوأ حالة نادرة جدًا ¦ A random pivot makes the worst case very rare
+? نقسم `[3, 8, 1, 9, 5]` بكود الدرس، والمحور آخر عنصر. ما الشكل بعد التقسيم الأول؟ ¦ We partition `[3, 8, 1, 9, 5]` with the lesson's code, using the last item as pivot. What does it look like after the first partition?
+- `[1, 3, 5, 8, 9]`
+- `[3, 1, 5, 8, 9]`
++ `[3, 1, 5, 9, 8]`
+! 1 تتبدل مع 8، ثم المحور 5 يتبدل مع 8 التي أصبحت في المكان 2. الجانبان لم يُرتبا بعد. ¦ 1 swaps with 8, then the pivot 5 swaps with 8, now at position 2. The two sides are not sorted yet.
+? بعد تقسيم واحد أصبحت القائمة `[2, 1, 4, 9, 7]`. أي عنصر كان المحور؟ ¦ After one partition the list is `[2, 1, 4, 9, 7]`. Which item was the pivot?
+- 7
++ 4
+- 2
+! 4 وحدها كل ما قبلها أصغر منها وكل ما بعدها أكبر. ¦ 4 is the only item with everything smaller before it and everything larger after it.
+? نرتب قائمة كل عناصرها متساوية، مثل `[4, 4, 4, 4]`، بكود الدرس. ما الزمن عندما يكون عددها n؟ ¦ We use the lesson's code on a list where all items are equal, like `[4, 4, 4, 4]`. What is the time for n items?
++ O(n²)
+- O(n log n)
+- O(n)
+! لا يوجد عنصر أصغر من المحور، فيقع المحور في البداية وتبقى n − 1 عناصر كل مرة. ¦ No item is smaller than the pivot, so the pivot lands at the start and n − 1 items remain each time.
+? نرتب `[1, 2, 3, 4, 5]` والمحور آخر عنصر دائمًا. كم مقارنة مع المحور تحدث في المجموع؟ ¦ We sort `[1, 2, 3, 4, 5]`, always using the last item as pivot. How many comparisons with a pivot happen in total?
+- 5
+- 8
++ 10
+! 4 + 3 + 2 + 1 = 10، فكل تقسيم يخرج عنصرًا واحدًا فقط. ¦ 4 + 3 + 2 + 1 = 10, because each partition removes only one item.
+? كتب طالب `quick_sort(a, lo, i)` بدل `quick_sort(a, lo, i - 1)`. ماذا يحدث مع `[1, 2]`؟ ¦ A student wrote `quick_sort(a, lo, i)` instead of `quick_sort(a, lo, i - 1)`. What happens with `[1, 2]`?
+- ترجع القائمة غير مرتبة ¦ The list comes back unsorted
++ يظهر `RecursionError` ¦ A `RecursionError` appears
+- تعمل لكن بمقارنات أكثر ¦ It works, with more comparisons
+! المحور 2 في المكان 1، فيتكرر الاستدعاء على المدى نفسه من 0 إلى 1 بلا نهاية. ¦ The pivot 2 is at position 1, so the call repeats on the same range, 0 to 1, forever.
+
+=== two-pointers
+use: محرك البحث يحفظ لكل كلمة قائمة مرتبة بأرقام الصفحات، ويجد الصفحات التي فيها كلمتان بمؤشر على كل قائمة ¦ A search engine keeps a sorted list of page numbers for each word, and finds pages with both words by moving a pointer along each list
+* كل حركة تستبعد عنصرًا نهائيًا، فالمجموع O(n) ¦ Every move rules out one item for good, so the total is O(n)
+* صيغة مجموع العددين تحتاج قائمة مرتبة ¦ The pair-sum version needs a sorted list
+* اكتب `left < right` لأن المؤشرين قد يتقاطعان دون أن يتساويا ¦ Write `left < right`, because the pointers can cross without ever being equal
+? ماذا ترجع `pair_sum([1, 3, 4, 7, 11], 10)` من كود الدرس؟ ¦ What does the lesson's `pair_sum([1, 3, 4, 7, 11], 10)` return?
+- `[3, 7]`
++ `[1, 3]`
+- `[0, 4]`
+! 1 + 11 كبير فيتحرك الأيمن، و1 + 7 صغير فيتحرك الأيسر، ثم 3 + 7 = 10 في المكانين 1 و3. ¦ 1 + 11 is too big, so right moves; 1 + 7 is too small, so left moves; then 3 + 7 = 10 at positions 1 and 3.
+? شغّلنا نفس الدالة على قائمة **غير مرتبة**: `pair_sum([4, 1, 5, 2], 9)`. ماذا ترجع؟ ¦ We run the same function on an **unsorted** list: `pair_sum([4, 1, 5, 2], 9)`. What does it return?
+- `[0, 2]`
+- خطأ لأن القائمة غير مرتبة ¦ An error, because the list is not sorted
++ `[]`
+! 4 + 2 أقل من 9 فتُستبعد 4، رغم أن 4 + 5 = 9. الاستبعاد آمن فقط مع الترتيب. ¦ 4 + 2 is below 9, so 4 is ruled out even though 4 + 5 = 9. Ruling out is only safe when the list is sorted.
+? نفحص بمؤشرين كلمة متناظرة من 7 حروف. كم مقارنة بين حرفين تحدث؟ ¦ We check a 7-letter palindrome with two pointers. How many letter comparisons happen?
++ 3
+- 7
+- 6
+! ثلاثة أزواج، والحرف الأوسط لا يُقارن بشيء. ¦ Three pairs, and the middle letter is compared with nothing.
+? نحذف التكرار من قائمة مرتبة: `a = [1, 1, 2, 3, 3]` و`w = 1`. لكل `r` من 1 إلى 4: إذا كانت `a[r] != a[w - 1]` نكتب `a[w] = a[r]` ونزيد `w`. ما قيمة `w` في النهاية؟ ¦ We remove duplicates from a sorted list: `a = [1, 1, 2, 3, 3]` and `w = 1`. For each `r` from 1 to 4: if `a[r] != a[w - 1]`, set `a[w] = a[r]` and add 1 to `w`. What is `w` at the end?
+- 5
++ 3
+- 2
+! `w` هو عدد القيم المختلفة، وأول 3 خانات أصبحت 1 و2 و3. ¦ `w` is the number of distinct values, and the first 3 places now hold 1, 2 and 3.
+? في فحص الكلمة المتناظرة كتب طالب `while left != right` بدل `while left < right`. أي كلمة تسبب خطأ؟ ¦ In the palindrome check a student wrote `while left != right` instead of `while left < right`. Which word causes an error?
+- `level`
+- `a`
++ `abba`
+! مع طول زوجي يتجاوز المؤشران بعضهما دون أن يتساويا، ثم يخرج `left` عن النص. ¦ With an even length the pointers pass each other without being equal, and then `left` runs off the text.
+
+=== sliding-window
+use: تطبيقات الصحة تعرض متوسط خطواتك لآخر 7 أيام: كل يوم تضيف اليوم الجديد وتطرح اليوم الذي خرج ¦ Health apps show your average steps over the last 7 days: each day they add the new day and subtract the one that dropped out
+* تناسب الأجزاء المتتالية فقط ¦ It fits consecutive stretches only
+* النافذة الثابتة: أضف الداخل واطرح الخارج ¦ Fixed window: add what enters and subtract what leaves
+* النافذة المتغيرة: وسّع من اليمين، وقلّص من اليسار عند كسر الشرط ¦ Variable window: grow on the right, and shrink on the left when the rule breaks
+? ما ناتج `best_window([2, 1, 5, 1, 3, 2], 3)` من كود الدرس؟ ¦ What does the lesson's `best_window([2, 1, 5, 1, 3, 2], 3)` return?
+- 8
+- 10
++ 9
+! المجاميع هي 8 ثم 7 ثم 9 ثم 6. العدد 10 يأتي من 5 + 3 + 2، وهي ليست متتالية. ¦ The sums are 8, 7, 9 and 6. The 10 comes from 5 + 3 + 2, which are not consecutive.
+? النافذة الحالية `4, 7, 2`، والعنصر التالي في القائمة 5. ما المجموع بعد تحريكها خطوة؟ ¦ The current window is `4, 7, 2`, and the next item in the list is 5. What is the sum after moving one step?
++ 14
+- 18
+- 16
+! 13 + 5 − 4 = 14، لأن الخارج هو أول عنصر في النافذة. ¦ 13 + 5 − 4 = 14, because the item that leaves is the first in the window.
+? كم نافذة مختلفة طولها 4 في قائمة من 10 عناصر؟ ¦ How many different windows of length 4 are there in a list of 10 items?
+- 6
++ 7
+- 10
+! البداية يمكن أن تكون في الأماكن من 0 إلى 6، أي 10 − 4 + 1. ¦ The start can be at positions 0 to 6, which is 10 − 4 + 1.
+? ما طول أطول جزء متتالٍ بلا حرف مكرر في `pwwkew`؟ ¦ What is the length of the longest consecutive stretch without a repeated letter in `pwwkew`?
++ 3
+- 4
+- 2
+! مثل `wke`. أما `pwke` فحروفها غير متتالية في النص. ¦ For example `wke`. The letters of `pwke` are not next to each other in the text.
+? في النافذة المتغيرة توجد `while` داخل `for`. لماذا الزمن O(n) وليس O(n²)؟ ¦ The variable window has a `while` inside a `for`. Why is the time O(n) and not O(n²)?
+- لأن `while` تعمل مرة واحدة في كل دورة ¦ Because the `while` runs exactly once per round
+- لأن النافذة صغيرة دائمًا ¦ Because the window is always small
++ لأن كل عنصر يدخل مرة ويخرج مرة على الأكثر ¦ Because each item enters once and leaves at most once
+! `left` لا يرجع إلى الوراء، فمجموع خطوات `while` في كل البرنامج لا يزيد عن n. ¦ `left` never goes back, so across the whole run the `while` takes at most n steps.
+
+=== bfs
+use: برامج زحف الويب تزور الصفحات غالبًا بالعرض: الصفحات المربوطة من الرئيسية أولًا، ثم الروابط داخلها ¦ Web crawlers often visit pages breadth first: pages linked from the home page first, then the links inside those
+* طابور + مسافة تُحفظ عند الاكتشاف ¦ A queue, plus a distance saved when a node is discovered
+* أول وصول هو الأقل بعدد الحواف ¦ The first time you reach a node uses the fewest edges
+* لا يصلح لأقصر طريق إذا اختلفت الأوزان ¦ It does not give the shortest path when weights differ
+? الرسم: `{"A": ["B", "C"], "B": ["D"], "C": ["D", "E"], "D": ["F"], "E": ["F"], "F": []}`. نبدأ من A. ما محتوى الطابور بعد معالجة A ثم B؟ ¦ The graph is `{"A": ["B", "C"], "B": ["D"], "C": ["D", "E"], "D": ["F"], "E": ["F"], "F": []}`. We start from A. What is in the queue after processing A and then B?
++ C ثم D ¦ C, then D
+- D ثم C ¦ D, then C
+- C ثم D ثم E ¦ C, then D, then E
+! A أدخلت B وC، ثم خرجت B وأدخلت D خلف C. أما E فتكتشفها C لاحقًا. ¦ A added B and C, then B left and added D behind C. E is discovered later, by C.
+? في الرسم نفسه، ما المسافة من A إلى F بعدد الحواف؟ ¦ In the same graph, what is the distance from A to F in edges?
+- 2
++ 3
+- 4
+! B وC على بعد 1، وD وE على بعد 2، وF على بعد 3. ¦ B and C are at 1, D and E are at 2, and F is at 3.
+? كتب طالب BFS بحيث يعلّم العقدة «مزارة» عند خروجها من الطابور، لا عند اكتشافها. ما المشكلة؟ ¦ A student wrote BFS so that a node is marked "visited" when it leaves the queue, not when it is discovered. What is the problem?
+- بعض العقد لن تُزار أبدًا ¦ Some nodes will never be visited
+- يتحول البحث إلى DFS ¦ The search turns into DFS
++ العقدة نفسها قد تدخل الطابور عدة مرات ¦ The same node can enter the queue several times
+! قبل خروجها قد يكتشفها جار آخر فيدخلها مرة ثانية، وهذا عمل زائد. ¦ Before it leaves, another neighbour may discover it and add it again, which is wasted work.
+? لغز ننتقل فيه من وضع إلى آخر بحركة، وكل الحركات كلفتها واحدة. نريد أقل عدد حركات للحل. ماذا نستخدم؟ ¦ In a puzzle each move takes us from one position to another, and all moves cost the same. We want the fewest moves to solve it. What do we use?
+- DFS من وضع البداية ¦ DFS from the starting position
++ BFS من وضع البداية ¦ BFS from the starting position
+- البحث الثنائي بين الأوضاع ¦ Binary search over the positions
+! كل وضع عقدة وكل حركة حافة، والمطلوب أقل عدد حواف. ¦ Each position is a node and each move is an edge, and we want the fewest edges.
+? في كود BFS غيّرنا `queue.popleft()` إلى `queue.pop()`. ماذا يحدث؟ ¦ In the BFS code we change `queue.popleft()` to `queue.pop()`. What happens?
++ تُزار نفس العقد، لكن المسافات قد لا تكون الأقصر ¦ The same nodes are visited, but distances may not be the shortest
+- لا يتغير شيء ¦ Nothing changes
+- يدور البرنامج بلا نهاية ¦ The program loops forever
+! أصبح الطابور مكدسًا، فنتعمق قبل إنهاء الطبقة. الفحص `not in dist` ما زال يمنع التكرار. ¦ The queue became a stack, so we go deep before finishing a layer. The `not in dist` check still prevents repeats.
+
+=== dfs
+use: أداة الدلو في برامج الرسم تبدأ من بكسل وتنتشر إلى كل البكسلات المتصلة به بنفس اللون، وتستطيع فعل ذلك بمكدس ¦ The paint bucket in drawing programs starts at one pixel and spreads to every connected pixel of the same colour, which can be done with a stack
+* يتعمق حتى النهاية ثم يرجع إلى آخر مفترق ¦ It goes as deep as it can, then returns to the last fork
+* احفظ المزار في `set`، فالفحص في القائمة O(n) ¦ Keep visited nodes in a `set`, because checking a list is O(n)
+* مناسب للمناطق المتصلة والدورات، لا لأقصر طريق ¦ Good for connected regions and cycles, not for shortest paths
+? الرسم `{"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}`. ما ترتيب الزيارة من A بكود الدرس؟ ¦ The graph is `{"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}`. In what order does the lesson's code visit nodes from A?
+- `A, B, C, D`
++ `A, B, D, C`
+- `A, C, D, B`
+! بعد B ينزل إلى D قبل أن يرجع إلى A ويزور C. الترتيب الأول هو ترتيب BFS. ¦ After B it goes down to D before returning to A and visiting C. The first order is what BFS gives.
+? الرسم `{"A": ["B", "D"], "B": ["C"], "C": ["D"], "D": []}`. بعد كم حافة من A يصل كود الدرس إلى D أول مرة؟ ¦ The graph is `{"A": ["B", "D"], "B": ["C"], "C": ["D"], "D": []}`. How many edges from A has the lesson's code followed when it first reaches D?
+- 1
+- 2
++ 3
+! يمشي A ثم B ثم C ثم D، رغم وجود حافة مباشرة. لهذا لا يضمن أقصر طريق. ¦ It walks A, B, C, D even though there is a direct edge. That is why it does not guarantee the shortest path.
+? الشبكة ثلاثة صفوف: `1 0 1` ثم `1 0 0` ثم `0 1 1`. الجيران فوق وتحت ويمين ويسار فقط. كم منطقة من الرقم 1؟ ¦ A grid has three rows: `1 0 1`, `1 0 0`, `0 1 1`. Neighbours are only up, down, left and right. How many regions of 1s are there?
++ 3
+- 2
+- 5
+! عمود من خليتين في اليسار، وخلية وحدها في الزاوية العليا، وخليتان في الصف الأخير. القطر لا يُحسب اتصالًا. ¦ A column of two on the left, one alone in the top corner, and two in the last row. Diagonals do not count as connected.
+? DFS ذاتي في Python يعمل على رسوم صغيرة، لكنه أعطى `RecursionError` على سلسلة من 5000 عقدة دون دورات. ما الحل؟ ¦ A recursive DFS in Python works on small graphs but gives a `RecursionError` on a chain of 5000 nodes with no cycles. What is the fix?
+- نضيف قائمة زيارة ¦ Add a visited list
++ نستخدم مكدسًا نديره بأنفسنا بدل الاستدعاء الذاتي ¦ Use our own stack instead of recursion
+- نستخدم `seen` من نوع `set` ¦ Make `seen` a `set`
+! لا توجد دورة، بل عمق أكبر من حد Python المعتاد، وهو 1000 استدعاء تقريبًا. ¦ There is no cycle, just a depth beyond Python's usual limit of about 1000 calls.
+? كود الدرس يحفظ `seen` كقائمة. لماذا يصبح بطيئًا مع 100,000 عقدة؟ ¦ The lesson's code keeps `seen` as a list. Why does it get slow with 100,000 nodes?
+- لأن `append` تنقل كل العناصر ¦ Because `append` moves every item
+- لأن العقد تُزار أكثر من مرة ¦ Because nodes are visited more than once
++ لأن `not in seen` تمر على القائمة كلها ¦ Because `not in seen` walks through the whole list
+! الفحص O(n) يتكرر عند كل حافة. مع `set` يصبح O(1) في المتوسط. ¦ The O(n) check repeats for every edge. With a `set` it becomes O(1) on average.
+
+=== dijkstra
+use: بروتوكول OSPF في شبكات الشركات يجعل كل جهاز توجيه يحسب أقصر الطرق إلى بقية الشبكة بخوارزمية Dijkstra ¦ In company networks, the OSPF protocol has each router work out the shortest routes to the rest of the network with Dijkstra's algorithm
+* ثبّت الأقرب، ثم حسّن مسافات جيرانه ¦ Fix the closest node, then improve its neighbours' distances
+* يحتاج أوزانًا غير سالبة ¦ It needs weights that are not negative
+* الكومة تجد الأقرب بسرعة، وقد تحمل مسافات قديمة نتجاهلها ¦ The heap finds the closest quickly, and may hold old distances that we skip
+? الحواف الموجّهة: A→B بوزن 4، A→C بوزن 1، C→B بوزن 2، B→D بوزن 5، C→D بوزن 8. ما أقصر مسافة من A إلى D؟ ¦ The directed edges are A→B with weight 4, A→C with 1, C→B with 2, B→D with 5, C→D with 8. What is the shortest distance from A to D?
+- 9
++ 8
+- 6
+! الطريق A ثم C ثم B ثم D: 1 + 2 + 5 = 8. الطريقان الآخران كلفتهما 9. ¦ The path A, C, B, D costs 1 + 2 + 5 = 8. The two other paths cost 9.
+? في الرسم نفسه، بأي ترتيب تُثبَّت العقد؟ ¦ In the same graph, in what order are the nodes fixed?
+- `A, B, C, D`
+- `A, C, D, B`
++ `A, C, B, D`
+! المسافات النهائية 0 و1 و3 و8، والتثبيت يكون دائمًا من الأصغر إلى الأكبر. ¦ The final distances are 0, 1, 3 and 8, and nodes are always fixed from smallest to largest.
+? ما فائدة السطر `if d > dist[node]: continue` في الكود؟ ¦ What is the line `if d > dist[node]: continue` for?
++ تجاهل مسافة قديمة وجدنا أفضل منها ¦ To skip an old distance that we have since improved
+- منع الدورات السالبة ¦ To prevent negative cycles
+- إيقاف البحث عند الوصول إلى الهدف ¦ To stop the search at the target
+! لا نحذف من الكومة عند التحسين، بل نضيف نسخة أفضل، فتبقى القديمة ونتجاوزها عند سحبها. ¦ We do not remove from the heap when we improve a distance; we add a better copy, and skip the old one when it comes out.
+? الطريق P فيه 3 حواف مجموعها 6، والطريق Q حافة واحدة وزنها 10. زدنا 5 على وزن **كل** حافة. أي طريق أقصر الآن؟ ¦ Path P has 3 edges with a total of 6, and path Q is a single edge of weight 10. We add 5 to the weight of **every** edge. Which path is shorter now?
+- P، لأن الزيادة نفسها للجميع ¦ P, because everyone got the same increase
++ Q، وكلفته 15 ¦ Q, with a cost of 15
+- الطريقان متساويان ¦ The two paths are equal
+! P أصبح 6 + 3 × 5 = 21. الزيادة تعاقب الطريق كثير الحواف، فلا نستطيع إلغاء الأوزان السالبة بهذه الحيلة. ¦ P became 6 + 3 × 5 = 21. The increase punishes paths with many edges, so this trick cannot be used to remove negative weights.
+? الحواف: A→B بوزن 2، A→C بوزن 5، C→B بوزن سالب 4. نسخة تتوقف عند سحب الهدف من الكومة أول مرة، فماذا تعطي من A إلى B؟ ¦ The edges are A→B with weight 2, A→C with 5, and C→B with minus 4. A version that stops the first time the target leaves the heap gives what distance from A to B?
+- 1، وهو الجواب الصحيح ¦ 1, which is the right answer
+- لا تتوقف أبدًا ¦ It never stops
++ 2، والجواب الصحيح 1 ¦ 2, while the right answer is 1
+! ثبّتت B بمسافة 2 قبل أن ترى الطريق عبر C: 5 − 4 = 1. ¦ It fixed B at 2 before seeing the path through C: 5 − 4 = 1.
+
+=== bellman-ford
+use: بروتوكول RIP في الشبكات مبني على فكرته: كل جهاز توجيه يحسّن مسافاته من المسافات التي يرسلها جيرانه ¦ The RIP network protocol is built on its idea: each router improves its distances using the distances its neighbours send
+* حسّن كل الحواف، وكرر ذلك V − 1 مرة على الأكثر ¦ Relax every edge, and repeat that at most V − 1 times
+* تحسين بعد V − 1 جولة يعني وجود دورة سالبة ¦ An improvement after V − 1 rounds means a negative cycle
+* O(V × E): أبطأ من Dijkstra لكنه يقبل الأوزان السالبة ¦ O(V × E): slower than Dijkstra, but it accepts negative weights
+? نبدأ من A والحواف بهذا الترتيب: A→B بوزن 4، A→C بوزن 5، B→D بوزن 3، C→B بوزن سالب 3. ما مسافة D بعد الجولة **الأولى**؟ ¦ We start from A with the edges in this order: A→B with weight 4, A→C with 5, B→D with 3, C→B with minus 3. What is the distance of D after the **first** round?
+- 5
+- ∞
++ 7
+! عند معالجة B→D كانت مسافة B هي 4، فأصبحت D تساوي 7. بعدها فقط تحسنت B إلى 2. ¦ When B→D was processed, B was at 4, so D became 7. Only after that did B improve to 2.
+? في الرسم نفسه، ما المسافة النهائية إلى D؟ ¦ In the same graph, what is the final distance to D?
++ 5
+- 7
+- 2
+! الجولة الثانية تستفيد من B = 2: الطريق A ثم C ثم B ثم D كلفته 5 − 3 + 3. ¦ The second round uses B = 2: the path A, C, B, D costs 5 − 3 + 3.
+? أي دورة سالبة؟ الأعداد هي أوزان حوافها. ¦ Which cycle is negative? The numbers are its edge weights.
+- `2, -4, 3`
++ `3, -5, 1`
+- `-1, 4, -3`
+! المجموع هو ما يهم: سالب 1 لهذه، و1 للأولى، و0 للأخيرة. الصفر ليس سالبًا. ¦ Only the sum matters: minus 1 for this one, 1 for the first and 0 for the last. Zero is not negative.
+? رسم فيه 100 عقدة و500 حافة. كم مرة نفحص حافة على الأكثر في جولات التحسين؟ ¦ A graph has 100 nodes and 500 edges. At most how many edge checks happen in the relaxation rounds?
+- 599
+- 5,000
++ 49,500
+! 99 جولة × 500 حافة. ¦ 99 rounds × 500 edges.
+? خريطة طرق فيها مليون تقاطع، وكل المسافات موجبة. نريد أقصر طريق بين مدينتين. ماذا نختار؟ ¦ A road map has a million junctions and every distance is positive. We want the shortest route between two cities. What do we choose?
+- Bellman-Ford، لأنه أعم ¦ Bellman-Ford, because it is more general
++ Dijkstra، لأنه أسرع والأوزان موجبة ¦ Dijkstra, because it is faster and the weights are positive
+- BFS، لأن الخريطة كبيرة ¦ BFS, because the map is large
+! لا ندفع ثمن دعم الأوزان السالبة إذا لم تكن موجودة، وBFS يتجاهل المسافات. ¦ There is no reason to pay for negative-weight support we do not need, and BFS ignores distances.
+
+=== a-star
+use: محرك الألعاب Unity يستخدم A\* ليجد طريق الشخصيات حول الجدران والعوائق ¦ The Unity game engine uses A\* to find paths for characters around walls and obstacles
+* `f = g + h`: ما قطعناه + تقدير ما بقي ¦ `f = g + h`: the distance so far + an estimate of what is left
+* التقدير الذي لا يبالغ أبدًا يضمن أقصر طريق ¦ An estimate that never exaggerates guarantees the shortest path
+* كلما اقترب `h` من الحقيقة قلّت الخلايا التي نفحصها ¦ The closer `h` is to the truth, the fewer cells we examine
+? الخلية (2, 3) والهدف (5, 1)، وقطعنا إليها 4 خطوات. ما قيمة `f` بمسافة مانهاتن؟ ¦ The cell is (2, 3), the goal is (5, 1), and we took 4 steps to get there. What is `f` with Manhattan distance?
+- 5
++ 9
+- 7
+! فرق الصفوف 3 وفرق الأعمدة 2، إذن `h = 5` و`f = 4 + 5`. ¦ The row difference is 3 and the column difference is 2, so `h = 5` and `f = 4 + 5`.
+? في الكومة خليتان: P فيها g = 2 وh = 7، وQ فيها g = 6 وh = 2. أيهما نفحص أولًا؟ ¦ The heap holds two cells: P with g = 2 and h = 7, and Q with g = 6 and h = 2. Which do we examine first?
+- P، لأنها أقرب إلى البداية ¦ P, because it is closer to the start
+- أيهما دخلت الكومة أولًا ¦ Whichever entered the heap first
++ Q، لأن مجموعها أصغر ¦ Q, because its total is smaller
+! `f` للخلية P هو 9 وللخلية Q هو 8، ونسحب الأصغر. ¦ `f` is 9 for P and 8 for Q, and we take the smaller.
+? على شبكة بأربعة اتجاهات وكلفة كل خطوة 1، أي تقدير يحافظ على ضمان أقصر طريق؟ ¦ On a four-direction grid where each step costs 1, which estimate keeps the shortest-path guarantee?
++ نصف مسافة مانهاتن ¦ Half the Manhattan distance
+- ضعف مسافة مانهاتن ¦ Twice the Manhattan distance
+- مسافة مانهاتن + 5 ¦ Manhattan distance + 5
+! النصف لا يزيد أبدًا عن المسافة الحقيقية، لكنه يفحص خلايا أكثر. الآخران يبالغان. ¦ Half never goes above the real distance, although it examines more cells. The other two exaggerate.
+? سمحنا بالحركة القطرية بكلفة 1، وأبقينا مسافة مانهاتن. ما المشكلة من (0, 0) إلى (3, 3)؟ ¦ We allow diagonal moves at cost 1 and keep Manhattan distance. What goes wrong from (0, 0) to (3, 3)?
+- التقدير 3 والحقيقة 6، فيصبح البحث أبطأ ¦ The estimate is 3 and the truth is 6, so the search is slower
++ التقدير 6 والحقيقة 3، فيضيع ضمان أقصر طريق ¦ The estimate is 6 and the truth is 3, so the guarantee is lost
+- لا مشكلة، فالتقدير يساوي الحقيقة ¦ Nothing, the estimate equals the truth
+! ثلاث حركات قطرية تكفي. الأنسب هنا هو الأكبر بين فرق الصفوف وفرق الأعمدة. ¦ Three diagonal moves are enough. The right estimate here is the larger of the row and column differences.
+? الهدف محاط بجدران من كل الجهات. ماذا يفعل كود الدرس؟ ¦ The goal is walled in on all sides. What does the lesson's code do?
+- يدور بلا نهاية ¦ It loops forever
+- يرجع أقرب خلية إلى الهدف ¦ It returns the cell closest to the goal
++ يفحص كل ما يمكن الوصول إليه ثم يرجع سالب 1 ¦ It examines every reachable cell, then returns minus 1
+! `done` تمنع تكرار الخلايا، فتفرغ الكومة في النهاية. وفي هذه الحالة لا يوفر A\* شيئًا. ¦ `done` stops cells from being repeated, so the heap empties in the end. In this case A\* saves nothing.
+
+=== topological
+use: الأداة `make` ترتب خطوات بناء البرنامج، فلا تربط ملفًا قبل ترجمته ¦ The `make` tool puts the steps of building a program in order, so nothing is linked before it is compiled
+* ابدأ بما لا يعتمد على شيء، ثم احذف أسهمه وكرر ¦ Start with whatever depends on nothing, then remove its arrows and repeat
+* وجود دورة يعني عدم وجود أي ترتيب ¦ A cycle means no valid order exists
+* قد توجد عدة ترتيبات صحيحة للرسم نفسه ¦ The same graph can have several valid orders
+? الأسهم: a→c وb→c وc→d. أي ترتيب **غير** صحيح؟ ¦ The arrows are a→c, b→c and c→d. Which order is **not** valid?
+- `b, a, c, d`
++ `a, c, b, d`
+- `a, b, c, d`
+! c تحتاج b، فلا يمكن أن تأتي قبلها. ¦ c needs b, so it cannot come before it.
+? ارتداء الملابس: `{"shirt": ["tie"], "tie": ["jacket"], "pants": ["shoes", "jacket"], "shoes": [], "jacket": []}`. ماذا يدخل الطابور أولًا؟ ¦ Getting dressed: `{"shirt": ["tie"], "tie": ["jacket"], "pants": ["shoes", "jacket"], "shoes": [], "jacket": []}`. What enters the queue at the start?
++ `shirt, pants`
+- `shoes, jacket`
+- `shirt, tie`
+! هاتان القطعتان فقط لا يدخل إليهما سهم. `shoes` و`jacket` لا يخرج منهما سهم، وهذا شيء آخر. ¦ Only these two have no incoming arrow. `shoes` and `jacket` have no outgoing arrows, which is a different thing.
+? المواد: A قبل B، وB قبل D، وC قبل D، وD قبل E. نستطيع أخذ أي عدد من المواد في الفصل. ما أقل عدد فصول؟ ¦ Courses: A before B, B before D, C before D, D before E. We can take any number of courses per term. What is the smallest number of terms?
+- 5
+- 3
++ 4
+! أطول سلسلة هي A ثم B ثم D ثم E، وC تُؤخذ مع A أو B. ¦ The longest chain is A, B, D, E, and C can be taken alongside A or B.
+? الرسم a→b→c، ومعه عقدة منفصلة d. أي سهم جديد يجعل الترتيب الطوبولوجي مستحيلًا؟ ¦ The graph is a→b→c, plus a separate node d. Which new arrow makes a topological order impossible?
+- a→c
++ c→a
+- c→d
+! يغلق الدورة a ثم b ثم c ثم a، فلا يستطيع أي منها أن يبدأ. ¦ It closes the cycle a, b, c, a, so none of them can go first.
+? نستخدم المكدس بدل الطابور في كود الدرس، مع بقاء كل شيء آخر. ماذا يتغير؟ ¦ We use a stack instead of a queue in the lesson's code and keep everything else. What changes?
++ قد يختلف الترتيب، لكنه يبقى صحيحًا ¦ The order may differ, but it is still valid
+- يصبح الترتيب خاطئًا في بعض الرسوم ¦ The order becomes wrong for some graphs
+- لا نستطيع اكتشاف الدورات ¦ We can no longer detect cycles
+! العقدة لا تدخل المكدس إلا بعد انتهاء كل شروطها، فأي اختيار من الجاهز صحيح. ¦ A node only enters the stack once all its requirements are done, so any choice among the ready ones is fine.
+
+=== kruskal
+use: في تحليل البيانات، التجميع الهرمي من نوع single-linkage هو Kruskal نوقفه مبكرًا: نربط الأقرب حتى يبقى العدد المطلوب من المجموعات ¦ In data analysis, single-linkage clustering is Kruskal stopped early: join the closest points until the number of groups you want is left
+* من الأرخص إلى الأغلى، وخذ ما يربط مجموعتين مختلفتين فقط ¦ Go from cheapest to dearest, and take only edges that join two different groups
+* Union-Find يجيب بسرعة: هل هما في نفس المجموعة؟ ¦ Union-Find quickly answers: are these two in the same group?
+* الناتج V − 1 حافة بأقل مجموع، وليس أقصر طريق بين كل نقطتين ¦ The result is V − 1 edges with the smallest total, not the shortest path between every pair
+? الحواف: AB بوزن 1، BC بوزن 2، AC بوزن 3، CD بوزن 4، BD بوزن 5. ما كلفة الشجرة الممتدة الصغرى؟ ¦ The edges are AB with weight 1, BC with 2, AC with 3, CD with 4, BD with 5. What does the minimum spanning tree cost?
+- 6
++ 7
+- 10
+! نأخذ AB وBC، ونتجاوز AC لأنها تغلق دورة، ثم نأخذ CD: 1 + 2 + 4. ¦ Take AB and BC, skip AC because it closes a cycle, then take CD: 1 + 2 + 4.
+? عندنا 10 عقد، وأخذ Kruskal حتى الآن 7 حواف. كم مجموعة منفصلة بقيت؟ ¦ We have 10 nodes, and Kruskal has taken 7 edges so far. How many separate groups are left?
+- 2
+- 7
++ 3
+! نبدأ بـ 10 مجموعات، وكل حافة مأخوذة تنقص العدد واحدًا. ¦ We start with 10 groups, and each edge taken lowers the number by one.
+? مثلث: AB بوزن 2، BC بوزن 2، AC بوزن 3. ما المسافة بين A وC **داخل** الشجرة الممتدة الصغرى؟ ¦ A triangle: AB with weight 2, BC with 2, AC with 3. What is the distance between A and C **inside** the minimum spanning tree?
++ 4
+- 3
+- 2
+! الشجرة تأخذ AB وBC، فنمر عبر B رغم أن الحافة المباشرة 3. هي تقلل المجموع لا المسافات. ¦ The tree takes AB and BC, so we go through B although the direct edge is 3. It minimises the total, not the distances.
+? زدنا 5 على وزن كل الحواف، وكل الأوزان مختلفة. ماذا يحدث لحواف الشجرة الممتدة الصغرى؟ ¦ We add 5 to the weight of every edge, and all weights are different. What happens to the edges of the minimum spanning tree?
+- قد تُستبدل بعض الحواف ¦ Some edges may be replaced
++ تبقى الحواف نفسها ¦ The same edges stay
+- يصبح الرسم بلا شجرة ممتدة ¦ The graph no longer has a spanning tree
+! ترتيب الحواف لم يتغير، فيأخذ Kruskal القرارات نفسها. ويزيد المجموع 5 لكل حافة. ¦ The order of the edges is the same, so Kruskal makes the same decisions. The total grows by 5 per edge.
+? في Union-Find كتب طالب `parent[a] = b` مباشرة دون `find`. نفّذنا الربط (1, 2) ثم (1, 3). ماذا يحدث؟ ¦ In Union-Find a student wrote `parent[a] = b` directly, without `find`. We join (1, 2), then (1, 3). What happens?
+- يصبح 1 و2 و3 في مجموعة واحدة ¦ 1, 2 and 3 are in one group
+- يدور `find` بلا نهاية ¦ `find` loops forever
++ ينفصل 2 عن 1 ¦ 2 is cut off from 1
+! السهم الثاني كتب فوق الأول. يجب ربط الممثلين: `parent[find(a)] = find(b)`. ¦ The second arrow overwrote the first. Join the representatives instead: `parent[find(a)] = find(b)`.
+
+=== dp
+use: مقارنة سلسلتي DNA في علم الأحياء تتم بجدول من البرمجة الديناميكية، مثل خوارزمية Needleman-Wunsch ¦ Biologists compare two DNA sequences with a dynamic programming table, as in the Needleman-Wunsch algorithm
+* عرّف الحالة بجملة، ثم العلاقة، ثم البداية، ثم الترتيب ¦ Define the state in one sentence, then the rule, the starting values and the order
+* تفيد عندما تتكرر المسائل الصغيرة نفسها ¦ It helps when the same small problems come up again and again
+* الزمن = عدد الحالات × العمل لكل حالة ¦ Time = number of states × work per state
+? ما ناتج `min_coins([1, 5, 8], 10)`، وماذا تعطي الطريقة الجشعة (الأكبر أولًا)؟ ¦ What does `min_coins([1, 5, 8], 10)` return, and what does the greedy way (largest first) give?
+- 3 والجشعة 2 ¦ 3, and greedy gives 2
+- 2 والجشعة 2 ¦ 2, and greedy gives 2
++ 2 والجشعة 3 ¦ 2, and greedy gives 3
+! 5 + 5 عملتان، أما الجشعة فتأخذ 8 + 1 + 1. ¦ 5 + 5 is two coins, while greedy takes 8 + 1 + 1.
+? العملات 3 و5 والمبلغ 4. ماذا يرجع كود الدرس؟ ¦ The coins are 3 and 5 and the amount is 4. What does the lesson's code return?
+- 0
++ `inf`
+- 1
+! المبلغ 4 يعتمد على المبلغ 1، وهو مستحيل بهذه العملات، فتبقى القيمة لا نهاية. ¦ Amount 4 depends on amount 1, which is impossible with these coins, so the value stays infinite.
+? تصعد الدرج بخطوة من درجة أو درجتين أو **ثلاث**. كم طريقة لصعود 4 درجات؟ ¦ You climb stairs one, two or **three** at a time. How many ways are there to climb 4 stairs?
++ 7
+- 5
+- 8
+! العلاقة: مجموع آخر ثلاث قيم. نبدأ بـ 1 للصفر، ثم 1 ثم 2 ثم 4 ثم 1 + 2 + 4 = 7. ¦ The rule is the sum of the last three values. Start with 1 for zero stairs, then 1, 2, 4, and 1 + 2 + 4 = 7.
+? أضفنا إلى `fib` قاموسًا يحفظ كل جواب بعد حسابه. ما الزمن الجديد لـ `fib(n)` بعدد عمليات الجمع؟ ¦ We add a dictionary to `fib` that saves each answer once it is computed. What is the new time for `fib(n)`, counted in additions?
+- O(2ⁿ)
+- O(log n)
++ O(n)
+! كل قيمة من 2 إلى n تُحسب مرة واحدة، وما بعدها قراءة من القاموس. ¦ Each value from 2 to n is computed once, and after that it is read from the dictionary.
+? نريد أكبر مجموع من `[2, 7, 9, 3, 1]` دون أخذ عنصرين متجاورين. العلاقة: `best[i] = max(best[i-1], best[i-2] + a[i])`. ما الجواب؟ ¦ We want the largest sum from `[2, 7, 9, 3, 1]` without taking two neighbours. The rule is `best[i] = max(best[i-1], best[i-2] + a[i])`. What is the answer?
+- 11
++ 12
+- 10
+! القيم هي 2 ثم 7 ثم 11 ثم 11 ثم 12، والاختيار 2 + 9 + 1. ¦ The values are 2, 7, 11, 11, 12, and the choice is 2 + 9 + 1.
+
+=== knapsack
+use: في الشحن الجوي: اختيار الطرود التي تعطي أكبر ربح دون تجاوز الوزن المسموح للطائرة هو مسألة حقيبة ¦ In air freight, choosing the parcels that earn the most without passing the plane's weight limit is a knapsack problem
+* كل خانة قرار واحد: أترك الغرض أم آخذه ¦ Each cell is one decision: leave the item or take it
+* القراءة من السطر السابق تضمن أن كل غرض يُؤخذ مرة واحدة ¦ Reading from the previous row makes sure each item is taken once
+* اختيار الأعلى قيمة لكل كيلو أولًا قد يفشل ¦ Picking the best value per kilo first can fail
+? الأغراض (وزن، قيمة): (1, 1) و(3, 4) و(4, 5) و(5, 7)، والسعة 7. ما أكبر قيمة؟ ¦ The items (weight, value) are (1, 1), (3, 4), (4, 5) and (5, 7), and the capacity is 7. What is the largest value?
+- 8
++ 9
+- 10
+! الوزنان 3 و4 يملآن الحقيبة بقيمة 4 + 5. أما 5 مع 1 فتعطي 8 فقط. ¦ Weights 3 and 4 fill the bag with value 4 + 5. Taking 5 with 1 gives only 8.
+? الأغراض (وزن، قيمة): (10, 60) و(20, 100) و(30, 120)، والسعة 50. اختيار الأعلى قيمة لكل كيلو أولًا يعطي 160. ما الأفضل فعلًا؟ ¦ The items (weight, value) are (10, 60), (20, 100) and (30, 120), and the capacity is 50. Picking the best value per kilo first gives 160. What is the real best?
+- 160
+- 280
++ 220
+! الوزنان 20 و30 يملآن السعة بقيمة 100 + 120. أخذ (10, 60) يترك فراغًا ضائعًا. ¦ Weights 20 and 30 fill the capacity with 100 + 120. Taking (10, 60) leaves wasted space.
+? غرض واحد وزنه 2 وقيمته 3، والسعة 6. كتب طالب `t[i][w - weight]` بدل `t[i - 1][w - weight]`. ماذا ترجع الدالة؟ ¦ There is one item with weight 2 and value 3, and the capacity is 6. A student wrote `t[i][w - weight]` instead of `t[i - 1][w - weight]`. What does the function return?
++ 9
+- 3
+- 6
+! القراءة من نفس السطر تسمح بأخذ الغرض 3 مرات. الجواب الصحيح 3. ¦ Reading from the same row lets the item be taken 3 times. The right answer is 3.
+? نحسب الخانة عند السعة 5، ووزن الغرض 3 وقيمته 6. في السطر السابق: 7 عند السعة 5، و4 عند السعة 2. ماذا نكتب؟ ¦ We are filling the cell for capacity 5, and the item has weight 3 and value 6. The previous row has 7 at capacity 5 and 4 at capacity 2. What do we write?
+- 7
+- 13
++ 10
+! نقارن الترك 7 مع الأخذ 6 + 4 = 10، ونكتب الأكبر. ¦ We compare leaving, 7, with taking, 6 + 4 = 10, and write the larger.
+? عندنا 100 غرض والسعة 1,000,000,000. ما المشكلة في جدول `O(n × W)`؟ ¦ We have 100 items and a capacity of 1,000,000,000. What is the problem with the `O(n × W)` table?
+- عدد الأغراض كبير جدًا ¦ There are too many items
++ عدد الأعمدة يساوي السعة، فالجدول ضخم ¦ The number of columns follows the capacity, so the table is huge
+- الخوارزمية تعطي جوابًا خاطئًا ¦ The algorithm gives a wrong answer
+! الجدول فيه نحو 100 مليار خانة. الحل صحيح، لكنه مناسب فقط عندما تكون السعة معقولة. ¦ The table has about 100 billion cells. The method is correct, but only practical when the capacity is reasonable.
+
+=== kmp
+use: نظام Snort لحماية الشبكات يبحث عن آلاف الكلمات المشبوهة معًا بخوارزمية Aho-Corasick، وهي توسيع لفكرة KMP ¦ Snort, a network security tool, searches for thousands of suspicious strings at once with Aho-Corasick, which extends the idea of KMP
+* `fail[i]` طول أطول بداية هي أيضًا نهاية حتى المكان i ¦ `fail[i]` is the length of the longest prefix that is also a suffix, up to position i
+* عند الاختلاف نرجع في الكلمة فقط، لا في النص ¦ On a mismatch we go back in the word only, never in the text
+* الزمن O(n + m) حتى مع أسوأ النصوص ¦ The time is O(n + m) even for the worst texts
+? ما جدول `fail` للكلمة `aabaa`؟ ¦ What is the `fail` table for the word `aabaa`?
+- `[0, 0, 0, 1, 2]`
+- `[0, 1, 2, 3, 4]`
++ `[0, 1, 0, 1, 2]`
+! `aa` لها بداية ونهاية بطول 1، وb تكسرها، ثم `aabaa` تبدأ وتنتهي بـ `aa`. ¦ `aa` has a matching start and end of length 1, b breaks it, and `aabaa` starts and ends with `aa`.
+? الكلمة `ababc` وجدولها `[0, 0, 1, 2, 0]`. طابقنا 4 حروف، والحرف التالي في النص هو a. ما قيمة `k` بعد معالجة هذا الحرف؟ ¦ The word is `ababc` with the table `[0, 0, 1, 2, 0]`. We have matched 4 letters, and the next letter in the text is a. What is `k` after processing this letter?
++ 3
+- 2
+- 0
+! a لا تساوي c فيصبح `k = fail[3] = 2`، ثم a تطابق الحرف في المكان 2 فيزيد إلى 3. ¦ a is not c, so `k = fail[3] = 2`, then a matches the letter at position 2 and `k` grows to 3.
+? ماذا ترجع `kmp("abcabcabd", "abcabd")` من كود الدرس؟ ¦ What does the lesson's `kmp("abcabcabd", "abcabd")` return?
+- 0
++ 3
+- 6
+! في المحاولة الأولى نختلف عند c مقابل d، فنكمل من `k = 2` دون الرجوع في النص، وتبدأ المطابقة عند 3. ¦ The first try fails at c against d, so we carry on from `k = 2` without going back in the text, and the match starts at 3.
+? أي نص وكلمة يجعلان الطريقة **البسيطة** أبطأ ما يمكن؟ ¦ Which text and word make the **naive** method as slow as possible?
+- النص حروف مختلفة، والكلمة `xyz` ¦ A text of varied letters, and the word `xyz`
+- الكلمة موجودة في أول النص ¦ The word sits at the very start of the text
++ النص كله a، والكلمة `aaaaab` ¦ The text is all a, and the word is `aaaaab`
+! في كل مكان نطابق 5 حروف ثم نفشل عند الأخير ونبدأ من جديد: O(n × m). ¦ At every position we match 5 letters, fail at the last and start again: O(n × m).
+? كلمة كل حروفها مختلفة، مثل `abcdef`. ما شكل جدول `fail`؟ ¦ A word has all different letters, such as `abcdef`. What does its `fail` table look like?
+- `[0, 1, 2, 3, 4, 5]`
++ `[0, 0, 0, 0, 0, 0]`
+- `[1, 1, 1, 1, 1, 1]`
+! الحرف الأول لا يتكرر، فلا توجد بداية هي أيضًا نهاية. ¦ The first letter never appears again, so no prefix is also a suffix.
+
+=== segment-tree
+use: محرر VS Code يحفظ النص في شجرة تحمل كل عقدة فيها عدد أسطر جزء منها، فيصل إلى السطر رقم 50,000 دون العد من البداية ¦ VS Code keeps text in a tree whose nodes store line counts for part of the tree, so it can reach line 50,000 without counting from the start
+* كل أب يجمع جواب ابنيه، والجذر جواب الكل ¦ Each parent combines its children's answers, and the root is the answer for everything
+* السؤال والتعديل كلاهما O(log n) ¦ Both a query and an update take O(log n)
+* إذا لم تتغير البيانات فمجاميع البادئات أبسط وأسرع ¦ If the data never changes, prefix sums are simpler and faster
+? شجرة مجموع فوق `[2, 1, 5, 3]`. نسأل عن المدى من 1 إلى 3. أي قيم جاهزة تُجمع؟ ¦ A sum tree sits over `[2, 1, 5, 3]`. We ask for the range from 1 to 3. Which ready values are added?
++ `1 + 8`
+- `1 + 5 + 3`
+- `3 + 8`
+! الورقة 1 داخل المدى وحدها، والعقدة التي تغطي 5 و3 داخله كليًا فنأخذ 8 جاهزة. ¦ The leaf 1 is inside on its own, and the node covering 5 and 3 is fully inside, so we take its 8 as it is.
+? شجرة فوق 8 قيم. غيّرنا قيمة واحدة. كم عقدة نعيد حسابها، مع الورقة نفسها؟ ¦ A tree sits over 8 values. We change one value. How many nodes do we update, counting the leaf itself?
+- 8
+- 15
++ 4
+! الورقة ثم أبوها ثم جدها ثم الجذر: log₂ 8 + 1. ¦ The leaf, its parent, its grandparent and the root: log₂ 8 + 1.
+? نريد شجرة تجيب عن **أصغر** قيمة في مدى. ماذا يجب أن ترجع العقدة التي تقع خارج المدى؟ ¦ We want a tree that answers the **smallest** value in a range. What must a node outside the range return?
+- 0
++ لا نهاية `inf` ¦ Infinity, `inf`
+- سالب لا نهاية `-inf` ¦ Minus infinity, `-inf`
+! نحتاج قيمة لا تؤثر على `min`. الصفر قد يصبح جوابًا خاطئًا عندما تكون كل القيم موجبة. ¦ We need a value that never affects `min`. Zero could become a wrong answer when all values are positive.
+? 100,000 قيمة، ونتلقى مليون سؤال عن مجموع مدى، ومعها مليون تعديل متداخل معها. ما الأنسب؟ ¦ There are 100,000 values, and we get a million range-sum questions mixed with a million updates. What fits best?
+- مجاميع البادئات ¦ Prefix sums
+- قائمة عادية ونجمع عند كل سؤال ¦ A plain list, adding up for each question
++ شجرة المقاطع ¦ A segment tree
+! البادئات تحتاج O(n) لكل تعديل، والقائمة O(n) لكل سؤال، والشجرة O(log n) للاثنين. ¦ Prefix sums need O(n) per update, a plain list O(n) per question, and the tree O(log n) for both.
+? كم عقدة في شجرة مقاطع فوق 8 قيم؟ ¦ How many nodes does a segment tree over 8 values have?
+- 16
++ 15
+- 8
+! 8 + 4 + 2 + 1 = 15، أي أقل من ضعف عدد القيم، فالذاكرة O(n). ¦ 8 + 4 + 2 + 1 = 15, less than twice the number of values, so memory is O(n).
+
+=== backtracking
+use: مكتبة `re` في Python تطابق النصوص بالتراجع: تجرّب احتمالًا، وإذا فشل ترجع وتجرّب غيره ¦ Python's `re` module matches text by backtracking: it tries one possibility, and if that fails it goes back and tries another
+* اختر، ثم تابع، ثم تراجع عن الاختيار ¦ Choose, continue, then undo the choice
+* القص المبكر هو ما يجعله عمليًا ¦ Pruning early is what makes it practical
+* انسخ الحل عند حفظه، لأن القائمة ستتغير بعد ذلك ¦ Copy a solution when you save it, because the list will change afterwards
+? رقعة 4×4، والملكات في الصف 0 العمود 0، والصف 1 العمود 2. أي عمود آمن في الصف 2؟ ¦ On a 4×4 board there are queens at row 0 column 0 and row 1 column 2. Which column is safe in row 2?
+- العمود 1 ¦ Column 1
+- العمود 3 ¦ Column 3
++ لا يوجد، فنتراجع ¦ None, so we go back
+! العمودان 0 و2 مشغولان، والعمودان 1 و3 على قطر الملكة في الصف 1. ¦ Columns 0 and 2 are taken, and columns 1 and 3 are on the diagonals of the queen in row 1.
+? أي ملكتين تهددان بعضهما؟ المكان مكتوب (صف، عمود). ¦ Which two queens attack each other? Positions are (row, column).
+- (0, 0) و(1, 2) ¦ (0, 0) and (1, 2)
++ (1, 4) و(3, 2) ¦ (1, 4) and (3, 2)
+- (0, 1) و(3, 3) ¦ (0, 1) and (3, 3)
+! فرق الصفوف 2 وفرق الأعمدة 2، فهما على قطر واحد. ¦ The row difference is 2 and the column difference is 2, so they share a diagonal.
+? في تمرين المجموعات الجزئية كتب طالب `result.append(chosen)` بدل `result.append(chosen.copy())`. ماذا يرجع مع `[1, 2]`؟ ¦ In the subsets exercise a student wrote `result.append(chosen)` instead of `result.append(chosen.copy())`. What comes back for `[1, 2]`?
++ `[[], [], [], []]`
+- `[[], [2], [1], [1, 2]]`
+- `[[1, 2], [1, 2], [1, 2], [1, 2]]`
+! النتائج الأربع هي القائمة نفسها، وقد أفرغتها أوامر `pop` في النهاية. ¦ All four results are the same list, and the `pop` calls have emptied it by the end.
+? نختار أعدادًا مجموعها 10. توقفنا عن متابعة أي فرع أصبح مجموعه أكبر من 10. متى يكون هذا القص صحيحًا؟ ¦ We are choosing numbers that add up to 10, and we stop following any branch whose sum goes above 10. When is this pruning correct?
+- دائمًا ¦ Always
+- عندما تكون الأعداد مرتبة ¦ When the numbers are sorted
++ عندما لا يوجد عدد سالب ¦ When there are no negative numbers
+! العدد السالب قد يعيد المجموع إلى 10، فنكون قد حذفنا حلًا. ¦ A negative number could bring the sum back to 10, so we would have cut off a solution.
+? كم ترتيبًا مختلفًا للحروف الأربعة a وb وc وd يولّده التراجع؟ ¦ How many different orderings of the four letters a, b, c, d does backtracking generate?
+- 16
++ 24
+- 10
+! 4 خيارات للأول ثم 3 ثم 2 ثم 1. أما 16 فهو عدد المجموعات الجزئية. ¦ 4 choices for the first, then 3, 2 and 1. The number 16 counts subsets.

@@ -1,0 +1,13 @@
+المكتبات والخطوط المستخدمة في الموقع:
+
+three.js 0.188.0            MIT        https://threejs.org           (three/LICENSE)
+Pyodide 314.0.8             MPL-2.0    https://pyodide.org           المصدر: https://github.com/pyodide/pyodide
+CPython (داخل Pyodide)      PSF-2.0    https://docs.python.org/3/license.html
+sql.js 1.17.0 / SQLite      MIT / Public Domain  https://sql.js.org  (sqljs/LICENSE)
+Alexandria                  OFL-1.1    (fonts/LICENSE-Alexandria)
+IBM Plex Sans Arabic / Mono OFL-1.1    (fonts/LICENSE-IBM-Plex)
+
+الملفات غير معدّلة. نص MPL-2.0: https://www.mozilla.org/MPL/2.0/
+
+qrcode-generator 1.4.4      MIT        Kazuhiko Arase   (qr/qrcode.js)
+Lucide icons 0.460.0        ISC        https://lucide.dev   (js/ui-icons.js)

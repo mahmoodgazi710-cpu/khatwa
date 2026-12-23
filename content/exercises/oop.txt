@@ -1,0 +1,634 @@
+=== classes/2 | 1 | كم كائنًا هنا؟ | How many objects?
+kind: output
+--- ar
+ماذا يطبع هذا البرنامج؟ عدّ أولًا كم مرة كُتب `Box(...)`، فهذا هو عدد الكائنات الحقيقية، مهما كان عدد الأسماء.
+--- en
+What does this program print? First count how many times `Box(...)` is written. That is the number of real objects, however many names there are.
+--- show
+class Box:
+    def __init__(self, n):
+        self.n = n
+
+    def add(self, k):
+        self.n += k
+        return self.n
+
+a = Box(1)
+b = Box(10)
+c = a
+a.add(5)
+c.add(2)
+print(a.n, b.n, c.n)
+print(b.add(1) + a.add(1))
+print(b.n, c.n)
+--- answer
+8 10 8
+20
+11 9
+
+=== classes/3 | 2 | مكتبة الحي | The neighbourhood library
+--- ar
+اكتب كلاس `Library` يتابع نسخ الكتب الموجودة على الرف:
+- `add(title, copies)` تضيف نسخًا، وتزيد على الموجود إذا كان الكتاب معروفًا.
+- `borrow(title)` تنقص نسخة وترجع `True`، أو ترجع `False` إذا لم توجد نسخة.
+- `give_back(title)` تعيد نسخة إلى الرف.
+- `count(title)` ترجع عدد النسخ على الرف، وصفرًا للكتاب غير المعروف.
+--- en
+Write a class `Library` that tracks the copies of each book on the shelf:
+- `add(title, copies)` adds copies, on top of what is there if the book is known.
+- `borrow(title)` takes one copy and returns `True`, or returns `False` if there is none.
+- `give_back(title)` puts one copy back on the shelf.
+- `count(title)` returns how many copies are on the shelf, and zero for an unknown book.
+--- hint-ar
+احفظ في `self.books` قاموسًا من العنوان إلى العدد. اكتب `count` أولًا باستخدام `get`، ثم استدعِ `self.count(title)` داخل بقية الدوال.
+--- hint-en
+Keep a dict from title to number in `self.books`. Write `count` first using `get`, then call `self.count(title)` inside the other methods.
+--- starter
+class Library:
+    def __init__(self):
+        ...
+
+    def add(self, title, copies):
+        ...
+
+    def borrow(self, title):
+        ...
+
+    def give_back(self, title):
+        ...
+
+    def count(self, title):
+        ...
+
+def solve(title, copies, borrowers):
+    lib = Library()
+    lib.add(title, copies)
+    results = [lib.borrow(title) for _ in range(borrowers)]
+    return [results, lib.count(title)]
+
+def day():
+    lib = Library()
+    lib.add("Dune", 1)
+    lib.add("Dune", 1)
+    lib.borrow("Dune")
+    lib.borrow("Dune")
+    lib.give_back("Dune")
+    return [lib.count("Dune"), lib.borrow("Dune"), lib.borrow("Dune")]
+--- tests
+solve("Emma", 2, 3) => [[True, True, False], 0]
+solve("Emma", 5, 1) => [[True], 4]
+Library().count("Emma") => 0
+Library().borrow("Emma") => False
+day() => [1, True, False]
+--- solution
+class Library:
+    def __init__(self):
+        self.books = {}
+
+    def add(self, title, copies):
+        self.books[title] = self.count(title) + copies
+
+    def borrow(self, title):
+        if self.count(title) == 0:
+            return False
+        self.books[title] -= 1
+        return True
+
+    def give_back(self, title):
+        self.add(title, 1)
+
+    def count(self, title):
+        return self.books.get(title, 0)
+
+def solve(title, copies, borrowers):
+    lib = Library()
+    lib.add(title, copies)
+    results = [lib.borrow(title) for _ in range(borrowers)]
+    return [results, lib.count(title)]
+
+def day():
+    lib = Library()
+    lib.add("Dune", 1)
+    lib.add("Dune", 1)
+    lib.borrow("Dune")
+    lib.borrow("Dune")
+    lib.give_back("Dune")
+    return [lib.count("Dune"), lib.borrow("Dune"), lib.borrow("Dune")]
+
+=== encapsulation/2 | 2 | لاعب بين 0 و100 | A player between 0 and 100
+--- ar
+في لعبة، صحة اللاعب تبدأ من 100 ولا تخرج أبدًا عن المدى من 0 إلى 100. أكمل الكلاس `Player`:
+- `hit(points)` تنقص الصحة، ولا تنزل تحت 0.
+- `heal(points)` تزيدها، ولا تتجاوز 100. اللاعب الذي وصلت صحته إلى 0 **لا يُعالَج**.
+- `alive` خاصية للقراءة ترجع `True` إذا كانت الصحة أكبر من 0.
+--- en
+In a game, a player's health starts at 100 and never leaves the range 0 to 100. Complete the class `Player`:
+- `hit(points)` lowers the health, but never below 0.
+- `heal(points)` raises it, but never above 100. A player whose health reached 0 **cannot be healed**.
+- `alive` is a read-only property that is `True` when the health is above 0.
+--- hint-ar
+`max(0, x)` تمنع النزول تحت الصفر، و`min(100, x)` تمنع تجاوز المئة. اكتب `alive` كما كُتبت `health`، ثم استعملها داخل `heal`.
+--- hint-en
+`max(0, x)` stops a value from going below zero, and `min(100, x)` stops it from passing one hundred. Write `alive` the way `health` is written, then use it inside `heal`.
+--- starter
+class Player:
+    def __init__(self):
+        self._health = 100
+
+    @property
+    def health(self):
+        return self._health
+
+    def hit(self, points):
+        self._health -= points
+
+    def heal(self, points):
+        self._health += points
+
+def solve(moves):
+    p = Player()
+    for name, points in moves:
+        if name == "hit":
+            p.hit(points)
+        else:
+            p.heal(points)
+    return [p.health, p.alive]
+--- tests
+solve([("hit", 30)]) => [70, True]
+solve([("hit", 30), ("heal", 50)]) => [100, True]
+solve([("hit", 250)]) => [0, False]
+solve([("hit", 100), ("heal", 40)]) => [0, False]
+solve([]) => [100, True]
+--- solution
+class Player:
+    def __init__(self):
+        self._health = 100
+
+    @property
+    def health(self):
+        return self._health
+
+    @property
+    def alive(self):
+        return self._health > 0
+
+    def hit(self, points):
+        self._health = max(0, self._health - points)
+
+    def heal(self, points):
+        if self.alive:
+            self._health = min(100, self._health + points)
+
+def solve(moves):
+    p = Player()
+    for name, points in moves:
+        if name == "hit":
+            p.hit(points)
+        else:
+            p.heal(points)
+    return [p.health, p.alive]
+
+=== encapsulation/3 | 3 | السلة المثقوبة | The leaking cart
+--- ar
+الكلاس `Cart` يخفي قائمته باسم `_items`، ومع ذلك يستطيع أي شخص إفسادها، لأن `items` ترجع **القائمة نفسها** وليس نسخة. أصلح الكلاس:
+- `items` ترجع نسخة، فلا يؤثر تعديلها في السلة.
+- `add(name, price)` تضيف وترجع `True`، وترفض السعر الذي ليس أكبر من صفر فترجع `False`.
+- `total` خاصية للقراءة تُحسب من العناصر، فلا يمكن الكتابة فوقها.
+--- en
+The class `Cart` hides its list as `_items`, yet anyone can still damage it, because `items` returns **the list itself** and not a copy. Fix the class:
+- `items` returns a copy, so changing it does not affect the cart.
+- `add(name, price)` adds and returns `True`, but refuses a price that is not above zero and returns `False`.
+- `total` is a read-only property computed from the items, so nobody can overwrite it.
+--- hint-ar
+النسخة تأخذها بـ `self._items.copy()`. ولا تحفظ المجموع في متغير: اجعل `total` دالة فوقها `@property` تجمع الأسعار، فتكون صحيحة دائمًا.
+--- hint-en
+`self._items.copy()` gives you the copy. Do not store the total in a variable: make `total` a method under `@property` that adds the prices, so it is always right.
+--- starter
+class Cart:
+    def __init__(self):
+        self._items = []
+        self.total = 0
+
+    @property
+    def items(self):
+        return self._items
+
+    def add(self, name, price):
+        self._items.append((name, price))
+        self.total += price
+        return True
+
+def attack_items():
+    cart = Cart()
+    cart.add("book", 18)
+    cart.items.clear()
+    cart.items.append(("free phone", 0))
+    return cart.items
+
+def attack_total():
+    cart = Cart()
+    cart.add("book", 18)
+    try:
+        cart.total = 0
+    except AttributeError:
+        return ["blocked", cart.total]
+    return ["changed", cart.total]
+
+def solve(entries):
+    cart = Cart()
+    results = [cart.add(name, price) for name, price in entries]
+    return [results, cart.total]
+--- tests
+solve([("pen", 4), ("bag", 35)]) => [[True, True], 39]
+solve([("pen", 4), ("trick", -100), ("gift", 0)]) => [[True, False, False], 4]
+solve([]) => [[], 0]
+attack_items() => [("book", 18)]
+attack_total() => ["blocked", 18]
+--- solution
+class Cart:
+    def __init__(self):
+        self._items = []
+
+    @property
+    def items(self):
+        return self._items.copy()
+
+    @property
+    def total(self):
+        result = 0
+        for name, price in self._items:
+            result += price
+        return result
+
+    def add(self, name, price):
+        if price <= 0:
+            return False
+        self._items.append((name, price))
+        return True
+
+def attack_items():
+    cart = Cart()
+    cart.add("book", 18)
+    cart.items.clear()
+    cart.items.append(("free phone", 0))
+    return cart.items
+
+def attack_total():
+    cart = Cart()
+    cart.add("book", 18)
+    try:
+        cart.total = 0
+    except AttributeError:
+        return ["blocked", cart.total]
+    return ["changed", cart.total]
+
+def solve(entries):
+    cart = Cart()
+    results = [cart.add(name, price) for name, price in entries]
+    return [results, cart.total]
+
+=== inheritance/2 | 2 | أي نسخة ستعمل؟ | Which version runs?
+kind: output
+--- ar
+ماذا يطبع هذا البرنامج؟ تذكّر طريقة البحث: يبدأ Python دائمًا من كلاس **الكائن نفسه** ثم يصعد إلى الأب، حتى لو كان الاستدعاء مكتوبًا داخل دالة في الأب.
+--- en
+What does this program print? Remember the search order: Python always starts from the class of **the object itself** and then goes up to the parent, even when the call is written inside a parent method.
+--- show
+class Worker:
+    def title(self):
+        return "worker"
+
+    def intro(self):
+        return "I am a " + self.title()
+
+class Manager(Worker):
+    def title(self):
+        return "manager"
+
+class Director(Manager):
+    def intro(self):
+        return super().intro() + "!"
+
+print(Worker().intro())
+print(Manager().intro())
+print(Director().intro())
+print(isinstance(Director(), Worker), isinstance(Worker(), Manager))
+--- answer
+I am a worker
+I am a manager
+I am a manager!
+True False
+
+=== inheritance/3 | 3 | حساب التوفير | Savings account
+--- ar
+الكلاس `Account` جاهز ولا تغيّره. اكتب `SavingsAccount` يرث منه:
+- `__init__(owner, rate)`: يجهّز صفات الأب ويحفظ نسبة الفائدة `rate`، مثل 10 لعشرة بالمئة.
+- `add_interest()`: تضيف إلى الرصيد فائدته. احسبها بـ `self.balance * self.rate // 100`.
+- `withdraw(amount)`: ترفض السحب وترجع `False` إذا كان سيُبقي أقل من 50 في الحساب. وإلا تترك العمل لنسخة الأب.
+--- en
+The class `Account` is ready, do not change it. Write `SavingsAccount` that inherits from it:
+- `__init__(owner, rate)`: prepares the parent's attributes and stores the interest rate, such as 10 for ten percent.
+- `add_interest()`: adds the interest to the balance. Compute it with `self.balance * self.rate // 100`.
+- `withdraw(amount)`: refuses and returns `False` if less than 50 would remain in the account. Otherwise it leaves the work to the parent's version.
+--- hint-ar
+`super().__init__(owner)` تجهّز الاسم والرصيد. وفي `withdraw` افحص شرطك الجديد أولًا، ثم اكتب `return super().withdraw(amount)` بدل نسخ كود الأب.
+--- hint-en
+`super().__init__(owner)` prepares the name and the balance. In `withdraw` check your new condition first, then write `return super().withdraw(amount)` instead of copying the parent's code.
+--- starter
+class Account:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def deposit(self, amount):
+        self.balance += amount
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            return False
+        self.balance -= amount
+        return True
+
+class SavingsAccount(Account):
+    ...
+
+def solve(rate, start, amounts):
+    acc = SavingsAccount("Sara", rate)
+    acc.deposit(start)
+    acc.add_interest()
+    results = [acc.withdraw(a) for a in amounts]
+    return [acc.owner, results, acc.balance]
+--- tests
+solve(10, 200, []) => ["Sara", [], 220]
+solve(10, 200, [170]) => ["Sara", [True], 50]
+solve(10, 200, [171, 100, 71]) => ["Sara", [False, True, False], 120]
+solve(0, 40, [1]) => ["Sara", [False], 40]
+isinstance(SavingsAccount("Omar", 5), Account) => True
+Account("Omar").withdraw(1) => False
+--- solution
+class Account:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def deposit(self, amount):
+        self.balance += amount
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            return False
+        self.balance -= amount
+        return True
+
+class SavingsAccount(Account):
+    def __init__(self, owner, rate):
+        super().__init__(owner)
+        self.rate = rate
+
+    def add_interest(self):
+        self.balance += self.balance * self.rate // 100
+
+    def withdraw(self, amount):
+        if self.balance - amount < 50:
+            return False
+        return super().withdraw(amount)
+
+def solve(rate, start, amounts):
+    acc = SavingsAccount("Sara", rate)
+    acc.deposit(start)
+    acc.add_interest()
+    results = [acc.withdraw(a) for a in amounts]
+    return [acc.owner, results, acc.balance]
+
+=== polymorphism/2 | 2 | خصومات المتجر | Shop discounts
+--- ar
+في المتجر أنواع من الخصم، ولكل نوع دالة `apply(price)` ترجع السعر الجديد:
+- `Percent(p)` تخصم نسبة. استعمل `price * (100 - p) // 100`.
+- `Minus(amount)` تخصم مبلغًا ثابتًا، ولا ينزل السعر تحت الصفر.
+- `BigOrder(limit, amount)` تخصم المبلغ فقط إذا كان السعر يساوي `limit` أو أكثر.
+ثم اكتب `solve(price, rules)` تطبق الخصومات بالترتيب، دون أن تسأل عن نوع أي منها.
+--- en
+The shop has several kinds of discount, and each kind has a method `apply(price)` that returns the new price:
+- `Percent(p)` takes off a percentage. Use `price * (100 - p) // 100`.
+- `Minus(amount)` takes off a fixed amount, and the price never goes below zero.
+- `BigOrder(limit, amount)` takes the amount off only when the price is `limit` or more.
+Then write `solve(price, rules)` that applies the discounts in order, without asking what type any of them is.
+--- hint-ar
+الشرط الخاص بكل خصم يعيش داخل كلاسه. أما `solve` فحلقة من سطرين: `price = rule.apply(price)` لكل خصم.
+--- hint-en
+Each discount keeps its own condition inside its class. `solve` is a two-line loop: `price = rule.apply(price)` for every rule.
+--- starter
+class Percent:
+    def __init__(self, p):
+        self.p = p
+    def apply(self, price):
+        return price * (100 - self.p) // 100
+
+class Minus:
+    ...
+
+class BigOrder:
+    ...
+
+def solve(price, rules):
+    ...
+--- tests
+solve(200, [Percent(10)]) => 180
+solve(200, [Percent(10), Minus(30)]) => 150
+solve(200, [Minus(30), Percent(10)]) => 153
+solve(5, [Minus(30)]) => 0
+solve(100, [BigOrder(100, 20), BigOrder(100, 20)]) => 80
+solve(70, []) => 70
+--- solution
+class Percent:
+    def __init__(self, p):
+        self.p = p
+    def apply(self, price):
+        return price * (100 - self.p) // 100
+
+class Minus:
+    def __init__(self, amount):
+        self.amount = amount
+    def apply(self, price):
+        return max(0, price - self.amount)
+
+class BigOrder:
+    def __init__(self, limit, amount):
+        self.limit = limit
+        self.amount = amount
+    def apply(self, price):
+        if price >= self.limit:
+            return price - self.amount
+        return price
+
+def solve(price, rules):
+    for rule in rules:
+        price = rule.apply(price)
+    return price
+
+=== polymorphism/3 | 3 | شجرة العمليات | An expression tree
+--- ar
+نريد تمثيل `2 + 3 * 4` بكائنات: `Add(Num(2), Mul(Num(3), Num(4)))`. اكتب الكلاسات `Num` و`Add` و`Mul`، وفي كل منها دالتان:
+- `value()` ترجع ناتج الحساب.
+- `text()` ترجع الكتابة، مع قوسين حول كل عملية: `"(2 + (3 * 4))"`. والعدد وحده بلا أقواس.
+طرفا العملية قد يكونان عددين أو عمليات أخرى. لا تفحص نوعهما بـ `if`.
+--- en
+We want to represent `2 + 3 * 4` with objects: `Add(Num(2), Mul(Num(3), Num(4)))`. Write the classes `Num`, `Add` and `Mul`, each with two methods:
+- `value()` returns the result of the calculation.
+- `text()` returns it in writing, with brackets around every operation: `"(2 + (3 * 4))"`. A number alone has no brackets.
+The two sides of an operation may be numbers or other operations. Do not check their type with `if`.
+--- hint-ar
+`Add` تحفظ `left` و`right`. قيمتها `self.left.value() + self.right.value()`. كل طرف يعرف كيف يحسب نفسه، عددًا كان أو عملية.
+--- hint-en
+`Add` stores `left` and `right`. Its value is `self.left.value() + self.right.value()`. Each side knows how to compute itself, whether it is a number or an operation.
+--- starter
+class Num:
+    def __init__(self, n):
+        self.n = n
+    def value(self):
+        return self.n
+    def text(self):
+        return str(self.n)
+
+class Add:
+    ...
+
+class Mul:
+    ...
+--- tests
+Num(7).value() => 7
+Add(Num(2), Num(3)).value() => 5
+Add(Num(2), Mul(Num(3), Num(4))).value() => 14
+Add(Num(2), Mul(Num(3), Num(4))).text() => "(2 + (3 * 4))"
+Mul(Add(Num(1), Num(2)), Add(Num(3), Num(4))).value() => 21
+Mul(Add(Num(1), Num(2)), Num(5)).text() => "((1 + 2) * 5)"
+--- solution
+class Num:
+    def __init__(self, n):
+        self.n = n
+    def value(self):
+        return self.n
+    def text(self):
+        return str(self.n)
+
+class Add:
+    def __init__(self, left, right):
+        self.left = left
+        self.right = right
+    def value(self):
+        return self.left.value() + self.right.value()
+    def text(self):
+        return f"({self.left.text()} + {self.right.text()})"
+
+class Mul:
+    def __init__(self, left, right):
+        self.left = left
+        self.right = right
+    def value(self):
+        return self.left.value() * self.right.value()
+    def text(self):
+        return f"({self.left.text()} * {self.right.text()})"
+
+=== java-start/2 | 2 | قسمة وجمع في Java | Dividing and adding in Java
+kind: output
+lang: java
+--- ar
+ماذا يطبع هذا البرنامج؟ قاعدتان تختلفان عن Python:
+- قسمة عدد صحيح على عدد صحيح تعطي عددًا صحيحًا، ويُحذف الكسر.
+- `+` تُنفذ من اليسار إلى اليمين. إذا كان أحد الطرفين نصًا فهي لصق، وإذا كانا عددين فهي جمع.
+--- en
+What does this program print? Two rules differ from Python:
+- dividing a whole number by a whole number gives a whole number, and the fraction is dropped.
+- `+` runs from left to right. If either side is text it joins, if both are numbers it adds.
+--- show
+public class Main {
+    public static void main(String[] args) {
+        int a = 7;
+        int b = 2;
+        System.out.println(a / b);
+        System.out.println(a / 2.0);
+        System.out.println("Sum: " + a + b);
+        System.out.println(a + b + " in total");
+
+        int[] nums = {3, 6, 5, 8};
+        int odd = 0;
+        for (int x : nums) {
+            if (x % 2 == 1) {
+                odd += x;
+            }
+        }
+        System.out.println(odd);
+    }
+}
+--- answer
+3
+3.5
+Sum: 72
+9 in total
+8
+
+=== java-start/3 | 2 | عدّ ما فوق الحد | Count above a limit
+kind: order
+lang: java
+--- ar
+رتّب الأسطر لتكوين دالة Java ترجع كم عددًا في المصفوفة أكبر من `limit`. استعن بالإزاحة لمعرفة أي قوس يغلق أي قسم.
+--- en
+Put the lines in order to build a Java method that returns how many numbers in the array are greater than `limit`. The indentation tells you which brace closes which block.
+--- order
+static int countAbove(int[] nums, int limit) {
+    int count = 0;
+    for (int x : nums) {
+        if (x > limit) {
+            count++;
+        }
+    }
+    return count;
+}
+
+=== cpp-start/2 | 3 | مؤشران وبيتان | Two pointers, two houses
+kind: output
+lang: cpp
+--- ar
+ماذا يطبع هذا البرنامج؟ ارسم `x` و`y` كبيتين، وارسم `p` و`q` كسهمين. انتبه للفرق: `p = &y` تغيّر اتجاه السهم، و`*p = 1` تغيّر ما في البيت.
+--- en
+What does this program print? Draw `x` and `y` as two houses, and `p` and `q` as two arrows. Mind the difference: `p = &y` moves the arrow, while `*p = 1` changes what is inside the house.
+--- show
+#include <iostream>
+int main() {
+    int x = 4;
+    int y = 7;
+    int* p = &x;
+    *p = *p + 1;
+    int* q = p;
+    p = &y;
+    *p = *q * 2;
+    std::cout << x << " " << y << "\n";
+    *q += y;
+    std::cout << x << "\n";
+    q = p;
+    *q = 0;
+    std::cout << x << " " << y << " " << *p << "\n";
+}
+--- answer
+5 10
+15
+15 0 0
+
+=== cpp-start/3 | 3 | مؤشر إلى ما وجدناه | A pointer to what we found
+kind: order
+lang: cpp
+--- ar
+رتّب الأسطر لتكوين دالة C++ تبحث عن `target` في `vector`، وترجع **عنوان** العنصر، أو `nullptr` إذا لم تجده.
+العلامة `&` بعد نوع المعامل تعني أن الدالة تعمل على القائمة الأصلية وليس على نسخة منها، فيبقى العنوان صالحًا بعد انتهائها.
+--- en
+Put the lines in order to build a C++ function that looks for `target` in a `vector` and returns the **address** of the element, or `nullptr` if it is not there.
+The `&` after the parameter type means the function works on the original list and not on a copy, so the address stays valid after the function ends.
+--- order
+int* find(std::vector<int>& nums, int target) {
+    for (int i = 0; i < nums.size(); i++) {
+        if (nums[i] == target) {
+            return &nums[i];
+        }
+    }
+    return nullptr;
+}

@@ -1,0 +1,213 @@
+=== sql-select | SQL: choosing data
+goal: Ask a database for exactly the rows you want.
+--- idea
+A **database** keeps information in **tables**: each row is one person or one order, and each column is one fact about it. We ask it questions in a language called **SQL**.
+In SQL you say **what** you want, not how to look for it. It is like ordering in a restaurant: you name the dish, and the kitchen decides how to make it.
+- `SELECT name, grade` lists the columns you want, and `*` means all of them.
+- `FROM students` says which table.
+- `WHERE grade >= 80` is a condition on the rows.
+- `ORDER BY grade DESC` sorts from largest to smallest.
+- `LIMIT 3` keeps only the first three.
+Text goes between single quotes: `'Nablus'`. Equality is a single `=`.
+We have two tables to practice on: `students(id, name, city, grade)` and `orders(id, student_id, item, price)`.
+--- tip
+To check for an empty value, write `IS NULL`. A comparison with `= NULL` is never true.
+--- task
+Show the **name** and **grade** of the students from the city `Nablus`, from the highest grade to the lowest.
+--- hint
+Add `WHERE city = 'Nablus'` and then `ORDER BY`.
+--- quiz
+? Which part decides which rows appear?
+- SELECT
++ WHERE
+- FROM
+! SELECT chooses the columns, and WHERE chooses the rows.
+? What does `LIMIT 5` do?
++ Shows at most 5 rows
+- Shows the fifth row
+- Shows 5 columns
+! It comes at the end of the query.
+
+=== sql-group | SQL: grouping
+goal: Work out a count or an average for each group.
+--- idea
+How many students are there in each city, and what is their average grade? For this we use **aggregate functions**:
+- `COUNT(*)` is the number of rows.
+- `SUM(price)` is the total.
+- `AVG(grade)` is the average.
+- `MIN` and `MAX` are the smallest and the largest.
+`GROUP BY city` puts rows with the same city together, like sorting letters into one pile per city. The function is then worked out for each pile, so you get **one row per city**.
+For a condition on groups we use `HAVING`, not `WHERE`:
+- `WHERE` checks rows **before** grouping.
+- `HAVING` checks groups **after** grouping.
+And `AS` gives a column a clearer name.
+--- tip
+Every column in SELECT must either be inside an aggregate function or be listed in GROUP BY.
+--- task
+From the table `orders`, show `student_id` and the total each student paid, named `total`. Include only those who paid **more than 20**, sorted by `student_id`.
+--- hint
+`SUM(price) AS total`, then `GROUP BY student_id`, then `HAVING SUM(price) > 20`.
+--- quiz
+? You want the cities that have more than two students. Where does the condition go?
+- WHERE
++ HAVING
+- ORDER BY
+! The count is only known after grouping.
+? 6 students come from 3 cities. How many rows does `GROUP BY city` return?
++ 3
+- 6
+- 1
+! One row for each city.
+
+=== sql-join | SQL: joining tables
+goal: Combine information from two tables.
+--- idea
+Why not write the student's name in every order? Because if the name changes, we would have to edit dozens of rows. So each order stores only the **student's id**, much like a library loan that records your card number and not your full details.
+- **Primary key**: a unique number for each row, `students.id`.
+- **Foreign key**: points to a row in another table, `orders.student_id`.
+To show the name next to the order, we join the two tables: `JOIN orders ON orders.student_id = students.id`.
+- `JOIN` shows only rows that have a match.
+- `LEFT JOIN` shows every row of the first table, and where there is no match the other table's values are `NULL`.
+Short names make queries easier to read: `students s`.
+--- tip
+If you leave out the `ON` condition, many databases pair every row with every other row, and you get a huge number of wrong rows.
+--- task
+Show the names of the students who have **not ordered anything**, in a column called `name`, in alphabetical order.
+--- hint
+For a student with no orders, `o.id` is `NULL`.
+--- quiz
+? What is the difference between `JOIN` and `LEFT JOIN`?
++ `LEFT JOIN` keeps rows of the first table even without a match
+- `LEFT JOIN` is faster
+- There is no difference
+! The missing values become NULL.
+? Which one is the foreign key in our example?
++ `orders.student_id`
+- `students.id`
+- `students.name`
+! It points to a row in another table.
+
+=== git-basics | Git: saving versions
+goal: Save the stages of your project and go back to them.
+--- idea
+Do you have files called `final`, `final2` and `final_really`? **Git** solves this: it saves snapshots of your project, each with a message and a time.
+Every change passes through three places, a bit like sending a parcel: you prepare the items, put them in the box, then seal it.
+- **Working folder**: where you write.
+- **Staging area**: what will go into the next snapshot, `git add`.
+- **Repository**: the saved snapshots, `git commit`.
+The basic commands:
+- `git init` starts a repository.
+- `git status` shows what has changed.
+- `git add file.py` stages a file.
+- `git commit -m "message"` saves a snapshot.
+- `git log` lists the snapshots.
+**GitHub** is a website for uploading and sharing repositories, while Git works on your own computer, even without internet.
+--- tip
+Write a message that says **what** changed: `Fix login error` is far better than `update`.
+--- task
+The simulator has a folder with `app.py` and `notes.txt`. Start a repository, then make **two commits**: the first with `app.py`, and the second with `notes.txt`.
+--- hint
+`git init`, then `git add app.py`, then `git commit -m "..."`. Repeat the last two for the second file.
+--- quiz
+? What does `git add` do?
++ Stages the change for the next snapshot
+- Saves a final snapshot
+- Uploads the file to GitHub
+! The saving happens with `commit`.
+? What is the difference between Git and GitHub?
++ Git is a tool on your computer, and GitHub is a site that hosts repositories
+- They are the same thing
+- Git is an old version of GitHub
+! You can use Git without GitHub.
+
+=== git-branches | Git: branches and merging
+goal: Try out an idea without breaking the working version.
+--- idea
+A **branch** is a parallel line of work, like trying a new recipe in a second pot while dinner cooks safely in the first. The working version stays on `main`, and your experiment lives on another branch. If it works, you merge it. If it fails, you delete the branch and `main` is untouched.
+A branch is just a **name that points to a snapshot**, so creating one is instant. `HEAD` points to the branch you are on now.
+- `git switch -c feature` creates a branch and moves to it.
+- `git switch main` goes back to the main branch.
+- `git merge feature` merges that branch into the current one.
+If both branches have moved forward, Git creates a merge commit with two parents. If both changed the same line, you get a **conflict**: Git shows you the two versions, you choose, and then you commit.
+In a team, `git pull` brings in your teammates' work and `git push` uploads yours.
+--- tip
+Check which branch you are on before merging: `merge` changes the branch you are standing **on**.
+--- task
+The repository has one commit on `main`. Create the branch `feature` and make a commit on it, then go back to `main` and merge it. In this simulator you can `commit` directly, without `add`.
+--- hint
+Use the four commands from the example, in the same order.
+--- quiz
+? You are on `main` and you type `git merge feature`. Which branch changes?
++ main
+- feature
+- Both
+! Merging brings the changes into the current branch.
+? When does a conflict happen?
++ When both branches changed the same line
+- On every merge
+- When you create a branch
+! Git cannot decide for you which version is right.
+
+=== web-page | Your first web page
+goal: Build a page with content, style and interaction.
+--- idea
+Every web page can have three layers, like a house with its walls, its paint and its electricity:
+- **HTML** is the content: headings, paragraphs and buttons.
+- **CSS** is the look: colors, spacing and layout.
+- **JavaScript** is the behavior: what happens when you click?
+Most HTML elements have an opening tag and a closing tag: `<h1>Hello</h1>`. We give an element an `id` so we can reach it from JavaScript.
+In CSS you say what you want to style, then what to change: `h1 { color: teal; }`.
+In JavaScript you get hold of an element, wait for an event, then change something. The ideas are the ones you learned in Python, variables, conditions and functions, written a little differently.
+--- tip
+Put `<script>` at the end of the page. Otherwise it looks for elements that have not been created yet and gets `null`.
+--- task
+Add a button with `id="reset"` that sets the count back to **0** when it is clicked.
+--- checks
+The Add button increases the count :: (document.querySelector("#add").click(), document.querySelector("#add").click(), document.querySelector("#count").textContent.trim() === "2")
+There is a button with id="reset" :: document.querySelector("button#reset") !== null
+The reset button sets the count back to 0 :: (document.querySelector("#reset").click(), document.querySelector("#count").textContent.trim() === "0")
+Counting starts again after a reset :: (document.querySelector("#add").click(), document.querySelector("#count").textContent.trim() === "1")
+--- hint
+You need to reset both the variable `n` and the text on the page.
+--- quiz
+? Which language is responsible for colors and spacing?
+- HTML
++ CSS
+- SQL
+! HTML is for content, and JavaScript is for behavior.
+? Why do we give an element an `id`?
++ So we can reach it from CSS or JavaScript
+- So it appears on the screen
+- To make the page faster
+! It is a unique name for the element.
+
+=== project | Final project
+goal: Bring together what you have learned in one tidy, tested program.
+--- idea
+We will build a **grade book** that records students' scores, works out averages and ranks the top students. You will use a class, a dictionary, loops, sorting and checks for bad input.
+Here is a way to work on any project, much like building a house one room at a time:
+- Write down what is needed in short sentences before you write code.
+- Build the smallest part that works, test it, then add the next one.
+- Think about the odd cases: no students, a score of 150, a repeated name.
+**What the class `GradeBook` needs:**
+- `add(name, score)`: accepts scores from 0 to 100 and returns `True`. Otherwise it returns `False` and saves nothing.
+- `average(name)`: the student's average, or `None` if the student does not exist.
+- `top(k)`: the names of the best k students by average, with ties ordered by name.
+Once it works, move it to your own computer, save the data in a file, and put it in Git.
+--- tip
+To sort by average from high to low and by name from A to Z at the same time, sort by the key `(-average, name)`.
+--- task
+Write the class `GradeBook` to match the description in the first step of this lesson.
+--- hint
+Use `self.scores.setdefault(name, []).append(score)` in `add`. In `top`: `sorted(self.scores, key=lambda n: (-self.average(n), n))[:k]`.
+--- quiz
+? What is the best way to start a new project?
++ Build the smallest part that works, then expand
+- Write everything, then run it
+- Choose the colors
+! A mistake in a small part is easier to find.
+? Why does `average` return `None` for a student who does not exist?
++ So we can tell "does not exist" apart from an average of zero
+- Because `None` is faster
+- Because Python does not allow zero
+! Zero is a real average, and it means something different.

@@ -1,0 +1,548 @@
+=== sql-select/2 | 1 | شرطان معًا | Two conditions at once
+kind: sql
+--- ar
+اعرض **اسم** و**مدينة** و**علامة** الطلاب الذين علاماتهم من 60 إلى 90 (والطرفان مشمولان)، وليسوا من `Hebron`. رتّبهم من الأقل علامة إلى الأعلى.
+--- en
+Show the **name**, **city** and **grade** of the students whose grade is from 60 to 90, both included, and who are not from `Hebron`. Order them from the lowest grade to the highest.
+--- hint-ar
+اربط الشروط بـ `AND` داخل `WHERE` واحدة. «لا يساوي» تُكتب `<>` أو `!=`. والترتيب التصاعدي هو الافتراضي، فلا تحتاج `DESC`.
+--- hint-en
+Join the conditions with `AND` inside one `WHERE`. "Not equal" is written `<>` or `!=`. Ascending order is the default, so you do not need `DESC`.
+--- starter
+SELECT name, city, grade
+FROM students
+WHERE grade >= 60
+--- solution
+SELECT name, city, grade
+FROM students
+WHERE grade >= 60 AND grade <= 90 AND city <> 'Hebron'
+ORDER BY grade;
+
+=== sql-select/3 | 2 | بعد المركز الأول | Right behind first place
+kind: sql
+--- ar
+صاحب المركز الأول أخذ جائزته. اعرض **اسم** و**علامة** صاحبي المركزين **الثاني والثالث** حسب العلامة، دون أن تكتب اسم أحد أو علامته في الاستعلام.
+معلومة جديدة: `LIMIT 5 OFFSET 2` تعني: تجاوز أول صفين، ثم أعطني خمسة.
+--- en
+The winner already has a prize. Show the **name** and **grade** of the students in **second and third** place by grade, without writing anyone's name or grade in the query.
+Something new: `LIMIT 5 OFFSET 2` means: skip the first two rows, then give me five.
+--- hint-ar
+رتّب من الأعلى إلى الأقل أولًا، وإلا فإن «المركز» بلا معنى. ثم تجاوز صفًا واحدًا وخذ صفين.
+--- hint-en
+Order from highest to lowest first, otherwise "place" has no meaning. Then skip one row and take two.
+--- starter
+SELECT name, grade
+FROM students
+ORDER BY grade DESC
+LIMIT 3
+--- solution
+SELECT name, grade
+FROM students
+ORDER BY grade DESC
+LIMIT 2 OFFSET 1;
+
+=== sql-group/2 | 2 | معدل الناجحين | The average of those who passed
+kind: sql
+--- ar
+الناجح من علامته 60 أو أكثر. لكل مدينة فيها **ناجحان على الأقل** اعرض: `city`، وعدد الناجحين باسم `passed`، ومعدل علاماتهم باسم `average`. رتّب من أعلى معدل إلى أقل معدل.
+قرر بعناية: أي شرط مكانه `WHERE` وأي شرط مكانه `HAVING`؟
+--- en
+A student passes with 60 or more. For each city with **at least two** students who passed, show: `city`, the number who passed as `passed`, and the average of their grades as `average`. Order from the highest average to the lowest.
+Decide carefully which condition belongs in `WHERE` and which in `HAVING`.
+--- hint-ar
+شرط العلامة يخص كل طالب وحده، فمكانه قبل التجميع. وشرط العدد يخص المدينة كلها، فمكانه بعده.
+--- hint-en
+The grade condition is about a single student, so it comes before grouping. The count condition is about a whole city, so it comes after.
+--- starter
+SELECT city, COUNT(*) AS passed, AVG(grade) AS average
+FROM students
+GROUP BY city
+--- solution
+SELECT city, COUNT(*) AS passed, AVG(grade) AS average
+FROM students
+WHERE grade >= 60
+GROUP BY city
+HAVING COUNT(*) >= 2
+ORDER BY average DESC;
+
+=== sql-group/3 | 3 | تقرير السلع المهمة | The report on important items
+kind: sql
+--- ar
+يريد المدير من جدول `orders` السلع التي بيعت **أكثر من مرة**، أو التي يتجاوز سعرها **20**. اعرض لكل سلعة: `item`، وعدد مرات البيع باسم `times`، ومجموع المال باسم `revenue`.
+رتّب من أعلى مجموع إلى أقل، وعند التعادل حسب اسم السلعة.
+--- en
+From the `orders` table the manager wants the items that were sold **more than once**, or whose price is above **20**. For each item show: `item`, how many times it was sold as `times`, and the total money as `revenue`.
+Order from the highest total to the lowest, and by item name on a tie.
+--- hint-ar
+الشرطان عن المجموعة كلها، فضعهما في `HAVING` بينهما `OR`. لو وضعت `price > 20` في `WHERE` لاختفت الكتب قبل أن تُعدّ. أكبر سعر في المجموعة هو `MAX(price)`.
+--- hint-en
+Both conditions are about the whole group, so put them in `HAVING` with `OR` between them. With `price > 20` in `WHERE`, the books would disappear before being counted. The highest price in a group is `MAX(price)`.
+--- starter
+SELECT item, COUNT(*) AS times
+FROM orders
+WHERE price > 20
+GROUP BY item
+--- solution
+SELECT item, COUNT(*) AS times, SUM(price) AS revenue
+FROM orders
+GROUP BY item
+HAVING COUNT(*) > 1 OR MAX(price) > 20
+ORDER BY revenue DESC, item;
+
+=== sql-join/2 | 2 | مشتريات رام الله | What Ramallah bought
+kind: sql
+--- ar
+اعرض **اسم** الطالب و**السلعة** و**السعر** لكل طلب سعره أقل من 30 قدّمه طالب من `Ramallah`. رتّب من الأرخص إلى الأغلى.
+المدينة في جدول، والسعر في جدول آخر.
+--- en
+Show the student's **name**, the **item** and the **price** for every order under 30 made by a student from `Ramallah`. Order from the cheapest to the most expensive.
+The city is in one table and the price is in the other.
+--- hint-ar
+اربط الجدولين أولًا بشرط `ON`، ثم اكتب الشرطين في `WHERE` واحدة: واحد يبدأ بـ `s.` والآخر بـ `o.`.
+--- hint-en
+Join the two tables with `ON` first, then write both conditions in one `WHERE`: one starts with `s.` and the other with `o.`.
+--- starter
+SELECT s.name, o.item, o.price
+FROM students s
+JOIN orders o ON o.student_id = s.id
+--- solution
+SELECT s.name, o.item, o.price
+FROM students s
+JOIN orders o ON o.student_id = s.id
+WHERE s.city = 'Ramallah' AND o.price < 30
+ORDER BY o.price;
+
+=== sql-join/3 | 3 | كشف حساب للجميع | A statement for everyone
+kind: sql
+--- ar
+اعرض **كل** الطلاب، حتى من لم يطلب شيئًا: `name`، وعدد طلباته باسم `orders_count`، ومجموع ما دفعه باسم `total`. من لم يطلب يظهر عنده 0 في العمودين.
+رتّب من أعلى مجموع إلى أقل، ثم حسب الاسم.
+معلومة جديدة: `COALESCE(x, 0)` تعطي x، وإذا كانت `NULL` تعطي 0.
+--- en
+Show **all** students, even those who ordered nothing: `name`, the number of their orders as `orders_count`, and what they paid in total as `total`. Someone without orders shows 0 in both columns.
+Order from the highest total to the lowest, then by name.
+Something new: `COALESCE(x, 0)` gives x, or 0 when x is `NULL`.
+--- hint-ar
+`LEFT JOIN` تُبقي الجميع. انتبه: `COUNT(*)` تعدّ الصف حتى لو كان الطلب فارغًا فتعطي 1، أما `COUNT(o.id)` فتتجاوز `NULL`. واجمع حسب `s.id` لأن اسمين قد يتشابهان.
+--- hint-en
+`LEFT JOIN` keeps everyone. Careful: `COUNT(*)` counts the row even when the order is empty, giving 1, while `COUNT(o.id)` skips `NULL`. Group by `s.id`, because two students may share a name.
+--- starter
+SELECT s.name, COUNT(*) AS orders_count, SUM(o.price) AS total
+FROM students s
+JOIN orders o ON o.student_id = s.id
+GROUP BY s.id
+--- solution
+SELECT s.name, COUNT(o.id) AS orders_count, COALESCE(SUM(o.price), 0) AS total
+FROM students s
+LEFT JOIN orders o ON o.student_id = s.id
+GROUP BY s.id, s.name
+ORDER BY total DESC, s.name;
+
+=== git-basics/2 | 1 | مشروع من الصفر | A project from scratch
+kind: order
+lang: git
+--- ar
+رتّب الأوامر لتبدأ مشروعًا جديدًا: أنشئ المجلد وادخل إليه، وابدأ المستودع **قبل** كتابة أي ملف. ثم اكتب `app.py`، وجهّزه، واحفظ اللقطة. وفي النهاية اعرض السجل.
+الأمران `mkdir` و`cd` من أوامر النظام: الأول ينشئ مجلدًا، والثاني يدخل إليه.
+--- en
+Put the commands in order to start a new project: create the folder and enter it, and start the repository **before** writing any file. Then write `app.py`, stage it and save the snapshot. Finish by showing the history.
+`mkdir` and `cd` are system commands: the first creates a folder, the second enters it.
+--- order
+mkdir shop
+cd shop
+git init
+echo "print('Hello')" > app.py
+git add app.py
+git commit -m "Add app"
+git log
+
+=== git-basics/3 | 2 | ماذا دخل في السجل؟ | What made it into the history?
+kind: output
+lang: git
+--- ar
+في المجلد ملفان جديدان: `app.py` و`notes.txt`. نُفذت هذه الأوامر بالترتيب. اكتب ما يطبعه **الأمر الأخير فقط**: رسائل اللقطات، كل رسالة في سطر، والأحدث أولًا.
+السطر الذي فيه `echo` يضيف سطرًا إلى آخر `app.py`. انتبه: هل نجح كل `commit`؟
+--- en
+The folder has two new files: `app.py` and `notes.txt`. These commands ran in order. Write what the **last command only** prints: the snapshot messages, one per line, newest first.
+The line with `echo` adds a line to the end of `app.py`. Careful: did every `commit` succeed?
+--- show
+git init
+git add app.py
+git commit -m "Add app"
+git add notes.txt
+git commit -m "Add notes"
+echo "print(2)" >> app.py
+git commit -m "Change app"
+git add app.py
+git commit -m "Print two"
+git log --format=%s
+--- answer
+Print two
+Add notes
+Add app
+
+=== git-branches/2 | 2 | إصلاح على فرع مستقل | A fix on its own branch
+kind: order
+lang: git
+--- ar
+أنت على `main`، وفي `login.py` إصلاح كتبته ولم تحفظه بعد. رتّب الأوامر: انقل العمل إلى فرع جديد، وجهّز الملف، واحفظ اللقطة. ثم ارجع إلى `main` وادمج الإصلاح. وأخيرًا احذف اسم الفرع بـ `git branch -d`، لأن عمله صار في `main`.
+--- en
+You are on `main`, and `login.py` contains a fix you have written but not saved yet. Put the commands in order: move the work to a new branch, stage the file and save the snapshot. Then go back to `main` and merge the fix. Finally delete the branch name with `git branch -d`, because its work is now in `main`.
+--- order
+git switch -c fix-login
+git add login.py
+git commit -m "Fix login"
+git switch main
+git merge fix-login
+git branch -d fix-login
+
+=== git-branches/3 | 3 | أي نسخة على الشاشة؟ | Which version is on screen?
+kind: output
+lang: git
+--- ar
+المستودع جديد وفارغ، وأنت على `main`. اكتب ما تطبعه أوامر `cat` و`git log` **فقط** بالترتيب، وتجاهل رسائل بقية الأوامر.
+`cat log.txt` يعرض محتوى الملف، و`>>` تضيف سطرًا إلى آخره. و`git log --format=%s` يعرض رسائل اللقطات، والأحدث أولًا.
+تذكّر: عند الانتقال بين الفروع يغيّر Git محتوى الملفات في مجلدك.
+--- en
+The repository is new and empty, and you are on `main`. Write what the `cat` and `git log` commands print, in order, and **ignore** the messages of all other commands.
+`cat log.txt` shows the file's content, and `>>` adds a line to its end. `git log --format=%s` shows the snapshot messages, newest first.
+Remember: when you switch branches, Git changes the files in your folder.
+--- show
+echo "one" > log.txt
+git add log.txt
+git commit -m "Start"
+git switch -c feature
+echo "two" >> log.txt
+git add log.txt
+git commit -m "Add two"
+git switch main
+cat log.txt
+git merge feature
+git switch -c test
+echo "three" >> log.txt
+git add log.txt
+git commit -m "Add three"
+git switch main
+cat log.txt
+git log --format=%s
+--- answer
+one
+one
+two
+Add two
+Start
+
+=== web-page/2 | 1 | سؤال وجواب | Question and answer
+kind: web
+--- ar
+في صفحات المساعدة يظهر الجواب عندما تضغط على زر. اجعل الزر `#toggle` يعمل هكذا:
+- الجواب `#answer` مخفي عند فتح الصفحة، والزر مكتوب عليه `Show`.
+- عند الضغط يظهر الجواب ويصبح النص `Hide`.
+- عند الضغط مرة ثانية يختفي ويعود النص `Show`.
+كل عنصر له صفة `hidden`: إذا كانت `true` اختفى العنصر.
+--- en
+On help pages the answer appears when you press a button. Make the button `#toggle` work like this:
+- the answer `#answer` is hidden when the page opens, and the button says `Show`.
+- one press shows the answer and the text becomes `Hide`.
+- another press hides it again and the text goes back to `Show`.
+Every element has a `hidden` property: when it is `true`, the element disappears.
+--- hint-ar
+في HTML اكتب `<p id="answer" hidden>`. وفي JavaScript اعكس القيمة: `answer.hidden = !answer.hidden`، ثم اختر نص الزر حسب القيمة الجديدة.
+--- hint-en
+In the HTML write `<p id="answer" hidden>`. In JavaScript flip the value: `answer.hidden = !answer.hidden`, then choose the button text from the new value.
+--- starter
+<h1>Help</h1>
+<h2>How do I save my work?</h2>
+<p id="answer">Press Ctrl and S together.</p>
+<button id="toggle">Show</button>
+
+<style>
+  body { font-family: sans-serif; padding: 20px; }
+  button { padding: 12px 20px; }
+</style>
+
+<script>
+  const answer = document.querySelector("#answer");
+  const toggle = document.querySelector("#toggle");
+  toggle.onclick = () => {
+    // write your code here
+  };
+</script>
+--- checks
+الجواب مخفي في البداية ¦ The answer starts hidden :: document.querySelector("#answer").hidden === true && document.querySelector("#toggle").textContent.trim() === "Show"
+الضغطة الأولى تُظهر الجواب ¦ The first press shows the answer :: (document.querySelector("#toggle").click(), document.querySelector("#answer").hidden === false)
+نص الزر أصبح Hide ¦ The button now says Hide :: document.querySelector("#answer").hidden === false && document.querySelector("#toggle").textContent.trim() === "Hide"
+الضغطة الثانية تخفيه وتعيد النص Show ¦ The second press hides it and the text is Show again :: (document.querySelector("#toggle").click(), document.querySelector("#answer").hidden === true && document.querySelector("#toggle").textContent.trim() === "Show")
+--- solution
+<h1>Help</h1>
+<h2>How do I save my work?</h2>
+<p id="answer" hidden>Press Ctrl and S together.</p>
+<button id="toggle">Show</button>
+
+<style>
+  body { font-family: sans-serif; padding: 20px; }
+  button { padding: 12px 20px; }
+</style>
+
+<script>
+  const answer = document.querySelector("#answer");
+  const toggle = document.querySelector("#toggle");
+  toggle.onclick = () => {
+    answer.hidden = !answer.hidden;
+    if (answer.hidden) {
+      toggle.textContent = "Show";
+    } else {
+      toggle.textContent = "Hide";
+    }
+  };
+</script>
+
+=== web-page/3 | 3 | قائمة المهام | A to-do list
+kind: web
+--- ar
+ابنِ قائمة مهام صغيرة:
+- الضغط على `#add` يضيف النص المكتوب في `#task` كعنصر `<li>` داخل `#list`، ثم يفرّغ الحقل.
+- النص الفارغ أو المكوّن من مسافات فقط لا يُضاف.
+- الضغط على مهمة يحذفها.
+- العنصر `#left` يعرض دائمًا عدد المهام الباقية.
+لإنشاء عنصر: `const li = document.createElement("li")`، ولإضافته: `list.append(li)`، ولحذفه: `li.remove()`.
+--- en
+Build a small to-do list:
+- pressing `#add` adds the text typed in `#task` as an `<li>` inside `#list`, then empties the field.
+- text that is empty or only spaces is not added.
+- pressing a task removes it.
+- the element `#left` always shows how many tasks remain.
+To create an element: `const li = document.createElement("li")`. To add it: `list.append(li)`. To remove it: `li.remove()`.
+--- hint-ar
+اقرأ النص بـ `task.value.trim()`، وإذا كان `""` فاخرج بـ `return`. ضع `li.onclick` وقت إنشاء العنصر. واكتب دالة واحدة `update()` تضع `list.children.length` في `#left`، واستدعها بعد الإضافة وبعد الحذف.
+--- hint-en
+Read the text with `task.value.trim()` and leave with `return` if it is `""`. Set `li.onclick` at the moment you create the element. Write one function `update()` that puts `list.children.length` into `#left`, and call it after adding and after removing.
+--- starter
+<h1>To do</h1>
+<input id="task" placeholder="New task">
+<button id="add">Add</button>
+<ul id="list"></ul>
+<p>Left: <span id="left">0</span></p>
+
+<style>
+  body { font-family: sans-serif; padding: 20px; }
+  input, button { padding: 10px; }
+  li { cursor: pointer; padding: 6px; }
+</style>
+
+<script>
+  const task = document.querySelector("#task");
+  const list = document.querySelector("#list");
+  const left = document.querySelector("#left");
+  document.querySelector("#add").onclick = () => {
+    // write your code here
+  };
+</script>
+--- checks
+تُضاف المهمة إلى القائمة ¦ The task is added to the list :: (document.querySelector("#task").value = "Read", document.querySelector("#add").click(), document.querySelectorAll("#list li").length === 1 && document.querySelector("#list li").textContent.trim() === "Read")
+يفرغ الحقل بعد الإضافة ¦ The field is emptied after adding :: document.querySelectorAll("#list li").length === 1 && document.querySelector("#task").value === ""
+لا تُضاف مهمة من مسافات فقط ¦ A task of only spaces is not added :: (document.querySelector("#task").value = "   ", document.querySelector("#add").click(), document.querySelectorAll("#list li").length === 1)
+العداد يتابع عدد المهام ¦ The counter follows the number of tasks :: (document.querySelector("#task").value = "Write", document.querySelector("#add").click(), document.querySelector("#left").textContent.trim() === "2")
+الضغط على مهمة يحذفها وحدها ¦ Pressing a task removes only that task :: (document.querySelector("#list li").click(), document.querySelectorAll("#list li").length === 1 && document.querySelector("#list li").textContent.trim() === "Write")
+العداد ينقص بعد الحذف ¦ The counter goes down after removing :: document.querySelectorAll("#list li").length === 1 && document.querySelector("#left").textContent.trim() === "1"
+--- solution
+<h1>To do</h1>
+<input id="task" placeholder="New task">
+<button id="add">Add</button>
+<ul id="list"></ul>
+<p>Left: <span id="left">0</span></p>
+
+<style>
+  body { font-family: sans-serif; padding: 20px; }
+  input, button { padding: 10px; }
+  li { cursor: pointer; padding: 6px; }
+</style>
+
+<script>
+  const task = document.querySelector("#task");
+  const list = document.querySelector("#list");
+  const left = document.querySelector("#left");
+
+  function update() {
+    left.textContent = list.children.length;
+  }
+
+  document.querySelector("#add").onclick = () => {
+    const text = task.value.trim();
+    if (text === "") {
+      return;
+    }
+    const li = document.createElement("li");
+    li.textContent = text;
+    li.onclick = () => {
+      li.remove();
+      update();
+    };
+    list.append(li);
+    task.value = "";
+    update();
+  };
+</script>
+
+=== project/2 | 3 | مشروع: مخزن المتجر | Project: the shop's stock
+--- ar
+اكتب الكلاس `Inventory` لمتجر صغير:
+- `add(item, qty, price)`: ترفض الكمية أو السعر إذا لم يكن أكبر من صفر وترجع `False`. وإلا تزيد الكمية، وتجعل السعر هو السعر الجديد، وترجع `True`.
+- `sell(item, qty)`: ترجع المبلغ المدفوع، أو `None` إذا كانت الكمية غير متوفرة أو السلعة غير معروفة، ولا تغيّر شيئًا في هذه الحالة.
+- `value()`: قيمة كل ما في المخزن، أي مجموع الكمية × السعر.
+- `low(limit)`: أسماء السلع التي كميتها أقل من `limit`، من الأقل كمية، وعند التعادل حسب الاسم. السلعة التي نفدت تظهر أيضًا.
+--- en
+Write the class `Inventory` for a small shop:
+- `add(item, qty, price)`: refuses a quantity or price that is not above zero and returns `False`. Otherwise it increases the quantity, sets the price to the new one, and returns `True`.
+- `sell(item, qty)`: returns the money paid, or `None` if there is not enough or the item is unknown, and then nothing changes.
+- `value()`: the value of everything in stock, the sum of quantity × price.
+- `low(limit)`: the names of items with a quantity below `limit`, smallest quantity first, by name on a tie. Items that ran out are listed too.
+--- hint-ar
+قاموسان يكفيان: واحد للكميات وواحد للأسعار. ابنِ `add` و`value` وافحصهما قبل `sell`. وللترتيب في `low` اجمع أزواجًا `(qty, name)` ثم رتّبها، فالـ tuple يُقارن بالعنصر الأول ثم بالثاني.
+--- hint-en
+Two dicts are enough: one for quantities and one for prices. Build and check `add` and `value` before `sell`. For the order in `low`, collect pairs `(qty, name)` and sort them, because tuples compare by the first item and then by the second.
+--- starter
+class Inventory:
+    def __init__(self):
+        self.qty = {}
+        self.price = {}
+
+    def add(self, item, qty, price):
+        ...
+
+    def sell(self, item, qty):
+        ...
+
+    def value(self):
+        ...
+
+    def low(self, limit):
+        ...
+
+def solve(adds, sales):
+    shop = Inventory()
+    added = [shop.add(*a) for a in adds]
+    paid = [shop.sell(*s) for s in sales]
+    return [added, paid, shop.value(), shop.low(3)]
+--- tests
+solve([("pen", 10, 2), ("bag", 1, 35)], []) => [[True, True], [], 55, ["bag"]]
+solve([("pen", 10, 2)], [("pen", 4), ("pen", 7), ("pen", 6)]) => [[True], [8, None, 12], 0, ["pen"]]
+solve([("pen", 5, 2), ("pen", 5, 3)], [("pen", 1)]) => [[True, True], [3], 27, []]
+solve([("pen", 0, 2), ("pen", 2, -1)], [("pen", 1)]) => [[False, False], [None], 0, []]
+solve([("cup", 2, 1), ("bag", 2, 1), ("pen", 1, 1)], []) => [[True, True, True], [], 5, ["pen", "bag", "cup"]]
+[Inventory().value(), Inventory().low(9)] => [0, []]
+--- solution
+class Inventory:
+    def __init__(self):
+        self.qty = {}
+        self.price = {}
+
+    def add(self, item, qty, price):
+        if qty <= 0 or price <= 0:
+            return False
+        self.qty[item] = self.qty.get(item, 0) + qty
+        self.price[item] = price
+        return True
+
+    def sell(self, item, qty):
+        if qty > self.qty.get(item, 0) or item not in self.qty:
+            return None
+        self.qty[item] -= qty
+        return qty * self.price[item]
+
+    def value(self):
+        total = 0
+        for item in self.qty:
+            total += self.qty[item] * self.price[item]
+        return total
+
+    def low(self, limit):
+        pairs = [(qty, item) for item, qty in self.qty.items() if qty < limit]
+        return [item for qty, item in sorted(pairs)]
+
+def solve(adds, sales):
+    shop = Inventory()
+    added = [shop.add(*a) for a in adds]
+    paid = [shop.sell(*s) for s in sales]
+    return [added, paid, shop.value(), shop.low(3)]
+
+=== project/3 | 3 | مشروع: ذاكرة المتصفح | Project: a browser cache
+--- ar
+يحفظ المتصفح آخر الصفحات حتى يفتحها فورًا، لكن مساحته محدودة. عندما تمتلئ يحذف الصفحة التي **مضى أطول وقت على استعمالها**. هذا النظام اسمه LRU. اكتب الكلاس `Cache(size)`:
+- `get(key)`: ترجع القيمة أو `None`، وتُعدّ استعمالًا للمفتاح.
+- `put(key, value)`: تضيف أو تعدّل، وهي استعمال أيضًا. إذا تجاوز العدد `size` احذف الأقدم استعمالًا. الحجم 1 على الأقل.
+- `keys()`: ترجع قائمة المفاتيح من الأقدم استعمالًا إلى الأحدث.
+يجب أن تعمل `get` و`put` بزمن `O(1)`، فلا تبحث في قائمة.
+--- en
+A browser keeps recent pages so that it can open them instantly, but its space is limited. When it is full, it drops the page that has gone **unused for the longest time**. This system is called LRU (least recently used). Write the class `Cache(size)`:
+- `get(key)`: returns the value or `None`, and counts as using the key.
+- `put(key, value)`: adds or updates, which also counts as a use. If there are more than `size` keys, drop the one unused for the longest. The size is at least 1.
+- `keys()`: returns the list of keys, from the longest unused to the most recently used.
+`get` and `put` must take `O(1)`, so do not search through a list.
+--- hint-ar
+قاموس Python يحفظ ترتيب الإضافة. إذا حذفت المفتاح وأضفته من جديد انتقل إلى الآخر، فيصبح الأحدث. وأقدم مفتاح هو الأول: `next(iter(self.data))`.
+--- hint-en
+A Python dict remembers insertion order. If you delete a key and add it again it moves to the end, which makes it the most recent. The oldest key is the first one: `next(iter(self.data))`.
+--- starter
+class Cache:
+    def __init__(self, size):
+        self.size = size
+        self.data = {}
+
+    def get(self, key):
+        ...
+
+    def put(self, key, value):
+        ...
+
+    def keys(self):
+        ...
+
+def solve(size, steps):
+    cache = Cache(size)
+    out = []
+    for step in steps:
+        if len(step) == 1:
+            out.append(cache.get(step[0]))
+        else:
+            cache.put(step[0], step[1])
+    return [out, cache.keys()]
+--- tests
+solve(2, [("a", 1), ("b", 2), ("c", 3)]) => [[], ["b", "c"]]
+solve(2, [("a", 1), ("b", 2), ("a",), ("c", 3), ("b",)]) => [[1, None], ["a", "c"]]
+solve(2, [("a", 1), ("b", 2), ("a", 9), ("c", 3), ("a",)]) => [[9], ["c", "a"]]
+solve(1, [("a", 1), ("b", 2), ("a",), ("b",)]) => [[None, 2], ["b"]]
+solve(3, [("x",)]) => [[None], []]
+solve(2, [("a", 0), ("b", 1), ("a",), ("c", 2)]) => [[0], ["a", "c"]]
+--- solution
+class Cache:
+    def __init__(self, size):
+        self.size = size
+        self.data = {}
+
+    def get(self, key):
+        if key not in self.data:
+            return None
+        value = self.data.pop(key)
+        self.data[key] = value
+        return value
+
+    def put(self, key, value):
+        if key in self.data:
+            del self.data[key]
+        self.data[key] = value
+        if len(self.data) > self.size:
+            del self.data[next(iter(self.data))]
+
+    def keys(self):
+        return list(self.data)
+
+def solve(size, steps):
+    cache = Cache(size)
+    out = []
+    for step in steps:
+        if len(step) == 1:
+            out.append(cache.get(step[0]))
+        else:
+            cache.put(step[0], step[1])
+    return [out, cache.keys()]
