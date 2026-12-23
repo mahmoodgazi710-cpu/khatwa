@@ -3,12 +3,15 @@ import { LESSONS, byId, stageLessons } from '../content.js';
 import { VIZ, traceFrames } from '../viz/index.js';
 import { player } from '../player.js';
 import { practice } from '../practice.js';
+import { attachRun } from '../run/any.js';
 import { COST } from '../reference.js';
 import { app, own, url, missing, quiz, dots, nMin } from '../app.js';
 import * as store from '../store.js';
 import { t } from '../lang.js';
 import { ui } from '../ui-icons.js';
 import { icon } from '../icons.js';
+import { report } from '../report.js';
+import { projectOf, projectUrl } from './project.js';
 import { award } from './me.js';
 
 export const STEPS = [['idea', t('افهم', 'Understand'), 'book-open'], ['watch', t('شاهد', 'Watch'), 'eye'], ['try', t('طبّق', 'Practise'), 'pencil-line'], ['quiz', t('اختبر نفسك', 'Test yourself'), 'circle-help']];
@@ -28,7 +31,8 @@ export function lessonPage(id, step = 'idea', num = 1) {
     <footer class="after"><div id="finish"></div><nav>
       ${k > 0 ? `<a href="${url(l, STEPS[k - 1][0])}">${ui('arrow-left', 'flip')}${STEPS[k - 1][1]}</a>` : prev ? `<a href="${url(prev)}">${ui('arrow-left', 'flip')}${esc(prev.title)}</a>` : '<span></span>'}
       ${k < 3 ? `<a class="go" href="${url(l, STEPS[k + 1][0])}">${t('التالي:', 'Next:')} ${STEPS[k + 1][1]}${ui('arrow-right', 'flip')}</a>` : next ? `<a class="${mem.done ? 'go' : ''}" href="${url(next)}">${t('الدرس التالي:', 'Next lesson:')} ${esc(next.title)}${ui('arrow-right', 'flip')}</a>` : `<a href="#/path">${t('المسار', 'The path')}</a>`}
-    </nav></footer></article></div>`;
+    </nav><p class="oops"><button type="button" id="oops">${t('وجدت خطأ في هذا الدرس؟', 'Found a mistake in this lesson?')}</button></p></footer></article></div>`;
+  $('#oops').onclick = () => report(l.title, `${l.id}/${step}${step === 'try' ? '/' + num : ''}`);
   const body = $('#body');
   const update = () => {
     if (mem.quiz && solved() && !mem.done) { finish(l, next); return; }
@@ -42,12 +46,13 @@ export function lessonPage(id, step = 'idea', num = 1) {
         <aside class="note tip"><b>${ui('triangle-alert')}${t('انتبه', 'Watch out')}</b>${md(l.tip)}</aside>
         ${l.points.length ? `<section class="recap"><h2>${t('الخلاصة', 'In short')}</h2><ul>${l.points.map(p => `<li>${mdInline(p)}</li>`).join('')}</ul></section>` : ''}
         <div class="folds">
-        ${more('code', t('كود الدرس', 'The code for this lesson'), codeBlock(l.code, l.lang))}
+        ${more('code', t('كود الدرس', 'The code for this lesson'), `<div class="lessoncode">${codeBlock(l.code, l.lang)}</div>`)}
         ${cost.length ? more('timer', t('السرعة والذاكرة', 'Speed and memory'), `<dl class="cost-chips">${cost.map(c => `<div><dt>${c[0]}</dt><dd><code dir="ltr">${c[2]}</code>${t('متوسط', 'average')}</dd><dd><code dir="ltr">${c[3]}</code>${t('أسوأ حالة', 'worst case')}</dd><dd><code dir="ltr">${c[4]}</code>${t('ذاكرة', 'memory')}</dd></div>`).join('')}</dl>`) : ''}
         ${l.use ? more('briefcase', t('أين يُستخدم هذا؟', 'Where is this used?'), `<p>${mdInline(l.use)}</p>`) : ''}
         ${more('sticky-note', t('ملاحظاتي', 'My notes'), `<textarea id="mynote" rows="4" aria-label="${t('ملاحظاتي', 'My notes')}" placeholder="${t('اكتب ما تريد تذكّره. يُحفظ تلقائيًا.', 'Write what you want to remember. It saves by itself.')}">${esc(mem.note || '')}</textarea>`, mem.note)}
         </div></div>`;
-      $('#mynote').oninput = e => { mem.note = e.target.value.slice(0, 4000); store.save(); };
+      attachRun($('.lessoncode'), l.lang, l.code);
+      $('#mynote').oninput = e => { mem.note = e.target.value.slice(0, 4000); mem.m = Date.now(); store.save(); };
     },
     watch() { const v = VIZ[l.viz]; own(player(body, v ? { viz: v } : { frames: traceFrames(l.trace, l.code), code: l.code, lang: l.lang })); },
     try() {
@@ -65,6 +70,6 @@ export function lessonPage(id, step = 'idea', num = 1) {
 function finish(l, next) {
   const mem = store.lesson(l.id); mem.done = true; mem.at = Date.now(); store.act(5);
   const box = $('#finish'); if (!box) return; const last = !next || next.stage !== l.stage, whole = stageLessons(l.stage).every(x => store.isDone(x.id));
-  box.innerHTML = `<div class="note win party"><div class="blocks" aria-hidden="true">${'<i></i>'.repeat(6)}<b></b></div><div><b>${whole ? t(`أكملت مرحلة «${l.st.title}»`, `You completed the stage “${l.st.title}”`) : t('انتهى الدرس', 'Lesson finished')}</b><p>${whole ? `<a href="#/me">${t('شهادتك جاهزة', 'Your certificate is ready')}</a>` : next ? `${t('الدرس التالي:', 'Next lesson:')} ${esc(next.title)}` : t('هذا آخر درس في المسار.', 'This is the last lesson of the path.')}</p></div>${next ? `<a class="go" href="${url(next)}">${icon(next.id)}${t('تابع', 'Continue')}</a>` : `<a class="go" href="#/exam">${t('اختبار شامل', 'Full exam')}</a>`}</div>`;
+  box.innerHTML = `<div class="note win party"><div class="blocks" aria-hidden="true">${'<i></i>'.repeat(6)}<b></b></div><div><b>${whole ? t(`أكملت مرحلة «${l.st.title}»`, `You completed the stage “${l.st.title}”`) : t('انتهى الدرس', 'Lesson finished')}</b><p>${whole ? `<a href="#/me">${t('شهادتك جاهزة', 'Your certificate is ready')}</a>${projectOf(l.stage) ? ` · <a href="${projectUrl(projectOf(l.stage))}">${t('جرّب مشروع المرحلة', 'Try the stage project')}</a>` : ''}` : next ? `${t('الدرس التالي:', 'Next lesson:')} ${esc(next.title)}` : t('هذا آخر درس في المسار.', 'This is the last lesson of the path.')}</p></div>${next ? `<a class="go" href="${url(next)}">${icon(next.id)}${t('تابع', 'Continue')}</a>` : `<a class="go" href="#/exam">${t('اختبار شامل', 'Full exam')}</a>`}</div>`;
   box.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => burst($('.blocks', box)), 500); award();
 }

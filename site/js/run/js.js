@@ -9,7 +9,7 @@ self.onmessage = async ({ data: { code, tests } }) => {
   self.addEventListener('unhandledrejection', e => { e.preventDefault(); error ||= err(e.reason); });
   try {
     if (!tests) await new A(code)();
-    else { const list = tests.split('\\n').map(t => { const i = t.indexOf(' => '); return [t.slice(0, i), t.slice(i + 4)]; });
+    else { const list = tests.split('\\n').map(t => { const i = t.lastIndexOf(' => '); return [t.slice(0, i), t.slice(i + 4)]; });
       const asks = list.filter(t => t[0] !== 'out');
       const run = await new A(code + '\\n;return [' + asks.map(t => 'async () => [await (' + t[0] + '), (' + t[1] + ')]').join(',') + '];')();
       await new Promise(f => setTimeout(f, 60)); const printed = out.join('\\n'); let k = 0;

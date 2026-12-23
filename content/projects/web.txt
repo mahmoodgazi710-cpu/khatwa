@@ -1,0 +1,327 @@
+=== p-languages | 5 | سلة المشتريات | Shopping cart
+kind: js
+lang: js
+about: منطق متجر إلكتروني بلغة JavaScript: سلة، ومجموع، وقسيمة، وأسعار من خادم. ¦ The logic of an online shop in JavaScript: a cart, a total, a coupon, and prices from a server.
+
+=== p-languages/1 | أضف إلى السلة | Add to the cart
+--- ar
+السلة مصفوفة كائنات `{ name, price, qty }`. اكتب `addItem` التي ترجع سلة **جديدة** دون أن تغيّر القديمة:
+
+- إذا كان المنتج في السلة فزد `qty` بواحد.
+- وإلا أضفه و`qty` تساوي 1.
+--- en
+The cart is an array of objects `{ name, price, qty }`. Write `addItem`, which returns a **new** cart without changing the old one:
+
+- if the product is already in the cart, raise its `qty` by one.
+- otherwise add it with a `qty` of 1.
+--- hint-ar
+`cart.some(i => i.name === name)` يخبرك هل هو موجود. و`{ ...i, qty: i.qty + 1 }` نسخة معدّلة.
+--- hint-en
+`cart.some(i => i.name === name)` tells you if it is there. And `{ ...i, qty: i.qty + 1 }` is a changed copy.
+--- add
+function addItem(cart, name, price) {
+  // your code here
+}
+--- tests
+addItem([], "Pen", 2) => [{ name: "Pen", price: 2, qty: 1 }]
+addItem([{ name: "Pen", price: 2, qty: 1 }], "Pen", 2) => [{ name: "Pen", price: 2, qty: 2 }]
+addItem([{ name: "Pen", price: 2, qty: 1 }], "Bag", 20).length => 2
+(() => { const old = [{ name: "Pen", price: 2, qty: 1 }]; addItem(old, "Pen", 2); return old[0].qty; })() => 1
+--- solution
+function addItem(cart, name, price) {
+  if (cart.some(i => i.name === name)) {
+    return cart.map(i => i.name === name ? { ...i, qty: i.qty + 1 } : i);
+  }
+  return [...cart, { name, price, qty: 1 }];
+}
+
+=== p-languages/2 | المجموع | The total
+--- ar
+اكتب `total(cart)` التي ترجع مجموع السعر مضروبًا بالكمية لكل المنتجات. السلة الفارغة مجموعها 0.
+--- en
+Write `total(cart)`, which returns the sum of price times quantity over all products. An empty cart comes to 0.
+--- hint-ar
+`cart.reduce((sum, i) => sum + ..., 0)`.
+--- hint-en
+`cart.reduce((sum, i) => sum + ..., 0)`.
+--- add
+function total(cart) {
+  // your code here
+}
+--- tests
+total([]) => 0
+total([{ name: "Pen", price: 2, qty: 3 }]) => 6
+total(addItem(addItem([], "Pen", 2), "Bag", 20)) => 22
+--- solution
+function total(cart) {
+  return cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+}
+
+=== p-languages/3 | القسيمة | The coupon
+--- ar
+اكتب `discount(amount, code)`. القسائم موجودة في `COUPONS`، والقيمة هي نسبة الخصم. أرجع المبلغ بعد الخصم، مقرّبًا إلى منزلتين.
+
+القسيمة غير المعروفة لا تغيّر شيئًا، ولا فرق بين الحروف الكبيرة والصغيرة.
+--- en
+Write `discount(amount, code)`. The coupons are in `COUPONS`, and the value is the share taken off. Return the amount after the discount, rounded to two decimals.
+
+An unknown coupon changes nothing, and upper and lower case make no difference.
+--- hint-ar
+`COUPONS[code.toUpperCase()] ?? 0` يعطي صفرًا إذا لم توجد القسيمة. وللتقريب: `Math.round(x * 100) / 100`.
+--- hint-en
+`COUPONS[code.toUpperCase()] ?? 0` gives zero when there is no such coupon. To round: `Math.round(x * 100) / 100`.
+--- add
+const COUPONS = { SAVE10: 0.1, HALF: 0.5 };
+
+function discount(amount, code = "") {
+  // your code here
+}
+--- tests
+discount(100, "SAVE10") => 90
+discount(9.99, "half") => 5
+discount(50, "WRONG") => 50
+discount(50) => 50
+--- solution
+const COUPONS = { SAVE10: 0.1, HALF: 0.5 };
+
+function discount(amount, code = "") {
+  const share = COUPONS[code.toUpperCase()] ?? 0;
+  return Math.round(amount * (1 - share) * 100) / 100;
+}
+
+=== p-languages/4 | أسعار من الخادم | Prices from the server
+--- ar
+الأسعار تأتي من خادم. `fetchPrice(name)` ترجع وعدًا بالسعر، وقد تفشل.
+
+اكتب `loadPrices(names, fetchPrice)`: تطلب كل الأسعار **معًا**، وترجع كائنًا مثل `{ Pen: 2 }`. المنتج الذي فشل طلبه يكون سعره `null`.
+--- en
+The prices come from a server. `fetchPrice(name)` returns a promise for the price, and it may fail.
+
+Write `loadPrices(names, fetchPrice)`: it asks for all the prices **at the same time**, and returns an object like `{ Pen: 2 }`. A product whose request failed has the price `null`.
+--- hint-ar
+`await Promise.all(names.map(n => fetchPrice(n).catch(() => null)))`، ثم اربط كل اسم بسعره.
+--- hint-en
+`await Promise.all(names.map(n => fetchPrice(n).catch(() => null)))`, then match every name with its price.
+--- add
+async function loadPrices(names, fetchPrice) {
+  // your code here
+}
+--- tests
+await loadPrices([], async () => 1) => {}
+await loadPrices(["Pen", "Bag"], async n => n.length) => { Pen: 3, Bag: 3 }
+await loadPrices(["Pen", "Bag"], n => n === "Bag" ? Promise.reject(Error("down")) : Promise.resolve(2)) => { Pen: 2, Bag: null }
+--- solution
+async function loadPrices(names, fetchPrice) {
+  const prices = await Promise.all(names.map(n => fetchPrice(n).catch(() => null)));
+  return Object.fromEntries(names.map((n, i) => [n, prices[i]]));
+}
+
+=== p-languages/5 | الفاتورة | The receipt
+--- ar
+اجمع كل شيء في `receipt(cart, code)` التي ترجع نصًا: سطر لكل منتج مثل `Pen x3: 6`، ثم سطر أخير `Total: 6` بعد الخصم.
+
+السلة الفارغة ترجع `Your cart is empty`.
+--- en
+Bring it all together in `receipt(cart, code)`, which returns text: one line per product, like `Pen x3: 6`, then a last line `Total: 6` after the discount.
+
+An empty cart returns `Your cart is empty`.
+--- hint-ar
+`cart.map(...)` يعطي الأسطر، ثم أضف سطر المجموع، ثم `.join("\n")`.
+--- hint-en
+`cart.map(...)` gives the lines, then add the total line, then `.join("\n")`.
+--- add
+function receipt(cart, code) {
+  // your code here
+}
+--- tests
+receipt([]) => "Your cart is empty"
+receipt([{ name: "Pen", price: 2, qty: 3 }]) => "Pen x3: 6\nTotal: 6"
+receipt([{ name: "Pen", price: 2, qty: 5 }, { name: "Bag", price: 20, qty: 1 }], "SAVE10") => "Pen x5: 10\nBag x1: 20\nTotal: 27"
+--- solution
+function receipt(cart, code) {
+  if (cart.length === 0) return "Your cart is empty";
+  const lines = cart.map(i => `${i.name} x${i.qty}: ${i.price * i.qty}`);
+  lines.push(`Total: ${discount(total(cart), code)}`);
+  return lines.join("\n");
+}
+
+=== p-tools | 6 | قائمة مهام | To-do list
+kind: web
+lang: web
+about: صفحة ويب كاملة تعمل: تضيف مهمة، وتشطبها، وترى ما بقي. ¦ A complete, working web page: add a task, tick it off, and see what is left.
+
+=== p-tools/1 | هيكل الصفحة | The structure
+--- ar
+ابدأ بالعناصر التي يراها المستخدم:
+
+- عنوان `h1`.
+- خانة كتابة `input` لها `id="task"`، وبجانبها زر `button` له `id="add"`.
+- قائمة فارغة `ul` لها `id="list"`.
+--- en
+Start with what the user sees:
+
+- an `h1` heading.
+- an `input` with `id="task"`, and next to it a `button` with `id="add"`.
+- an empty `ul` list with `id="list"`.
+--- hint-ar
+`<input id="task" placeholder="New task">` ثم `<button id="add">Add</button>` ثم `<ul id="list"></ul>`.
+--- hint-en
+`<input id="task" placeholder="New task">` then `<button id="add">Add</button>` then `<ul id="list"></ul>`.
+--- starter
+<main>
+  <!-- your elements here -->
+</main>
+--- checks
+عنوان h1 فيه نص ¦ An h1 heading with text :: !!document.querySelector('h1')?.textContent.trim()
+خانة الكتابة task ¦ The input called task :: document.querySelector('#task')?.tagName === 'INPUT'
+الزر add وعليه نص ¦ The button called add, with a label :: document.querySelector('#add')?.tagName === 'BUTTON' && !!document.querySelector('#add').textContent.trim()
+القائمة list ¦ The list called list :: document.querySelector('#list')?.tagName === 'UL'
+--- solution
+<main>
+  <h1>My tasks</h1>
+  <input id="task" placeholder="New task">
+  <button id="add">Add</button>
+  <ul id="list"></ul>
+</main>
+
+=== p-tools/2 | الشكل | The style
+--- ar
+أضف `<style>` في أول الصفحة:
+
+- `main` عرضها الأقصى `420px` وفي وسط الصفحة.
+- النقاط بجانب عناصر القائمة تختفي.
+- الصنف `done` يرسم خطًا فوق النص. سنستخدمه في الخطوة الأخيرة.
+--- en
+Add a `<style>` at the top of the page:
+
+- `main` is at most `420px` wide and sits in the middle of the page.
+- the bullets next to the list items are gone.
+- the class `done` draws a line through the text. We use it in the last step.
+--- hint-ar
+`max-width: 420px; margin: 40px auto;` و`list-style: none;` و`text-decoration: line-through;`.
+--- hint-en
+`max-width: 420px; margin: 40px auto;` and `list-style: none;` and `text-decoration: line-through;`.
+--- checks
+أقصى عرض لـ main هو 420px ¦ main is at most 420px wide :: getComputedStyle(document.querySelector('main')).maxWidth === '420px'
+لا نقاط بجانب العناصر ¦ No bullets next to the items :: getComputedStyle(document.querySelector('#list')).listStyleType === 'none' || (() => { const li = document.createElement('li'); document.querySelector('#list').append(li); const ok = getComputedStyle(li).listStyleType === 'none'; li.remove(); return ok; })()
+الصنف done يشطب النص ¦ The class done strikes the text :: (() => { const li = document.createElement('li'); li.className = 'done'; document.querySelector('#list').append(li); const ok = getComputedStyle(li).textDecorationLine.includes('line-through'); li.remove(); return ok; })()
+--- solution
+<style>
+  main { max-width: 420px; margin: 40px auto; font-family: sans-serif; }
+  ul { list-style: none; padding: 0; }
+  li { padding: 10px; border-bottom: 1px solid #ddd; cursor: pointer; }
+  .done { text-decoration: line-through; color: #777; }
+</style>
+<main>
+  <h1>My tasks</h1>
+  <input id="task" placeholder="New task">
+  <button id="add">Add</button>
+  <ul id="list"></ul>
+</main>
+
+=== p-tools/3 | أضف مهمة | Add a task
+--- ar
+أضف `<script>` في آخر الصفحة. عند الضغط على الزر:
+
+- يظهر في القائمة عنصر `li` فيه النص المكتوب.
+- تفرغ خانة الكتابة.
+- إذا كانت الخانة فارغة أو فيها مسافات فقط فلا يحدث شيء.
+--- en
+Add a `<script>` at the end of the page. When the button is pressed:
+
+- an `li` with the typed text appears in the list.
+- the input becomes empty.
+- if the input is empty or holds only spaces, nothing happens.
+--- hint-ar
+`const text = input.value.trim(); if (!text) return;` ثم أنشئ العنصر بـ `document.createElement("li")`، وضع النص في `textContent`.
+--- hint-en
+`const text = input.value.trim(); if (!text) return;` then create the item with `document.createElement("li")` and put the text in `textContent`.
+--- checks
+الضغط يضيف المهمة ¦ Pressing adds the task :: (() => { document.querySelector('#task').value = 'Buy milk'; document.querySelector('#add').click(); return document.querySelector('#list li')?.textContent.includes('Buy milk') === true; })()
+الخانة تفرغ بعد الإضافة ¦ The input is empty afterwards :: document.querySelector('#task').value === ''
+الخانة الفارغة لا تضيف شيئًا ¦ An empty input adds nothing :: (() => { document.querySelector('#task').value = '   '; document.querySelector('#add').click(); return document.querySelectorAll('#list li').length === 1; })()
+مهمة ثانية تأتي بعد الأولى ¦ A second task comes after the first :: (() => { document.querySelector('#task').value = 'Read'; document.querySelector('#add').click(); const li = document.querySelectorAll('#list li'); return li.length === 2 && li[1].textContent.includes('Read'); })()
+--- solution
+<style>
+  main { max-width: 420px; margin: 40px auto; font-family: sans-serif; }
+  ul { list-style: none; padding: 0; }
+  li { padding: 10px; border-bottom: 1px solid #ddd; cursor: pointer; }
+  .done { text-decoration: line-through; color: #777; }
+</style>
+<main>
+  <h1>My tasks</h1>
+  <input id="task" placeholder="New task">
+  <button id="add">Add</button>
+  <ul id="list"></ul>
+</main>
+<script>
+  const input = document.querySelector("#task");
+  const list = document.querySelector("#list");
+
+  document.querySelector("#add").addEventListener("click", () => {
+    const text = input.value.trim();
+    if (!text) return;
+    const item = document.createElement("li");
+    item.textContent = text;
+    list.append(item);
+    input.value = "";
+  });
+</script>
+
+=== p-tools/4 | اشطب واعرف ما بقي | Tick off and count
+--- ar
+آخر خطوة:
+
+- الضغط على مهمة يشطبها بالصنف `done`، والضغط مرة ثانية يعيدها.
+- عنصر `p` له `id="left"` يعرض دائمًا عدد المهام غير المشطوبة، مثل `2 left`.
+--- en
+The last step:
+
+- pressing a task strikes it with the class `done`, and pressing again brings it back.
+- a `p` with `id="left"` always shows how many tasks are not done, like `2 left`.
+--- hint-ar
+اكتب دالة `update()` تحسب `list.querySelectorAll("li:not(.done)").length`، واستدعها بعد كل إضافة وكل ضغطة. و`classList.toggle("done")` تشطب وتعيد.
+--- hint-en
+Write a function `update()` that counts `list.querySelectorAll("li:not(.done)").length`, and call it after every add and every press. And `classList.toggle("done")` strikes and restores.
+--- checks
+العدّاد يبدأ من صفر ¦ The counter starts at zero :: document.querySelector('#left')?.textContent.trim().startsWith('0') === true
+العدّاد يزيد مع كل مهمة ¦ The counter goes up with each task :: (() => { for (const t of ['One', 'Two']) { document.querySelector('#task').value = t; document.querySelector('#add').click(); } return document.querySelector('#left').textContent.trim().startsWith('2'); })()
+الضغط يشطب المهمة ¦ Pressing strikes a task :: (() => { const li = document.querySelector('#list li'); li.click(); return li.classList.contains('done') && document.querySelector('#left').textContent.trim().startsWith('1'); })()
+الضغط مرة ثانية يعيدها ¦ Pressing again brings it back :: (() => { const li = document.querySelector('#list li'); li.click(); return !li.classList.contains('done') && document.querySelector('#left').textContent.trim().startsWith('2'); })()
+--- solution
+<style>
+  main { max-width: 420px; margin: 40px auto; font-family: sans-serif; }
+  ul { list-style: none; padding: 0; }
+  li { padding: 10px; border-bottom: 1px solid #ddd; cursor: pointer; }
+  .done { text-decoration: line-through; color: #777; }
+</style>
+<main>
+  <h1>My tasks</h1>
+  <input id="task" placeholder="New task">
+  <button id="add">Add</button>
+  <ul id="list"></ul>
+  <p id="left">0 left</p>
+</main>
+<script>
+  const input = document.querySelector("#task");
+  const list = document.querySelector("#list");
+  const left = document.querySelector("#left");
+
+  function update() {
+    left.textContent = list.querySelectorAll("li:not(.done)").length + " left";
+  }
+
+  document.querySelector("#add").addEventListener("click", () => {
+    const text = input.value.trim();
+    if (!text) return;
+    const item = document.createElement("li");
+    item.textContent = text;
+    item.addEventListener("click", () => {
+      item.classList.toggle("done");
+      update();
+    });
+    list.append(item);
+    input.value = "";
+    update();
+  });
+</script>

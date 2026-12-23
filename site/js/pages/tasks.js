@@ -5,6 +5,7 @@ import * as store from '../store.js';
 import { t } from '../lang.js';
 import { ui } from '../ui-icons.js';
 import { icon } from '../icons.js';
+import { NATIVE } from '../run/native.js';
 
 const f = { q: '', stage: '', level: '', kind: '', left: false }; let shown = 40;
 export function tasks() {
@@ -16,7 +17,7 @@ export function tasks() {
   const draw = () => {
     list = TASKS.filter(x => (f.stage === '' || x.lesson.stage === +f.stage) && (!f.level || x.level === +f.level) && (!f.kind || x.kind === f.kind) && (!f.left || !store.isSolved(x.lesson.id, x.n)) && (!f.q || fold(x.title + ' ' + x.lesson.title + ' ' + x.task + ' ' + x.lesson.id).includes(fold(f.q))));
     $('#count').textContent = nTasks(list.length); $('#more').hidden = list.length <= shown;
-    $('.tasks').innerHTML = list.slice(0, shown).map(x => { const ok = store.isSolved(x.lesson.id, x.n); return `<li><a href="${url(x.lesson, 'try', x.n)}" class="${ok ? 'done' : ''}">${icon(x.lesson.id)}<span><b>${esc(x.title || x.lesson.title)}</b><small>${mdInline(x.task.split('\n')[0])}</small></span><em>${KINDS[x.kind]}</em>${dots(x.level)}<i>${ok ? ui('check') : ''}</i></a></li>`; }).join('') || `<li class="quiet">${t('لا توجد تمارين بهذه الشروط.', 'No exercises match these filters.')}</li>`;
+    $('.tasks').innerHTML = list.slice(0, shown).map(x => { const ok = store.isSolved(x.lesson.id, x.n); return `<li><a href="${url(x.lesson, 'try', x.n)}" class="${ok ? 'done' : ''}">${icon(x.lesson.id)}<span><b>${esc(x.title || x.lesson.title)}</b><small>${mdInline(x.task.split('\n')[0])}</small></span><em>${x.kind === 'code' ? NATIVE[x.lang] : KINDS[x.kind]}</em>${dots(x.level)}<i>${ok ? ui('check') : ''}</i></a></li>`; }).join('') || `<li class="quiet">${t('لا توجد تمارين بهذه الشروط.', 'No exercises match these filters.')}</li>`;
   };
   $('.filters').onsubmit = e => e.preventDefault(); $('#more').onclick = () => { shown += 60; draw(); };
   $('.filters').oninput = () => { Object.assign(f, { q: $('#tq').value.trim(), stage: $('#ts').value, level: $('#tl').value, kind: $('#tk').value, left: $('#tx').checked }); shown = 40; draw(); }; draw();

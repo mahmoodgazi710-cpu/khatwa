@@ -1,0 +1,320 @@
+=== java-start/4 | 2 | مجموع الأعداد الزوجية | Sum of the even numbers
+kind: code
+--- ar
+اكتب برنامج Java كاملًا وشغّله. البرنامج يقرأ أعدادًا حتى تنتهي، كل عدد في سطر، ثم يطبع **مجموع الأعداد الزوجية** فقط.
+
+القراءة جاهزة، وعليك الشرط والجمع.
+--- en
+Write a complete Java program and run it. It reads numbers until there are none left, one per line, then prints the **sum of the even ones** only.
+
+The reading is done for you. The condition and the adding are yours.
+--- hint-ar
+العدد زوجي إذا كان `x % 2 == 0`. اجمع داخل الحلقة، واطبع بعدها.
+--- hint-en
+A number is even when `x % 2 == 0`. Add inside the loop, and print after it.
+--- starter
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int sum = 0;
+        while (in.hasNextInt()) {
+            int x = in.nextInt();
+            // your code here
+        }
+        System.out.println(sum);
+    }
+}
+--- tests
+in 4|5|6 => 10
+in 1|3 => 0
+in 2 => 2
+in -4|4|8|7 => 8
+--- solution
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int sum = 0;
+        while (in.hasNextInt()) {
+            int x = in.nextInt();
+            if (x % 2 == 0) {
+                sum += x;
+            }
+        }
+        System.out.println(sum);
+    }
+}
+
+=== java-oop/4 | 3 | نوعان من الخصم | Two kinds of discount
+kind: code
+--- ar
+في المتجر خصمان، وكلاهما ينفّذ الواجهة `Discount`:
+
+- `Percent` ينقص نسبة مئوية من السعر.
+- `Fixed` ينقص مبلغًا ثابتًا، ولا ينزل السعر تحت الصفر أبدًا.
+
+اكتب الصنفين. `main` جاهزة ولا تحتاج إلى تغيير: لاحظ أنها لا تعرف أي نوع تستخدم.
+--- en
+The shop has two discounts, and both implement the interface `Discount`:
+
+- `Percent` takes a percentage off the price.
+- `Fixed` takes a fixed amount off, and the price never goes below zero.
+
+Write both classes. `main` is ready and needs no change: notice that it does not know which kind it is using.
+--- hint-ar
+كل صنف يحفظ رقمه في حقل من خلال المُنشئ. النسبة: `price - price * rate / 100`. والحد الأدنى: `Math.max(0, ...)`.
+--- hint-en
+Each class keeps its number in a field, set by the constructor. Percentage: `price - price * rate / 100`. Lower limit: `Math.max(0, ...)`.
+--- starter
+import java.util.*;
+
+interface Discount {
+    int apply(int price);
+}
+
+class Percent implements Discount {
+    Percent(int rate) { }
+    public int apply(int price) { return price; }
+}
+
+class Fixed implements Discount {
+    Fixed(int amount) { }
+    public int apply(int price) { return price; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        int price = new Scanner(System.in).nextInt();
+        List<Discount> all = List.of(new Percent(10), new Fixed(15));
+        for (Discount d : all) {
+            System.out.println(d.apply(price));
+        }
+    }
+}
+--- tests
+in 200 => 180|185
+in 10 => 9|0
+in 0 => 0|0
+in 50 => 45|35
+--- solution
+import java.util.*;
+
+interface Discount {
+    int apply(int price);
+}
+
+class Percent implements Discount {
+    private final int rate;
+    Percent(int rate) { this.rate = rate; }
+    public int apply(int price) { return price - price * rate / 100; }
+}
+
+class Fixed implements Discount {
+    private final int amount;
+    Fixed(int amount) { this.amount = amount; }
+    public int apply(int price) { return Math.max(0, price - amount); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        int price = new Scanner(System.in).nextInt();
+        List<Discount> all = List.of(new Percent(10), new Fixed(15));
+        for (Discount d : all) {
+            System.out.println(d.apply(price));
+        }
+    }
+}
+
+=== cpp-start/4 | 2 | رتّب قيمتين بالمؤشرات | Order two values through pointers
+kind: code
+--- ar
+أكمل الدالة `order`: تأخذ عنواني متغيرين، وبعدها يجب أن تكون القيمة الأصغر في الأول والأكبر في الثاني.
+
+الدالة لا ترجع شيئًا. هي تغيّر متغيرات `main` نفسها من خلال المؤشرين.
+--- en
+Complete the function `order`: it takes the addresses of two variables, and afterwards the smaller value must be in the first and the larger in the second.
+
+The function returns nothing. It changes the variables of `main` through the two pointers.
+--- hint-ar
+قارن القيم `*a` و`*b`، وليس العناوين. وللتبديل تحتاج إلى متغير مؤقت.
+--- hint-en
+Compare the values `*a` and `*b`, not the addresses. To swap them you need a temporary variable.
+--- starter
+#include <iostream>
+
+void order(int* a, int* b) {
+    // your code here
+}
+
+int main() {
+    int x, y;
+    std::cin >> x >> y;
+    order(&x, &y);
+    std::cout << x << " " << y << std::endl;
+}
+--- tests
+in 9|4 => 4 9
+in 1|2 => 1 2
+in 5|5 => 5 5
+in -1|-7 => -7 -1
+--- solution
+#include <iostream>
+
+void order(int* a, int* b) {
+    if (*a > *b) {
+        int temp = *a;
+        *a = *b;
+        *b = temp;
+    }
+}
+
+int main() {
+    int x, y;
+    std::cin >> x >> y;
+    order(&x, &y);
+    std::cout << x << " " << y << std::endl;
+}
+
+=== cpp-stl/4 | 3 | عدّاد الكلمات | Word counter
+kind: code
+--- ar
+اقرأ كلمات حتى ينتهي الإدخال، ثم اطبع كل كلمة وعدد مرات ظهورها، مثل `be 2`. الكلمات مرتبة أبجديًا، وكل كلمة في سطر.
+
+لا تحتاج إلى `sort`: اختر الحاوية التي ترتّب مفاتيحها وحدها.
+--- en
+Read words until the input ends, then print each word and how many times it appeared, like `be 2`. The words are in alphabetical order, one per line.
+
+You do not need `sort`: choose the container that keeps its own keys in order.
+--- hint-ar
+`std::map<std::string, int>` ترتّب المفاتيح. و`count[word]++` تبدأ من صفر إذا كانت الكلمة جديدة.
+--- hint-en
+`std::map<std::string, int>` keeps its keys in order. And `count[word]++` starts from zero when the word is new.
+--- starter
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::string word;
+    while (std::cin >> word) {
+        // your code here
+    }
+}
+--- tests
+in to|be|or|not|to|be => be 2|not 1|or 1|to 2
+in code => code 1
+in b|a|b|b => a 1|b 3
+--- solution
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> count;
+    std::string word;
+    while (std::cin >> word) {
+        count[word]++;
+    }
+    for (const auto& item : count) {
+        std::cout << item.first << " " << item.second << "\n";
+    }
+}
+
+=== c-start/4 | 2 | عدد حروف العلة | Count the vowels
+kind: code
+--- ar
+يقرأ البرنامج كلمة بحروف إنجليزية صغيرة. اطبع عدد حروف العلة فيها: `a` و`e` و`i` و`o` و`u`.
+
+النص في C مصفوفة حروف تنتهي بـ `'\0'`، فامشِ عليها حتى تصل إلى نهايتها.
+--- en
+The program reads a word in lowercase English letters. Print how many vowels it has: `a`, `e`, `i`, `o` and `u`.
+
+A string in C is an array of characters that ends with `'\0'`, so walk along it until you reach the end.
+--- hint-ar
+اكتب حلقة شرطها `word[i] != '\0'`، وداخلها قارن الحرف بالخمسة باستخدام `||`.
+--- hint-en
+Write a loop with the condition `word[i] != '\0'`, and inside it compare the character with all five using `||`.
+--- starter
+#include <stdio.h>
+
+int main(void) {
+    char word[100];
+    scanf("%99s", word);
+    int count = 0;
+    // your code here
+    printf("%d\n", count);
+    return 0;
+}
+--- tests
+in banana => 3
+in xyz => 0
+in a => 1
+in education => 5
+--- solution
+#include <stdio.h>
+
+int main(void) {
+    char word[100];
+    scanf("%99s", word);
+    int count = 0;
+    for (int i = 0; word[i] != '\0'; i++) {
+        char c = word[i];
+        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') {
+            count++;
+        }
+    }
+    printf("%d\n", count);
+    return 0;
+}
+
+=== c-memory/4 | 3 | اطبع بالعكس | Print in reverse
+kind: code
+--- ar
+السطر الأول في الإدخال هو العدد `n`، وبعده `n` من الأعداد. اطبعها **بالعكس** في سطر واحد بينها مسافة.
+
+لا تعرف `n` قبل التشغيل، فاحجز المصفوفة من الكومة بـ `malloc`، وحرّرها قبل النهاية.
+--- en
+The first line of the input is a number `n`, followed by `n` numbers. Print them in **reverse** on one line, separated by spaces.
+
+You do not know `n` before the program runs, so take the array from the heap with `malloc`, and free it before the end.
+--- hint-ar
+احجز `n * sizeof(int)`، ثم حلقة للقراءة، ثم حلقة ثانية تبدأ من `n - 1` وتنزل إلى `0`.
+--- hint-en
+Allocate `n * sizeof(int)`, then one loop to read, then a second loop from `n - 1` down to `0`.
+--- starter
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    // your code here
+    return 0;
+}
+--- tests
+in 3|1|2|3 => 3 2 1
+in 1|7 => 7
+in 5|10|0|-3|8|8 => 8 8 -3 0 10
+--- solution
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    int *a = malloc(n * sizeof(int));
+    if (a == NULL) return 1;
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &a[i]);
+    }
+    for (int i = n - 1; i >= 0; i--) {
+        printf("%d ", a[i]);
+    }
+    printf("\n");
+    free(a);
+    a = NULL;
+    return 0;
+}

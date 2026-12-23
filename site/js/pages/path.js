@@ -5,16 +5,21 @@ import * as store from '../store.js';
 import { t } from '../lang.js';
 import { ui } from '../ui-icons.js';
 import { icon } from '../icons.js';
+import { projectOf, projectUrl, solvedSteps } from './project.js';
 
 const row = (l, now, n) => `<li><a href="${url(l)}" class="${store.isDone(l.id) ? 'done' : ''} ${now ? 'now' : ''}"><i>${store.isDone(l.id) ? ui('check') : n}</i>${icon(l.id, now ? 'loop live' : '')}<span><b>${esc(l.title)}</b><small>${mdInline(l.goal)}</small></span><em>${now ? t('أنت هنا', 'You are here') : nMin(l.min)}</em></a></li>`;
 
+/** المشروع آخر سطر في قائمة المرحلة. */
+const finale = (s, n) => { const p = projectOf(s.i); if (!p) return ''; const d = solvedSteps(p), all = d === p.steps.length;
+  return `<section class="unit"><h2>${t('مشروع المرحلة', 'Stage project')}</h2><ol class="rows"><li><a href="${projectUrl(p)}" class="${all ? 'done' : ''}"><i>${all ? ui('check') : n}</i>${icon('project')}<span><b>${esc(p.title)}</b><small>${esc(p.about)}</small></span><em>${d ? `${d} / ${p.steps.length}` : t(p.steps.length === 5 ? '5 خطوات' : '4 خطوات', `${p.steps.length} steps`)}</em></a></li></ol></section>`; };
 /** مرحلة واحدة في كل مرة، ودروسها قائمة مرقّمة */
 export function path(open) {
   const next = nextLesson(), s = STAGES[open - 1] || STAGES[next ? next.stage : 0], list = stageLessons(s.i), d = doneIn(s.i), here = next && next.stage === s.i ? next : list.find(l => !store.isDone(l.id)), after = STAGES[s.i + 1]; let n = 0;
   page(`<div class="path"><nav class="rail" aria-label="${t('المراحل', 'Stages')}">${STAGES.map(x => `<a href="#/path/${x.n}" class="c-${x.tone}" ${x === s ? 'aria-current="true"' : ''}>${ring(doneIn(x.i), stageLessons(x.i).length, x.title, icon(x.icon))}<span>${x.title}</span></a>`).join('')}</nav>
   <div class="stage-box c-${s.tone}"><header><div><small>${t(`المرحلة ${s.n} من ${STAGES.length}`, `Stage ${s.n} of ${STAGES.length}`)}</small><h1>${s.title}</h1><p>${s.about}</p></div>${here ? `<a class="go" href="${url(here)}">${d ? t('أكمل', 'Continue') : t('ابدأ', 'Start')}${ui('arrow-right', 'flip')}</a>` : `<a class="button" href="#/me">${ui('award')}${t('الشهادة', 'Certificate')}</a>`}</header>${d ? meter(d, list.length, s.title) : ''}
   ${s.units.map((u, i) => { const part = unitLessons(s.i, i); return part.length ? `<section class="unit"><h2>${u}</h2><ol class="rows">${part.map(l => row(l, l === next, ++n)).join('')}</ol></section>` : ''; }).join('')}
-  ${after ? `<p class="onward"><a href="#/path/${after.n}">${t('المرحلة التالية:', 'Next stage:')} ${after.title}${ui('arrow-right', 'flip')}</a></p>` : ''}</div></div>`);
+  ${finale(s, ++n)}
+  <p class="onward">${after ? `<a href="#/path/${after.n}">${t('المرحلة التالية:', 'Next stage:')} ${after.title}${ui('arrow-right', 'flip')}</a>` : ''}<a class="soft" href="#/sheet/${s.n}">${ui('sticky-note')}${t('خلاصة المرحلة في صفحة', 'The stage on one page')}</a></p></div></div>`);
 }
 
 export function plans(id) {

@@ -1,11 +1,11 @@
 // تقدّم الطالب. محفوظ في هذا المتصفح فقط.
 const KEY = 'khatwa-v1', DAY = 864e5;
-const fresh = () => ({ v: 1, theme: '', flat: false, speed: 1, sound: false, last: '', name: '', plan: '', lessons: {}, review: {}, exams: [], days: {}, play: {}, badges: {} });
+const fresh = () => ({ v: 1, theme: '', flat: false, speed: 1, sound: false, last: '', name: '', plan: '', lessons: {}, review: {}, exams: [], days: {}, play: {}, badges: {}, cleared: {}, size: 0, wiped: 0 });
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 const valid = d => isObj(d) && d.v === 1 && isObj(d.lessons) && isObj(d.review) && Array.isArray(d.exams);
 /** نسخة 1 كانت تحفظ تمرينًا واحدًا: solved وcode. ننقلها إلى التمرين الأول. */
 function upgrade(d) {
-  d = { ...fresh(), ...d }; for (const k of ['days', 'play', 'badges']) if (!isObj(d[k])) d[k] = {};
+  d = { ...fresh(), ...d }; for (const k of ['days', 'play', 'badges', 'cleared']) if (!isObj(d[k])) d[k] = {};
   for (const l of Object.values(d.lessons)) { if (!isObj(l.t)) l.t = {}; if (l.solved === true) { l.t[1] = 1; delete l.solved; } if (typeof l.code === 'string') { l.c = { ...l.c, 1: l.code }; delete l.code; } }
   return d;
 }
@@ -13,7 +13,10 @@ function read() { try { const d = JSON.parse(localStorage.getItem(KEY)); return 
 
 export const state = read();
 export let saveFailed = false;
-export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); saveFailed = false; } catch { saveFailed = true; } }
+let after = () => {};
+/** يُستدعى بعد كل حفظ. الحساب يستخدمه ليعرف أن شيئًا تغيّر. */
+export const onSave = f => { after = f; };
+export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); saveFailed = false; } catch { saveFailed = true; } after(); }
 export const lesson = id => { const l = state.lessons[id] ||= {}; l.t ||= {}; l.c ||= {}; return l; };
 export const isDone = id => !!state.lessons[id]?.done;
 export const isSolved = (id, n = 1) => !!state.lessons[id]?.t?.[n];
@@ -32,7 +35,7 @@ const GAPS = [1, 3, 7, 21];
 export function answered(qid, ok) {
   const r = state.review[qid];
   if (!ok) state.review[qid] = { step: 0, due: Date.now() };
-  else if (r && r.due <= Date.now()) { if (r.step >= GAPS.length) delete state.review[qid]; else { r.due = Date.now() + GAPS[r.step] * DAY; r.step++; } }
+  else if (r && r.due <= Date.now()) { if (r.step >= GAPS.length) { delete state.review[qid]; state.cleared[qid] = Date.now(); } else { r.due = Date.now() + GAPS[r.step] * DAY; r.step++; } }
   act();
 }
 export const due = () => Object.keys(state.review).filter(q => state.review[q].due <= Date.now());
@@ -40,7 +43,21 @@ export const due = () => Object.keys(state.review).filter(q => state.review[q].d
 export const exportData = () => JSON.stringify(state);
 function replace(d) { for (const k of Object.keys(state)) delete state[k]; Object.assign(state, upgrade(d)); save(); }
 export function importData(text) { const d = JSON.parse(text); if (!valid(d)) throw Error('bad'); replace(d); }
-export function reset() { const { theme, flat, speed, sound } = state; replace({ ...fresh(), theme, flat, speed, sound }); }
+export function reset() { const { theme, flat, speed, sound, size } = state; replace({ ...fresh(), theme, flat, speed, sound, size, wiped: Date.now() }); }
+/** دمج نسخة جهاز آخر: الإنجاز لا يضيع أبدًا، والكود والملاحظات من الأحدث. والمسح يصل إلى كل الأجهزة. */
+export function merge(d) {
+  if (!valid(d)) return; d = upgrade(d); if (d.wiped < state.wiped) return;
+  if (d.wiped > state.wiped) { const { theme, flat, speed, sound, size } = state; for (const k of Object.keys(state)) delete state[k]; Object.assign(state, fresh(), { theme, flat, speed, sound, size, wiped: d.wiped }); }
+  for (const [id, r] of Object.entries(d.lessons)) {
+    const l = lesson(id), newer = (r.m || 0) > (l.m || 0); if (r.done) l.done = true; if (r.quiz) l.quiz = true; if (r.at) l.at ||= r.at; l.step ||= r.step; l.seen = { ...r.seen, ...l.seen }; Object.assign(l.t, r.t);
+    l.c = newer ? { ...l.c, ...r.c } : { ...r.c, ...l.c }; l.note = (newer ? r.note ?? l.note : l.note ?? r.note) || ''; l.m = Math.max(l.m || 0, r.m || 0);
+  }
+  for (const [q, at] of Object.entries(d.cleared)) { state.cleared[q] = Math.max(state.cleared[q] || 0, at); if (state.review[q]?.due <= at) delete state.review[q]; }
+  for (const [q, r] of Object.entries(d.review)) if (!state.review[q] && !(state.cleared[q] >= r.due)) state.review[q] = r;
+  for (const [k, n] of Object.entries(d.days)) state.days[k] = Math.max(state.days[k] || 0, n);
+  const seen = new Set(state.exams.map(e => e.at)); state.exams = [...state.exams, ...d.exams.filter(e => e && !seen.has(e.at))].sort((a, b) => a.at - b.at).slice(-30);
+  state.play = { ...d.play, ...state.play }; state.badges = { ...d.badges, ...state.badges }; state.name ||= d.name; state.plan ||= d.plan; state.last ||= d.last;
+}
 
 /* نقل التقدّم برابط: مضغوط، بلا أكواد ولا ملاحظات حتى يتسع في رمز QR */
 const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());

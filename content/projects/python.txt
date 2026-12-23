@@ -1,0 +1,672 @@
+=== p-basics | 1 | دفتر المصروف | Expense notebook
+kind: py
+about: برنامج يسجّل ما تصرفه ويخبرك أين يذهب مالك. ¦ A program that records what you spend and tells you where your money goes.
+
+=== p-basics/1 | سجّل مصروفًا | Record an expense
+--- ar
+كل مصروف قاموس فيه `name` و`amount` و`kind`. اكتب `add` التي تضيف مصروفًا إلى القائمة.
+
+إذا كان المبلغ صفرًا أو سالبًا فلا تضف شيئًا. وفي الحالتين أرجع القائمة.
+--- en
+Every expense is a dictionary with `name`, `amount` and `kind`. Write `add`, which puts an expense into the list.
+
+If the amount is zero or negative, add nothing. Return the list in both cases.
+--- hint-ar
+اسأل أولًا `if amount > 0:` ثم `expenses.append({"name": name, ...})`.
+--- hint-en
+Ask `if amount > 0:` first, then `expenses.append({"name": name, ...})`.
+--- add
+def add(expenses, name, amount, kind):
+    ...
+--- tests
+add([], "Bread", 2, "food") => [{"name": "Bread", "amount": 2, "kind": "food"}]
+add([], "Gift", 0, "other") => []
+add([], "Gift", -5, "other") => []
+len(add(add([], "Bus", 1, "travel"), "Tea", 3, "food")) => 2
+--- solution
+def add(expenses, name, amount, kind):
+    if amount > 0:
+        expenses.append({"name": name, "amount": amount, "kind": kind})
+    return expenses
+
+=== p-basics/2 | احسب المجموع | Add it all up
+--- ar
+اكتب `total` التي ترجع مجموع كل المبالغ. القائمة الفارغة مجموعها `0`.
+
+كود الخطوة السابقة ما زال في الأعلى، والمشروع يكبر معك.
+--- en
+Write `total`, which returns the sum of all the amounts. An empty list adds up to `0`.
+
+The code from the previous step is still at the top. The project grows with you.
+--- hint-ar
+ابدأ بمتغير قيمته 0، وفي الحلقة أضف `item["amount"]`.
+--- hint-en
+Start with a variable at 0, and add `item["amount"]` in the loop.
+--- add
+def total(expenses):
+    ...
+--- tests
+total([]) => 0
+total([{"name": "Tea", "amount": 3, "kind": "food"}]) => 3
+total(add(add([], "Bus", 4, "travel"), "Tea", 3, "food")) => 7
+--- solution
+def total(expenses):
+    result = 0
+    for item in expenses:
+        result += item["amount"]
+    return result
+
+=== p-basics/3 | اجمع حسب النوع | Group by kind
+--- ar
+أين يذهب المال؟ اكتب `by_kind` التي ترجع قاموسًا: المفتاح هو النوع، والقيمة مجموع ما صُرف عليه.
+--- en
+Where does the money go? Write `by_kind`, which returns a dictionary: the key is the kind, and the value is the total spent on it.
+--- hint-ar
+`groups.get(kind, 0)` يعطي صفرًا عندما يكون النوع جديدًا.
+--- hint-en
+`groups.get(kind, 0)` gives zero when the kind is new.
+--- add
+def by_kind(expenses):
+    ...
+--- tests
+by_kind([]) => {}
+by_kind([{"name": "Tea", "amount": 3, "kind": "food"}]) => {"food": 3}
+by_kind([{"name": "Tea", "amount": 3, "kind": "food"}, {"name": "Bus", "amount": 4, "kind": "travel"}, {"name": "Rice", "amount": 5, "kind": "food"}]) => {"food": 8, "travel": 4}
+--- solution
+def by_kind(expenses):
+    groups = {}
+    for item in expenses:
+        kind = item["kind"]
+        groups[kind] = groups.get(kind, 0) + item["amount"]
+    return groups
+
+=== p-basics/4 | أكبر باب للصرف | Your biggest spending
+--- ar
+اكتب `biggest` التي ترجع اسم النوع الذي صرفت عليه أكثر. إذا لم توجد مصروفات فأرجع نصًا فارغًا `""`.
+
+استخدم `by_kind` التي كتبتها.
+--- en
+Write `biggest`, which returns the kind you spent the most on. If there are no expenses, return an empty string `""`.
+
+Use the `by_kind` you already wrote.
+--- hint-ar
+مرّ على `by_kind(expenses).items()`، واحفظ أفضل نوع وأعلى مبلغ حتى الآن.
+--- hint-en
+Loop over `by_kind(expenses).items()`, and keep the best kind and the highest amount so far.
+--- add
+def biggest(expenses):
+    ...
+--- tests
+biggest([]) => ""
+biggest([{"name": "Bus", "amount": 4, "kind": "travel"}]) => "travel"
+biggest([{"name": "Bus", "amount": 7, "kind": "travel"}, {"name": "Tea", "amount": 5, "kind": "food"}, {"name": "Rice", "amount": 5, "kind": "food"}]) => "food"
+--- solution
+def biggest(expenses):
+    best, highest = "", 0
+    for kind, amount in by_kind(expenses).items():
+        if amount > highest:
+            best, highest = kind, amount
+    return best
+
+=== p-basics/5 | التقرير | The report
+--- ar
+اجمع كل شيء في `report`. ترجع نصًا: سطر لكل نوع مثل `food: 8`، والأنواع مرتبة أبجديًا، وآخر سطر هو `Total: 12`.
+
+بعدها يكتمل برنامجك.
+--- en
+Bring it all together in `report`. It returns text: one line per kind, like `food: 8`, with the kinds in alphabetical order, and the last line is `Total: 12`.
+
+After this your program is complete.
+--- hint-ar
+اجمع الأسطر في قائمة، ثم `"\n".join(lines)`. و`sorted(groups)` يعطي المفاتيح مرتبة.
+--- hint-en
+Collect the lines in a list, then `"\n".join(lines)`. And `sorted(groups)` gives the keys in order.
+--- add
+def report(expenses):
+    ...
+--- tests
+report([]) => "Total: 0"
+report([{"name": "Tea", "amount": 3, "kind": "food"}]) => "food: 3\nTotal: 3"
+report([{"name": "Bus", "amount": 4, "kind": "travel"}, {"name": "Rice", "amount": 8, "kind": "food"}]) => "food: 8\ntravel: 4\nTotal: 12"
+--- solution
+def report(expenses):
+    groups = by_kind(expenses)
+    lines = []
+    for kind in sorted(groups):
+        lines.append(f"{kind}: {groups[kind]}")
+    lines.append(f"Total: {total(expenses)}")
+    return "\n".join(lines)
+
+=== p-python | 2 | نظام مكتبة | Library system
+kind: py
+about: كتب تُضاف وتُستعار، بأصناف وأخطاء خاصة ومولّد وتعبير نمطي. ¦ Books are added and borrowed, using classes, your own error, a generator and a regular expression.
+
+=== p-python/1 | الكتاب | The book
+--- ar
+اكتب الصنف `Book`. يأخذ `title` و`author`، ويبدأ وقيمة `borrowed` فيه `False`.
+
+وعند تحويله إلى نص يظهر هكذا: `Emma (Austen)`.
+--- en
+Write the class `Book`. It takes `title` and `author`, and starts with `borrowed` set to `False`.
+
+Turned into text, it looks like this: `Emma (Austen)`.
+--- hint-ar
+`__init__` يحفظ القيم في `self`، و`__str__` ترجع النص.
+--- hint-en
+`__init__` stores the values on `self`, and `__str__` returns the text.
+--- add
+class Book:
+    ...
+--- tests
+str(Book("Emma", "Austen")) => "Emma (Austen)"
+Book("Emma", "Austen").borrowed => False
+Book("Dune", "Herbert").author => "Herbert"
+--- solution
+class Book:
+    def __init__(self, title, author):
+        self.title = title
+        self.author = author
+        self.borrowed = False
+
+    def __str__(self):
+        return f"{self.title} ({self.author})"
+
+=== p-python/2 | المكتبة | The library
+--- ar
+اكتب الصنف `Library`:
+
+- `add(book)` تضيف كتابًا، وترجع المكتبة نفسها.
+- `len(library)` يعطي عدد الكتب.
+- `find(title)` ترجع الكتاب، أو `None`. لا فرق بين الحروف الكبيرة والصغيرة.
+--- en
+Write the class `Library`:
+
+- `add(book)` adds a book and returns the library itself.
+- `len(library)` gives the number of books.
+- `find(title)` returns the book, or `None`. Upper and lower case make no difference.
+--- hint-ar
+`len` تستدعي `__len__`. وللمقارنة حوّل الطرفين بـ `.lower()`.
+--- hint-en
+`len` calls `__len__`. To compare, turn both sides with `.lower()`.
+--- add
+class Library:
+    ...
+--- tests
+len(Library()) => 0
+len(Library().add(Book("Emma", "Austen")).add(Book("Dune", "Herbert"))) => 2
+Library().add(Book("Emma", "Austen")).find("emma").author => "Austen"
+Library().find("Emma") => None
+--- solution
+class Library:
+    def __init__(self):
+        self.books = []
+
+    def add(self, book):
+        self.books.append(book)
+        return self
+
+    def __len__(self):
+        return len(self.books)
+
+    def find(self, title):
+        for book in self.books:
+            if book.title.lower() == title.lower():
+                return book
+        return None
+
+=== p-python/3 | الاستعارة والأخطاء | Borrowing and errors
+--- ar
+اكتب خطأ خاصًا بك اسمه `BorrowError`، ثم الدالة `borrow(library, title)`:
+
+- إذا لم يوجد الكتاب ترمي `BorrowError("not found")`.
+- إذا كان مستعارًا ترمي `BorrowError("already borrowed")`.
+- وإلا تجعله مستعارًا وترجعه.
+
+`try_borrow` جاهزة، وتحوّل الخطأ إلى نص.
+--- en
+Write your own error, `BorrowError`, then the function `borrow(library, title)`:
+
+- if the book does not exist, raise `BorrowError("not found")`.
+- if it is already out, raise `BorrowError("already borrowed")`.
+- otherwise mark it as borrowed and return it.
+
+`try_borrow` is ready, and turns the error into text.
+--- hint-ar
+`class BorrowError(Exception): pass`، ثم `raise BorrowError("not found")`.
+--- hint-en
+`class BorrowError(Exception): pass`, then `raise BorrowError("not found")`.
+--- add
+class BorrowError(Exception):
+    pass
+
+
+def borrow(library, title):
+    ...
+
+
+def try_borrow(library, *titles):
+    try:
+        return [str(borrow(library, t)) for t in titles]
+    except BorrowError as e:
+        return str(e)
+--- tests
+try_borrow(Library().add(Book("Emma", "Austen")), "Emma") => ["Emma (Austen)"]
+try_borrow(Library().add(Book("Emma", "Austen")), "Emma", "Emma") => "already borrowed"
+try_borrow(Library(), "Emma") => "not found"
+borrow(Library().add(Book("Emma", "Austen")), "Emma").borrowed => True
+--- solution
+class BorrowError(Exception):
+    pass
+
+
+def borrow(library, title):
+    book = library.find(title)
+    if book is None:
+        raise BorrowError("not found")
+    if book.borrowed:
+        raise BorrowError("already borrowed")
+    book.borrowed = True
+    return book
+
+
+def try_borrow(library, *titles):
+    try:
+        return [str(borrow(library, t)) for t in titles]
+    except BorrowError as e:
+        return str(e)
+
+=== p-python/4 | ما المتاح الآن؟ | What is available?
+--- ar
+اكتب المولّد `available(library)`: يعطي عناوين الكتب غير المستعارة واحدًا واحدًا، بنفس ترتيب إضافتها.
+--- en
+Write the generator `available(library)`: it yields the titles of the books that are not out, one at a time, in the order they were added.
+--- hint-ar
+استخدم `yield book.title` بدل جمعها في قائمة.
+--- hint-en
+Use `yield book.title` instead of collecting them in a list.
+--- add
+def available(library):
+    ...
+--- tests
+list(available(Library())) => []
+list(available(Library().add(Book("Emma", "Austen")).add(Book("Dune", "Herbert")))) => ["Emma", "Dune"]
+(lambda lib: [borrow(lib, "Emma").title, list(available(lib))])(Library().add(Book("Emma", "Austen")).add(Book("Dune", "Herbert"))) => ["Emma", ["Dune"]]
+type(available(Library())).__name__ => "generator"
+--- solution
+def available(library):
+    for book in library.books:
+        if not book.borrowed:
+            yield book.title
+
+=== p-python/5 | حمّل من نص | Load from text
+--- ar
+القائمة عندنا نص، كل سطر `العنوان - المؤلف`. اكتب `load(text)` التي ترجع مكتبة فيها هذه الكتب. تجاهل كل سطر لا يناسب هذا الشكل، واحذف المسافات الزائدة.
+
+جرّب تعبيرًا نمطيًا فيه مجموعتان.
+--- en
+Our list is plain text, each line `Title - Author`. Write `load(text)`, which returns a library with those books. Skip any line that does not fit this shape, and drop extra spaces.
+
+Try a regular expression with two groups.
+--- hint-ar
+`re.fullmatch(r"\s*(.+?)\s+-\s+(.+?)\s*", line)` يعطي العنوان في `group(1)` والمؤلف في `group(2)`.
+--- hint-en
+`re.fullmatch(r"\s*(.+?)\s+-\s+(.+?)\s*", line)` gives the title in `group(1)` and the author in `group(2)`.
+--- add
+import re
+
+
+def load(text):
+    ...
+--- tests
+len(load("")) => 0
+[str(b) for b in load("Emma - Austen\nDune - Herbert").books] => ["Emma (Austen)", "Dune (Herbert)"]
+[str(b) for b in load("  Emma  -  Austen  \nno author here\n\nDune - Herbert").books] => ["Emma (Austen)", "Dune (Herbert)"]
+list(available(load("Emma - Austen"))) => ["Emma"]
+--- solution
+import re
+
+
+def load(text):
+    library = Library()
+    for line in text.split("\n"):
+        match = re.fullmatch(r"\s*(.+?)\s+-\s+(.+?)\s*", line)
+        if match:
+            library.add(Book(match.group(1), match.group(2)))
+    return library
+
+=== p-structures | 3 | اقتراح الكلمات | Word suggestions
+kind: py
+about: مثل لوحة مفاتيح الهاتف: تكتب أول الحروف فتظهر الكلمات الأكثر استخدامًا. ¦ Like a phone keyboard: type the first letters and the most used words appear.
+
+=== p-structures/1 | عدّ الكلمات | Count the words
+--- ar
+اكتب `count_words(text)` التي ترجع قاموسًا: كل كلمة بحروف صغيرة وعدد مرات ظهورها. الكلمات بينها مسافات فقط.
+
+هذا هو جدول التجزئة الذي سيخبرنا أي الكلمات أهم.
+--- en
+Write `count_words(text)`, which returns a dictionary: each word in lowercase and how many times it appears. Words are separated only by spaces.
+
+This is the hash table that will tell us which words matter most.
+--- hint-ar
+`text.lower().split()` يعطي الكلمات.
+--- hint-en
+`text.lower().split()` gives you the words.
+--- add
+def count_words(text):
+    ...
+--- tests
+count_words("") => {}
+count_words("The cat the dog") => {"the": 2, "cat": 1, "dog": 1}
+count_words("go go go") => {"go": 3}
+--- solution
+def count_words(text):
+    counts = {}
+    for word in text.lower().split():
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+
+=== p-structures/2 | شجرة الحروف | A tree of letters
+--- ar
+اكتب الصنف `Trie`. كل عقدة `Node` فيها `children` و`end`. تحتاج إلى:
+
+- `insert(word)` تضيف كلمة حرفًا حرفًا.
+- `node(prefix)` ترجع العقدة التي يصل إليها هذا البادئ، أو `None`.
+--- en
+Write the class `Trie`. Each `Node` has `children` and `end`. You need:
+
+- `insert(word)` adds a word letter by letter.
+- `node(prefix)` returns the node this prefix leads to, or `None`.
+--- hint-ar
+ابدأ من `self.root`، ولكل حرف انتقل إلى `children[letter]`. في الإضافة `setdefault(letter, Node())` ينشئ العقدة إذا لم توجد.
+--- hint-en
+Start at `self.root`, and for every letter move to `children[letter]`. When inserting, `setdefault(letter, Node())` creates the node if it is missing.
+--- add
+class Node:
+    def __init__(self):
+        self.children = {}
+        self.end = False
+
+
+class Trie:
+    def __init__(self, words=()):
+        self.root = Node()
+        for word in words:
+            self.insert(word)
+
+    def insert(self, word):
+        ...
+
+    def node(self, prefix):
+        ...
+--- tests
+Trie(["car"]).node("ca").end => False
+Trie(["car"]).node("car").end => True
+Trie(["car"]).node("dog") => None
+sorted(Trie(["car", "cat"]).node("ca").children) => ["r", "t"]
+--- solution
+class Node:
+    def __init__(self):
+        self.children = {}
+        self.end = False
+
+
+class Trie:
+    def __init__(self, words=()):
+        self.root = Node()
+        for word in words:
+            self.insert(word)
+
+    def insert(self, word):
+        node = self.root
+        for letter in word:
+            node = node.children.setdefault(letter, Node())
+        node.end = True
+
+    def node(self, prefix):
+        node = self.root
+        for letter in prefix:
+            node = node.children.get(letter)
+            if node is None:
+                return None
+        return node
+
+=== p-structures/3 | كل ما يبدأ بـ | Everything that starts with
+--- ar
+اكتب `starting_with(trie, prefix)` التي ترجع كل الكلمات التي تبدأ بهذه الحروف، مرتبة أبجديًا.
+
+انزل إلى عقدة البادئ أولًا، ثم اجمع الكلمات تحتها بالاستدعاء الذاتي.
+--- en
+Write `starting_with(trie, prefix)`, which returns every word that begins with these letters, in alphabetical order.
+
+Go down to the node of the prefix first, then collect the words below it with recursion.
+--- hint-ar
+دالة داخلية `walk(node, word)`: إذا كانت `node.end` أضف `word`، ثم لكل حرف في `sorted(node.children)` استدعِ `walk` مع `word + letter`.
+--- hint-en
+An inner function `walk(node, word)`: if `node.end`, add `word`, then for each letter in `sorted(node.children)` call `walk` with `word + letter`.
+--- add
+def starting_with(trie, prefix):
+    ...
+--- tests
+starting_with(Trie(["car", "cat", "dog"]), "ca") => ["car", "cat"]
+starting_with(Trie(["care", "car"]), "car") => ["car", "care"]
+starting_with(Trie(["car"]), "x") => []
+starting_with(Trie(["b", "a"]), "") => ["a", "b"]
+--- solution
+def starting_with(trie, prefix):
+    found = []
+
+    def walk(node, word):
+        if node.end:
+            found.append(word)
+        for letter in sorted(node.children):
+            walk(node.children[letter], word + letter)
+
+    start = trie.node(prefix)
+    if start is not None:
+        walk(start, prefix)
+    return found
+
+=== p-structures/4 | الأهم أولًا | The best ones first
+--- ar
+اكتب `suggest(text, prefix, k)`، وهي البرنامج كاملًا: تعلّم الكلمات من `text`، ثم أرجع أفضل `k` كلمات تبدأ بـ `prefix`.
+
+الأكثر ظهورًا أولًا، وعند التساوي بالترتيب الأبجدي.
+--- en
+Write `suggest(text, prefix, k)`, the whole program: learn the words from `text`, then return the best `k` words that begin with `prefix`.
+
+The most frequent come first, and ties go in alphabetical order.
+--- hint-ar
+`heapq.nsmallest(k, words, key=lambda w: (-counts[w], w))` يعطي أفضل `k` دون ترتيب الكل.
+--- hint-en
+`heapq.nsmallest(k, words, key=lambda w: (-counts[w], w))` gives the best `k` without sorting everything.
+--- add
+import heapq
+
+
+def suggest(text, prefix, k=3):
+    ...
+--- tests
+suggest("car cat cat dog", "ca") => ["cat", "car"]
+suggest("cb ca cc cd", "c", 2) => ["ca", "cb"]
+suggest("The then the there then the", "th", 2) => ["the", "then"]
+suggest("dog", "x") => []
+--- solution
+import heapq
+
+
+def suggest(text, prefix, k=3):
+    counts = count_words(text)
+    words = starting_with(Trie(counts), prefix)
+    return heapq.nsmallest(k, words, key=lambda w: (-counts[w], w))
+
+=== p-algorithms | 4 | مخطط الرحلات | Trip planner
+kind: py
+about: خريطة مدن وطرق، وبرنامج يجد أقصر رحلة بينها كما تفعل تطبيقات الخرائط. ¦ A map of cities and roads, and a program that finds the shortest trip, the way map apps do.
+
+=== p-algorithms/1 | ابنِ الخريطة | Build the map
+--- ar
+الطرق قائمة مثل `("Amman", "Salt", 30)`. اكتب `build(roads)` التي ترجع قاموسًا: لكل مدينة قاموس بجاراتها والمسافة إليها.
+
+كل طريق يُستخدم في الاتجاهين.
+--- en
+The roads are a list like `("Amman", "Salt", 30)`. Write `build(roads)`, which returns a dictionary: for each city, a dictionary of its neighbours and the distance to them.
+
+Every road works in both directions.
+--- hint-ar
+`graph.setdefault(a, {})[b] = km`، ثم العكس من `b` إلى `a`.
+--- hint-en
+`graph.setdefault(a, {})[b] = km`, then the reverse from `b` to `a`.
+--- add
+def build(roads):
+    ...
+--- tests
+build([]) => {}
+build([("A", "B", 5)]) => {"A": {"B": 5}, "B": {"A": 5}}
+build([("A", "B", 5), ("B", "C", 2)])["B"] => {"A": 5, "C": 2}
+--- solution
+def build(roads):
+    graph = {}
+    for a, b, km in roads:
+        graph.setdefault(a, {})[b] = km
+        graph.setdefault(b, {})[a] = km
+    return graph
+
+=== p-algorithms/2 | إلى أين أستطيع الوصول؟ | Where can I get to?
+--- ar
+اكتب `reachable(graph, start)` التي ترجع كل المدن التي يمكن الوصول إليها، ومعها مدينة البداية، مرتبة أبجديًا.
+--- en
+Write `reachable(graph, start)`, which returns every city you can get to, including the start, in alphabetical order.
+--- hint-ar
+BFS: طابور فيه `start`، ومجموعة `seen`. أضف كل جارة لم تُر من قبل.
+--- hint-en
+BFS: a queue with `start` in it, and a set called `seen`. Add every neighbour you have not seen yet.
+--- add
+from collections import deque
+
+
+def reachable(graph, start):
+    ...
+--- tests
+reachable(build([("A", "B", 1), ("B", "C", 1), ("X", "Y", 1)]), "A") => ["A", "B", "C"]
+reachable(build([("A", "B", 1), ("X", "Y", 1)]), "Y") => ["X", "Y"]
+reachable({"A": {}}, "A") => ["A"]
+--- solution
+from collections import deque
+
+
+def reachable(graph, start):
+    seen = {start}
+    queue = deque([start])
+    while queue:
+        for city in graph[queue.popleft()]:
+            if city not in seen:
+                seen.add(city)
+                queue.append(city)
+    return sorted(seen)
+
+=== p-algorithms/3 | أقل عدد من المحطات | The fewest stops
+--- ar
+اكتب `fewest_stops(graph, start, end)` التي ترجع قائمة المدن في الطريق الذي يمر بأقل عدد منها. وإذا لم يوجد طريق فأرجع `[]`.
+
+احفظ لكل مدينة المدينة التي جئت منها، ثم ارجع من النهاية إلى البداية.
+--- en
+Write `fewest_stops(graph, start, end)`, which returns the list of cities on the route that passes through the fewest. If there is no route, return `[]`.
+
+For every city remember the one you came from, then walk back from the end to the start.
+--- hint-ar
+`came = {start: None}` يعمل عمل `seen` أيضًا. بعد BFS: ما دامت `city` ليست `None` أضفها، وانتقل إلى `came[city]`، ثم اعكس القائمة.
+--- hint-en
+`came = {start: None}` also does the job of `seen`. After the BFS: while `city` is not `None`, add it and move to `came[city]`, then reverse the list.
+--- add
+def fewest_stops(graph, start, end):
+    ...
+--- tests
+fewest_stops(build([("A", "B", 1), ("B", "C", 1), ("A", "C", 9)]), "A", "C") => ["A", "C"]
+fewest_stops(build([("A", "B", 1), ("B", "C", 1), ("C", "D", 1)]), "A", "D") => ["A", "B", "C", "D"]
+fewest_stops(build([("A", "B", 1), ("X", "Y", 1)]), "A", "Y") => []
+fewest_stops(build([("A", "B", 1)]), "A", "A") => ["A"]
+--- solution
+def fewest_stops(graph, start, end):
+    came = {start: None}
+    queue = deque([start])
+    while queue:
+        here = queue.popleft()
+        for city in graph[here]:
+            if city not in came:
+                came[city] = here
+                queue.append(city)
+    if end not in came:
+        return []
+    route, city = [], end
+    while city is not None:
+        route.append(city)
+        city = came[city]
+    return route[::-1]
+
+=== p-algorithms/4 | أقصر مسافة | The shortest distance
+--- ar
+أقل المحطات ليس أقصر طريق دائمًا. اكتب `shortest(graph, start, end)` بخوارزمية Dijkstra. ترجع `(km, route)`، أو `None` إذا لم يوجد طريق.
+--- en
+The fewest stops is not always the shortest way. Write `shortest(graph, start, end)` with Dijkstra's algorithm. It returns `(km, route)`, or `None` if there is no route.
+--- hint-ar
+ضع في الكومة `(km, city, route)`. أول مرة تخرج فيها `end` من الكومة هي الجواب.
+--- hint-en
+Put `(km, city, route)` in the heap. The first time `end` comes out of the heap, you have the answer.
+--- add
+import heapq
+
+
+def shortest(graph, start, end):
+    ...
+--- tests
+shortest(build([("A", "B", 1), ("B", "C", 1), ("A", "C", 9)]), "A", "C") => (2, ["A", "B", "C"])
+shortest(build([("A", "B", 7), ("A", "C", 3), ("C", "B", 2), ("B", "D", 1), ("C", "D", 8)]), "A", "D") => (6, ["A", "C", "B", "D"])
+shortest(build([("A", "B", 1), ("X", "Y", 1)]), "A", "X") => None
+shortest(build([("A", "B", 1)]), "B", "B") => (0, ["B"])
+--- solution
+import heapq
+
+
+def shortest(graph, start, end):
+    heap, done = [(0, start, [start])], set()
+    while heap:
+        km, here, route = heapq.heappop(heap)
+        if here == end:
+            return km, route
+        if here in done:
+            continue
+        done.add(here)
+        for city, more in graph[here].items():
+            if city not in done:
+                heapq.heappush(heap, (km + more, city, route + [city]))
+    return None
+
+=== p-algorithms/5 | خطة الرحلة | The trip plan
+--- ar
+اجمع كل شيء في `plan(roads, start, end)` التي ترجع نصًا يفهمه أي شخص:
+
+- `A > B > C (2 km)` إذا وُجد طريق.
+- `No road from A to X` إذا لم يوجد.
+--- en
+Bring it all together in `plan(roads, start, end)`, which returns text anyone can read:
+
+- `A > B > C (2 km)` if there is a route.
+- `No road from A to X` if there is not.
+--- hint-ar
+استدعِ `shortest(build(roads), start, end)`، وافحص `None` أولًا. ثم `" > ".join(route)`.
+--- hint-en
+Call `shortest(build(roads), start, end)`, and check for `None` first. Then `" > ".join(route)`.
+--- add
+def plan(roads, start, end):
+    ...
+--- tests
+plan([("A", "B", 1), ("B", "C", 1), ("A", "C", 9)], "A", "C") => "A > B > C (2 km)"
+plan([("A", "B", 1), ("X", "Y", 1)], "A", "X") => "No road from A to X"
+plan([("Amman", "Salt", 30), ("Salt", "Jerash", 40), ("Amman", "Jerash", 50)], "Amman", "Jerash") => "Amman > Jerash (50 km)"
+--- solution
+def plan(roads, start, end):
+    result = shortest(build(roads), start, end)
+    if result is None:
+        return f"No road from {start} to {end}"
+    km, route = result
+    return f"{' > '.join(route)} ({km} km)"

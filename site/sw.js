@@ -2,7 +2,9 @@
 // المكتبات في vendor لا تتغير، فتُقرأ من المخزن مباشرة.
 const BOX = 'khatwa-2';
 const keep = (e, key, res) => { if (res.ok && res.type === 'basic') { const copy = res.clone(); e.waitUntil(caches.open(BOX).then(c => c.put(key, copy)).catch(() => {})); } return res; };
-const get = async r => { try { return await fetch(r); } catch (x) { if (!navigator.onLine) throw x; await new Promise(f => setTimeout(f, 250)); return fetch(r); } };
+const get = async r => { for (const wait of [250, 1000, 0]) try { return await fetch(r); } catch (x) { if (!wait || !navigator.onLine) throw x; await new Promise(f => setTimeout(f, wait)); } };
+/** المخزن قد يتعثر عندما يكون القرص مشغولًا. عندها نكمل من الشبكة. */
+const find = key => caches.match(key).catch(() => undefined);
 const bare = u => { const x = new URL(u); x.search = ''; x.hash = ''; return x.href; };
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('khatwa-') && k !== BOX) await caches.delete(k); await clients.claim(); })()));
@@ -10,8 +12,8 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin || r.headers.has('range')) return;
   const key = bare(r.url);
   e.respondWith((async () => {
-    if (u.pathname.includes('/vendor/')) { const hit = await caches.match(key); return hit || keep(e, key, await get(r)); }
-    try { return keep(e, key, await get(r)); } catch (x) { const hit = await caches.match(key); if (hit) return hit; throw x; }
+    if (u.pathname.includes('/vendor/')) { return await find(key) || keep(e, key, await get(r)); }
+    try { return keep(e, key, await get(r)); } catch (x) { const hit = await find(key); if (hit) return hit; throw x; }
   })());
 });
 self.addEventListener('message', async e => {

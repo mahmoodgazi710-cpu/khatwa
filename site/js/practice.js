@@ -4,6 +4,8 @@ import { explainError, runPy, testPy, tracePy, warmUp } from './run/py.js';
 import { runJs } from './run/js.js';
 import { checkSql, runSql } from './run/sql.js';
 import { Git } from './run/git.js';
+import { canRun, runNative } from './run/native.js';
+import { late, progress, shown, sizeNote } from './run/any.js';
 import { svgOf } from './viz/scene.js';
 import { traceFrames } from './viz/index.js';
 import { player } from './player.js';
@@ -15,7 +17,7 @@ const JS_HELP = {
   SyntaxError: t('الكتابة غير صحيحة. راجع الأقواس والفواصل.', 'The syntax is not valid. Check brackets and commas.'), ReferenceError: t('اسم غير معروف. راجع الإملاء أو عرّف المتغير أولًا.', 'Unknown name. Check the spelling or define the variable first.'),
   TypeError: t('نوع القيمة لا يناسب هذه العملية، أو القيمة undefined.', 'The value has the wrong type for this operation, or it is undefined.'), RangeError: t('قيمة خارج الحد، وغالبًا استدعاء ذاتي لا يتوقف.', 'A value is out of range, often recursion that never stops.'),
 };
-export const errorBox = (e, js) => { const x = js ? { type: e.type, help: JS_HELP[e.type] || '', msg: e.msg } : explainError(e); return `<div class="note bad"><b>${ui('bug')}${esc([x.where, x.type].filter(Boolean).join(' · '))}</b><p>${esc(x.help)}</p><pre dir="ltr">${esc(x.msg)}</pre></div>`; };
+export const errorBox = (e, js) => { const x = 'help' in e ? e : js ? { type: e.type, help: JS_HELP[e.type] || '', msg: e.msg } : explainError(e); return `<div class="note bad"><b>${ui('bug')}${esc([x.where, x.type].filter(Boolean).join(' · '))}</b><p>${esc(x.help)}</p><pre dir="ltr">${esc(x.msg)}</pre></div>`; };
 const count = n => EN ? `${n} ${n === 1 ? 'row' : 'rows'}` : `عدد الصفوف: ${n}`;
 export const table = r => r.cols.length ? `<div class="scroll"><table dir="ltr"><thead><tr>${r.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.slice(0, 50).map(w => `<tr>${w.map(v => `<td>${v === null ? 'NULL' : esc(typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(2) : v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="quiet">${count(r.rows.length)}</p>` : `<p class="quiet">${t('نُفّذ الأمر، ولا توجد صفوف لعرضها.', 'Done. There are no rows to show.')}</p>`;
 const checks = list => `<ul class="checks">${list.map(([s, ok, more = ''], i) => `<li class="${ok ? 'ok' : 'no'}" style="--i:${i}">${ui(ok ? 'check' : 'x')}<div><b>${ok ? t('صحيح', 'Correct') : t('ليس بعد', 'Not yet')}</b> <span>${s}</span>${more}</div></li>`).join('')}</ul>`;
@@ -37,7 +39,7 @@ export function practice(host, x, onSolved) {
   };
   const out = () => $('.result', host), put = h => { if (!gone) out().innerHTML = h; };
   const make = (lang, onRun) => {
-    const ed = editor($('.ed', host), { value: mem.c[x.n] ?? x.starter, lang, label: t('اكتب الكود هنا', 'Write your code here'), onRun, onChange: v => { mem.c[x.n] = v; save(); } });
+    const ed = editor($('.ed', host), { value: mem.c[x.n] ?? x.starter, lang, label: t('اكتب الكود هنا', 'Write your code here'), onRun, onChange: v => { mem.c[x.n] = v; mem.m = Date.now(); save(); } });
     $('.again', host).onclick = () => { ed.value = x.starter; delete mem.c[x.n]; save(); out().innerHTML = ''; }; return ed;
   };
   const again = btn('again', 'rotate-ccw', t('من جديد', 'Reset')), check = btn('main-btn check', 'check', t('افحص الحل', 'Check')), run = btn('run', 'play', t('شغّل', 'Run'));
@@ -45,7 +47,7 @@ export function practice(host, x, onSolved) {
   /** يمنع التشغيل المزدوج ويعرض الانتظار والأعطال. */
   const guarded = () => { let busy = false; return fn => async () => {
     if (busy) return; busy = true; $$('.actions button', host).forEach(b => b.disabled = true);
-    const slow = setTimeout(() => put(waitMsg), 350);
+    const slow = x.kind === 'py' && setTimeout(() => put(waitMsg), 350);
     try { await fn(); } catch (e) { put(crash(e)); }
     clearTimeout(slow); busy = false; if (!gone) $$('.actions button', host).forEach(b => b.disabled = false);
   }; };
@@ -75,6 +77,20 @@ export function practice(host, x, onSolved) {
       const test = guard(async () => { const r = await runJs(ed.value, x.tests); if (r.error) return put(errorBox(r.error, true)); put(rowsOf(r.rows, help) + (r.out ? screen(r.out) : '')); if (r.rows.length && r.rows.every(q => q.ok)) win(); });
       const ed = make('js', test); $('.check', host).onclick = test;
       $('.run', host).onclick = guard(async () => { const r = await runJs(ed.value); put(screen(r.out) + (r.error ? errorBox(r.error, true) : '')); });
+    },
+    /* برنامج كامل بـ Java أو C++ أو C: يُفحص بما يطبعه */
+    code() {
+      const list = x.tests.split('\n').map(s => { const i = s.indexOf(' => '), k = s.slice(0, i); return { name: k, in: k === 'out' ? '' : k.slice(3).replace(/\|/g, '\n'), want: s.slice(i + 4).replace(/\|/g, '\n') }; }), feed = list[0].in;
+      shell(`<div class="ed"></div>${feed ? `<label class="stdin" for="stdin">${t('الإدخال عند التجربة، كل قيمة في سطر', 'Input when you press Run, one value per line')}<textarea id="stdin" dir="ltr" rows="2">${esc(feed)}</textarea></label>` : ''}`, check + run + again + '<span class="quiet size"></span>');
+      sizeNote($('.size', host), x.lang); const guard = guarded(), tell = () => { $('.size', host).textContent = ''; return progress(x.lang, put); };
+      const test = guard(async () => {
+        const rows = [], step = tell();
+        for (const q of list) { let r; try { r = await runNative(x.lang, ed.value, q.in, step); } catch (e) { return put(late(e)); } if (r.error && (!rows.length || r.error.where)) return put(shown(r)); const got = r.out.replace(/[ \t]+$/gm, '').trimEnd(); rows.push({ ...q, got, ok: !r.error && got === q.want, error: r.error }); }
+        put(rowsOf(rows, e => e.help)); if (rows.every(q => q.ok) && !gone) win();
+      });
+      const ed = make(x.lang, test); $('.check', host).onclick = test;
+      $('.run', host).onclick = guard(async () => { try { put(shown(await runNative(x.lang, ed.value, $('#stdin', host)?.value ?? '', tell()))); } catch (e) { put(late(e)); } });
+      if (!canRun(x.lang)) $$('.check, .run', host).forEach(b => { b.disabled = true; });
     },
     sql() {
       shell('<div class="ed"></div>', check + run + btn('tables', 'database', t('اعرض الجداول', 'Show the tables')) + again); const guard = guarded();
@@ -111,7 +127,7 @@ export function practice(host, x, onSolved) {
     },
     output() {
       shell(`${codeBlock(x.show, x.lang)}<label class="guess" for="guess">${t('ماذا سيظهر على الشاشة؟ كل سطر كما هو.', 'What will appear on the screen? Write each line exactly.')}<textarea id="guess" dir="ltr" rows="${Math.min(8, x.answer.split('\n').length + 1)}" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>`, check);
-      const ta = $('#guess', host), norm = s => s.replace(/\r/g, '').split('\n').map(r => r.trimEnd()).join('\n').trim(); ta.value = mem.c[x.n] ?? ''; ta.oninput = () => { mem.c[x.n] = ta.value; save(); };
+      const ta = $('#guess', host), norm = s => s.replace(/\r/g, '').split('\n').map(r => r.trimEnd()).join('\n').trim(); ta.value = mem.c[x.n] ?? ''; ta.oninput = () => { mem.c[x.n] = ta.value; mem.m = Date.now(); save(); };
       $('.check', host).onclick = () => {
         const mine = norm(ta.value).split('\n'), want = norm(x.answer).split('\n'), ok = mine.join('\n') === want.join('\n'), bad = want.findIndex((w, i) => w !== mine[i]);
         put(checks([[ok ? t('هذا هو الناتج بالضبط.', 'That is exactly the output.') : bad < 0 ? t('الأسطر الأولى صحيحة، لكن عندك أسطر زائدة.', 'The first lines are right, but you have extra lines.') : t(`أول سطر مختلف هو السطر ${bad + 1}. تتبّع الكود مرة أخرى.`, `The first difference is on line ${bad + 1}. Trace the code again.`), ok]])); if (ok) win();

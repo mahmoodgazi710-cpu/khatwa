@@ -11,3 +11,14 @@ IBM Plex Sans Arabic / Mono OFL-1.1    (fonts/LICENSE-IBM-Plex)
 
 qrcode-generator 1.4.4      MIT        Kazuhiko Arase   (qr/qrcode.js)
 Lucide icons 0.460.0        ISC        https://lucide.dev   (js/ui-icons.js)
+
+مترجمات C وC++ وJava (تنزل عند أول تشغيل فقط):
+
+LLVM, Clang, LLD, libc++ 22   Apache-2.0 with LLVM exceptions   https://llvm.org
+wasi-libc                     Apache-2.0 / MIT                  https://github.com/WebAssembly/wasi-libc
+@yowasp/clang 22.0.0          ISC   Catherine (whitequark)      https://github.com/YoWASP/clang        (clang/)
+TeaVM                         Apache-2.0   Alexey Andreev       https://teavm.org
+javac من OpenJDK              GPL-2.0 with Classpath Exception  https://openjdk.org                    (java/compiler.wasm)
+  المصدر الكامل لما في java/: https://github.com/konsoletyper/teavm-javac وhttps://github.com/openjdk/jdk
+  نص الرخصة: https://openjdk.org/legal/gplv2+ce.html
+الملفات مضغوطة بـ gzip، وحُذفت من ملفات clang ترويسات المعالجات الأخرى. الطريقة في tools/compilers.py.

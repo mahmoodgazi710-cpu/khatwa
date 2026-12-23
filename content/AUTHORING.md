@@ -52,6 +52,7 @@ kind: py
 - **js**: same, JavaScript. `solve(3) => 9`, compared by JSON; tests may use `await`: `await solve(2) => 4`. `out => a|b` compares console.log lines.
 - **sql**: `starter`, `solution` (one SELECT on `site/content/school.sql`). For INSERT/UPDATE/CREATE exercises add header `verify: SELECT ... ORDER BY ...`: both solutions run on a fresh copy, then the verify query's rows are compared.
 - **output**: `show` (code, any `lang:` header) and `answer` (exact printed output, one line per line). The student predicts the output. No hint needed. Python answers are verified by the build; for Java/C/C++/JS work it out twice.
+- **code**: a complete Java, C++ or C program (`lang` comes from the lesson). `starter`, `tests`, `solution`. Tests are only `in 4|5 => 20` or `out => a|b`: input lines, then the exact printed lines. Java reads with `Scanner`. C++ has no exceptions here. Checked by `tools/check_browser.py`.
 - **order**: `order` = the correct lines; the student gets them shuffled. 6-10 lines, only one sensible order. No hint. Needs `lang:`.
 - **git**: `check:` header = mode name in `site/js/run/git.js`, `solution` = commands.
 - **web**: `starter`, `solution` = full HTML; `checks` lines `description :: JS expression that is true`, run in order in the page. In exercises write the description as `عربي ¦ English`.
@@ -70,6 +71,10 @@ use: أين يُستخدم هذا فعلًا، جملة واحدة محددة ¦
 ! ... ¦ ...
 ```
 Separator is ` ¦ ` (space, U+00A6, space). Text that is only code/numbers can be written once without it. Exactly 3 takeaways, at least 3 questions that are new (not in the lesson) and test understanding: predict output, choose a structure, find the bug. Right answer position must vary; wrong answers plausible and similar in length.
+
+## Stage projects: `content/projects/*.txt`
+One per stage, 4 or 5 steps. First block: `=== p-id | stage | العنوان | Title` with `kind:` (py, js or web), `lang:`, `about: عربي ¦ English`. Then one block per step: `=== p-id/1 | عنوان | Title` with `ar`, `en`, `hint-ar`, `hint-en`, `tests`, `solution`, and `add` (what the student gets).
+Each step's code is put **after** the student's code from the previous step, so every step must add only new top-level functions or classes. For `web`, `solution` is the whole page and there is no `add`; step 1 has a `starter`.
 
 ## 4. Visualisations: `site/js/viz/*.js`
 Read `scene.js`, then a few entries of `arrays.js` and `graphs.js` as models. A viz: `{ title: t('ar','en'), group: 'sort', lesson: 'id', code?: '...', params: [{key,label:t(..),type:'nums'|'num'|'text'|'bool'|'node',def,max?}], *make(values) { yield frame } }` with `import { t } from '../lang.js'`.

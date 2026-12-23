@@ -82,14 +82,14 @@ def sql(code, verify=None):
 def check_task(name, x):
     """يفحص تمرينًا واحدًا (تمرين الدرس أو تمرينًا إضافيًا)."""
     bad, kind = [], x.get("kind", "py")
-    if kind not in ("py", "sql", "git", "web", "order", "js", "output"): return [f"نوع غير معروف {kind}"]
-    need = {"py": ("starter", "tests", "solution"), "js": ("starter", "tests", "solution"), "sql": ("starter", "solution"), "git": ("check", "solution"), "web": ("starter", "checks", "solution"), "order": ("order",), "output": ("show", "answer")}[kind]
+    if kind not in ("py", "sql", "git", "web", "order", "js", "output", "code"): return [f"نوع غير معروف {kind}"]
+    need = {"py": ("starter", "tests", "solution"), "js": ("starter", "tests", "solution"), "code": ("starter", "tests", "solution"), "sql": ("starter", "solution"), "git": ("check", "solution"), "web": ("starter", "checks", "solution"), "order": ("order",), "output": ("show", "answer")}[kind]
     miss = [k for k in need if not x.get(k)]
     if miss: return [f"ناقص {miss}"]
     if kind == "py":
         bad += ["الحل فشل: " + b for b in run_tests(x["solution"], x["tests"])]
         if not run_tests(x["starter"], x["tests"], 200_000): bad.append("كود البداية ينجح دون حل")
-    if kind == "js" and any(" => " not in t for t in x["tests"].split("\n")): bad.append("سطر فحص بلا =>")
+    if kind in ("js", "code") and any(" => " not in t for t in x["tests"].split("\n")): bad.append("سطر فحص بلا =>")
     if kind == "sql":
         v = x.get("verify")
         try:
@@ -167,8 +167,31 @@ def load():
                 if ARABIC.search(s) and (s.count(QUIZ_SPLIT) != 1 or ARABIC.search(split(s, "en"))): bad.append(f"extras {i}: يحتاج عربي ¦ English: {s}")
     return ar, en, ex, extra, bad
 
-def bundle(lang, plan, ar, en, ex, extra, traces):
-    lessons = []
+def projects():
+    """مشروع لكل مرحلة. كود كل خطوة = حل الخطوات السابقة + ما تضيفه الخطوة، إلا الويب فكل خطوة صفحة كاملة."""
+    out, bad = [], []
+    for f in sorted((SRC / "projects").glob("*.txt")):
+        for b in blocks(f):
+            i = b["head"][0]
+            if "/" not in i:
+                out.append({"id": i, "stage": int(b["head"][1]) - 1, "title": b["head"][2:4], "about": b["about"], "kind": b["kind"], "lang": b.get("lang", "python"), "steps": []}); continue
+            p = out[-1]; prev = p["steps"][-1]["solution"] if p["steps"] else ""; web = p["kind"] == "web"; join = lambda s: f"{prev}\n\n\n{s}" if prev else s
+            miss = [k for k in ("ar", "en", "hint-ar", "hint-en", "solution", "checks" if web else "tests") if not b.get(k)]
+            if miss or i != f"{p['id']}/{len(p['steps']) + 1}": bad.append(f"{i}: ناقص {miss} أو رقم الخطوة خاطئ"); continue
+            step = {"kind": p["kind"], "lang": p["lang"], "title": b["head"][1:3], "ar": b["ar"], "en": b["en"], "hint": [b["hint-ar"], b["hint-en"]], "add": b.get("add", ""), "starter": b.get("starter", prev) if web else join(b.get("add", "")), "solution": b["solution"] if web else join(b["solution"]), **({"checks": b["checks"]} if web else {"tests": b["tests"]})}
+            if ARABIC.search(b["en"] + b["hint-en"] + b["head"][2] + step["starter"] + step["solution"]): bad.append(f"{i}: عربي في النص الإنجليزي أو الكود")
+            p["steps"].append(step)
+    return sorted(out, key=lambda p: p["stage"]), bad
+
+def steady(x, key=""):
+    """علامتا ++ تقفزان إلى الجهة الأخرى داخل النص العربي. علامة اتجاه غير مرئية بعدهما تثبّتهما، خارج الكود فقط."""
+    if isinstance(x, dict): return {k: steady(v, k) for k, v in x.items()}
+    if isinstance(x, list): return [steady(v, key) for v in x]
+    if not isinstance(x, str) or key in ("code", "starter", "tests", "solution", "order", "checks", "check", "verify", "show", "answer", "add", "id", "lang", "kind"): return x
+    return "".join(p if n % 2 else p.replace("C++", "C++\u200e") for n, p in enumerate(re.split(r"(`[^`]*`)", x)))
+
+def bundle(lang, plan, ar, en, ex, extra, traces, pro):
+    lessons, k = [], 0 if lang == "ar" else 1
     for s, st in enumerate(plan):
         for u, un in enumerate(st["units"]):
             for i in un["lessons"]:
@@ -177,18 +200,19 @@ def bundle(lang, plan, ar, en, ex, extra, traces):
                 qs = [{"q": q["q"], "o": q["o"], "r": q["r"], "w": q["w"]} for q in questions(g["quiz"])]
                 qs += [{"q": split(q["q"], lang), "o": [split(o, lang) for o in q["o"]], "r": q["r"], "w": split(q["w"], lang)} for q in questions(body)]
                 keep = ("kind", "lang", "starter", "tests", "solution", "order", "checks", "check", "verify", "show", "answer")
-                tasks = [{"level": int(l["head"][3]), "title": "", "task": g["task"], "hint": g.get("hint", ""), **{k: g[k] for k in keep if k in g}}]
+                tasks = [{"level": int(l["head"][3]), "title": "", "task": g["task"], "hint": g.get("hint", ""), **{q: g[q] for q in keep if q in g}}]
                 for n in range(2, 7):
                     t = ex.get(f"{i}/{n}")
-                    if t: tasks.append({"level": int(t["head"][1]), "title": t["head"][2 if lang == "ar" else 3], "task": t[lang], "hint": t.get("hint-" + lang, ""), "lang": l.get("lang", "python"), **{k: t[k] for k in keep if k in t}})
+                    if t: tasks.append({"level": int(t["head"][1]), "title": t["head"][2 if lang == "ar" else 3], "task": t[lang], "hint": t.get("hint-" + lang, ""), "lang": l.get("lang", "python"), **{q: t[q] for q in keep if q in t}})
                 lessons.append({"id": i, "stage": s, "unit": u, "title": (e if lang == "en" else l)["head"][1] if lang == "ar" or e else l["head"][1], "min": int(l["head"][2]), "level": int(l["head"][3]), "goal": g["goal"], "viz": l.get("viz"), "lang": l.get("lang", "python"), "idea": g["idea"], "code": g["code"], "tip": g["tip"], "use": split(x["use"], lang) if x.get("use") else "", "points": [split(r[2:], lang) for r in body.split("\n") if r.startswith("* ")], "tasks": tasks, "quiz": qs, **({"trace": traces[i]} if i in traces else {})})
-    return {"stages": [{"id": st["id"], "tone": st["tone"], "title": st[lang][0], "about": st[lang][1], "units": [un[lang] for un in st["units"]]} for st in plan], "lessons": lessons}
+    return {"stages": [{"id": st["id"], "tone": st["tone"], "title": st[lang][0], "about": st[lang][1], "units": [un[lang] for un in st["units"]]} for st in plan], "lessons": lessons, "projects": [{"id": p["id"], "stage": p["stage"], "title": p["title"][k], "about": split(p["about"], lang), "steps": [{**{q: s[q] for q in ("kind", "lang", "starter", "solution", "tests", "checks") if q in s}, "add": s["add"], "title": s["title"][k], "task": s[lang], "hint": s["hint"][k]} for s in p["steps"]]} for p in pro]}
 
 if __name__ == "__main__":
     args = sys.argv[1:]; part = args[1] if args[:1] == ["--part"] else None; only = set() if part else set(args)
-    plan = json.loads((SRC / "plan.json").read_text("utf-8")); ar, en, ex, extra, bad = load()
+    plan = json.loads((SRC / "plan.json").read_text("utf-8")); ar, en, ex, extra, bad = load(); pro, more = projects(); bad += more
     mine = lambda i, b: (not part or b["file"] == part) and (not only or i.split("/")[0] in only)
     jobs = [(i, "lesson", l) for i, l in ar.items() if mine(i, l)] + [(i, "exercise", x) for i, x in ex.items() if mine(i, x)]
+    if not part and not only: jobs += [(f"{p['id']}/{n}", "exercise", s) for p in pro for n, s in enumerate(p["steps"], 1)]
     with concurrent.futures.ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool: done = list(pool.map(check, jobs, timeout=150, chunksize=4))
     bad += [f"{n}: {b}" for n, bs, _ in done for b in bs]
     if part or only:
@@ -202,7 +226,7 @@ if __name__ == "__main__":
         for s in plan:
             for u in s["units"]: u["lessons"] = [x for x in u["lessons"] if x != i]
     traces = {n: s for n, _, s in done if s}
-    for lang in ("ar", "en"): (SITE / f"content/{lang}.json").write_text(json.dumps(bundle(lang, plan, ar, en, ex, extra, traces), ensure_ascii=False, separators=(",", ":")), "utf-8")
+    for lang in ("ar", "en"): (SITE / f"content/{lang}.json").write_text(json.dumps((steady if lang == "ar" else lambda x: x)({**bundle(lang, plan, ar, en, ex, extra, traces, pro)}), ensure_ascii=False, separators=(",", ":")), "utf-8")
     # تحميل مبكر لكل وحدات الصفحة الأولى، بدل أن يكتشفها المتصفح واحدة بعد الأخرى
     todo, seen = [SITE / "js/main.js"], []
     while todo:
@@ -212,7 +236,7 @@ if __name__ == "__main__":
     links = "".join(f'<link rel="modulepreload" href="{f.relative_to(SITE).as_posix()}">' for f in seen[1:])
     page = SITE / "index.html"; page.write_text(re.sub(r"<!--mods-->.*?<!--/mods-->", f"<!--mods-->{links}<!--/mods-->", page.read_text("utf-8"), flags=re.S), "utf-8", newline="\n")
     # قائمة ملفات الموقع لزر «احفظ للعمل بلا إنترنت»
-    files = ["./"] + sorted(f.relative_to(SITE).as_posix() for f in SITE.rglob("*") if f.is_file() and f.name not in ("files.json", "sw.js", "index.html", "404.html", "og.png", "robots.txt", "sitemap.xml") and not f.name.startswith(".") and "__pycache__" not in f.parts)
+    files = ["./"] + sorted(f.relative_to(SITE).as_posix() for f in SITE.rglob("*") if f.is_file() and f.name not in ("files.json", "sw.js", "index.html", "404.html", "og.png", "robots.txt", "sitemap.xml") and not f.name.startswith(".") and "__pycache__" not in f.parts and not {"clang", "java", "learn", "en"} & set(f.relative_to(SITE).parts))  # المترجمات كبيرة وتُحفظ عند أول تشغيل
     (SITE / "files.json").write_text(json.dumps(files), "utf-8")
-    print(len(ar), "درس،", len(ar) + len(ex), "تمرين،", sum(len(questions(l["quiz"])) for l in ar.values()) + sum(len(questions(x.get("body", ""))) for x in extra.values()), "سؤال")
+    print(len(ar), "درس،", len(ar) + len(ex), "تمرين،", len(pro), "مشاريع،", sum(len(questions(l["quiz"])) for l in ar.values()) + sum(len(questions(x.get("body", ""))) for x in extra.values()), "سؤال")
     print("\n".join(bad[:60]) + (f"\n… و{len(bad) - 60}" if len(bad) > 60 else "") if bad else "كل المحتوى سليم"); sys.exit(bool(bad))
